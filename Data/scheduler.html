@@ -2912,57 +2912,9 @@
         #win-employees { top: 72px; left: 20px; width: 440px; height: 720px; }
         #win-schedule { top: 72px; left: 480px; width: 880px; height: 720px; }
         #win-config { top: 72px; left: 1380px; width: 460px; height: 720px; }
-        .ico {
-            width: 1em;
-            height: 1em;
-            vertical-align: -0.125em;
-            display: inline-block;
-            flex: none;
-        }
     </style>
 </head>
 <body>
-<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
-    <defs>
-        <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
-        <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
-        <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.9 2.6 2.8 3 5.2"/></symbol>
-        <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="8"/><rect x="10.5" y="6" width="3" height="13"/><rect x="16" y="13" width="3" height="6"/></symbol>
-        <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
-        <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
-        <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
-        <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol>
-        <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.6-6.3L21 8"/><path d="M21 3v5h-5"/></symbol>
-        <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><rect x="2" y="9" width="20" height="8" rx="2"/><rect x="6" y="14" width="12" height="8"/></symbol>
-        <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
-        <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2.5h6V4M8.5 11h7M8.5 15h7"/></symbol>
-        <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
-        <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.2-2 4-2 4s2.8-.5 4-2"/><path d="M14 4c3 0 5.5 2.5 6 6l-5 5c-3.5-.5-6-3-6-6z"/><circle cx="14" cy="10" r="1.5"/><path d="M9 15l-2 2M9 9l-4 0"/></symbol>
-        <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
-        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
-        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-        <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
-        <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></symbol>
-        <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 6h1M14 6h1M9 10h1M14 10h1M9 14h1M14 14h1M10 22v-4h4v4"/></symbol>
-        <symbol id="i-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
-        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
-        <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
-        <symbol id="i-seat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v9h10V3"/><path d="M5 12h14v4H5z"/><path d="M7 16v5M17 16v5"/></symbol>
-        <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
-        <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></symbol>
-        <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
-        <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
-        <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 12h6M13 8l4 4-4 4"/></symbol>
-        <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></symbol>
-        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></symbol>
-        <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
-        <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
-        <symbol id="i-dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6" fill="currentColor"/></symbol>
-        <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/><path d="M4 20l8-8"/></symbol>
-        <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
-        <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
-    </defs>
-</svg>
 
     <!-- The SWIFT Sync banner across the top -->
     <div class="app-banner" role="img" aria-label="SWIFT Sync"></div>
@@ -2977,34 +2929,34 @@
 
         <!-- The four categories, always in view. Each opens its own pages as tabs below the bar. -->
         <nav class="main-nav" aria-label="Main">
-            <button class="nav-cat" data-cat="home" title="Today at a glance"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
-            <button class="nav-cat" data-cat="schedules" title="Supervisor View, 4-Week View, Employee View, Hourly Positions"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Schedules</button>
-            <button class="nav-cat" data-cat="rosters" title="Employees, Stations, Time Off &amp; Office Calendar"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg> Rosters</button>
-            <button class="nav-cat" data-cat="analytics" title="Duty Counters, Appointments to Publish"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg> Analytics</button>
-            <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings and How Scheduling Works"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg> Settings</button>
+            <button class="nav-cat" data-cat="home" title="Today at a glance">🏠 Home</button>
+            <button class="nav-cat" data-cat="schedules" title="Supervisor View, 4-Week View, Employee View, Hourly Positions">📅 Schedules</button>
+            <button class="nav-cat" data-cat="rosters" title="Employees, Stations, Time Off &amp; Office Calendar">👥 Rosters</button>
+            <button class="nav-cat" data-cat="analytics" title="Duty Counters, Appointments to Publish">📊 Analytics</button>
+            <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings and How Scheduling Works">⚙️ Settings</button>
         </nav>
 
         <div class="banner-controls">
-            <span id="admin-chip" class="admin-chip" hidden><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg> Admin mode <button type="button" onclick="exitAdminMode()" title="Leave admin mode">Exit</button></span>
+            <span id="admin-chip" class="admin-chip" hidden>🔑 Admin mode <button type="button" onclick="exitAdminMode()" title="Leave admin mode">Exit</button></span>
             <div class="menu">
                 <button class="menu-toggle" aria-haspopup="true" aria-expanded="false" title="Save, update, print, open and export">☰ Menu</button>
                 <div class="menu-panel" hidden>
-                    <button id="btn-save" title="Save the schedule to this browser and your storage folder"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg> Save</button>
-                    <button id="btn-update" title="Recalculate the schedule and redraw the screen you are on with every change made so far"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg> Update</button>
-                    <button id="btn-print" title="Print the page on screen"><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg> Print this page</button>
-                    <button id="btn-page-export" title="Download the page on screen as a spreadsheet" hidden><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg> Export this page (CSV)</button>
+                    <button id="btn-save" title="Save the schedule to this browser and your storage folder">💾 Save</button>
+                    <button id="btn-update" title="Recalculate the schedule and redraw the screen you are on with every change made so far">🔄 Update</button>
+                    <button id="btn-print" title="Print the page on screen">🖨️ Print this page</button>
+                    <button id="btn-page-export" title="Download the page on screen as a spreadsheet" hidden>📄 Export this page (CSV)</button>
                     <button id="btn-page-reset-counters" title="Start the duty counters again from zero" hidden>↺ Reset duty counters</button>
                     <div class="menu-divider"></div>
-                    <button id="btn-open-schedule" title="Load a saved schedule file"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg> Open schedule…</button>
+                    <button id="btn-open-schedule" title="Load a saved schedule file">📂 Open schedule…</button>
                     <button id="btn-trigger-import-json" title="Load a backup file (.swiftsync, or an older .json)">Import backup…</button>
                     <button id="btn-export-json" title="Save everything as one compressed backup file (.swiftsync)">Export backup</button>
                     <div class="menu-divider"></div>
                     <button id="btn-export-daily" title="Download the selected day as a spreadsheet">Daily schedule (CSV)</button>
                     <button id="btn-export-weekly" title="Download Monday to Friday as a spreadsheet">Weekly schedule (CSV)</button>
                     <div class="menu-divider"></div>
-                    <button id="btn-run-setup" title="Go through the setup steps again"><svg class="ico" aria-hidden="true"><use href="#i-rocket"/></svg> Run Initial Setup…</button>
-                    <button id="btn-test-mode" title="Load or remove the sample office"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> Test Mode</button>
-                    <button id="btn-theme-toggle" title="Switch between the light and dark themes"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Dark theme</button>
+                    <button id="btn-run-setup" title="Go through the setup steps again">🚀 Run Initial Setup…</button>
+                    <button id="btn-test-mode" title="Load or remove the sample office">🧪 Test Mode</button>
+                    <button id="btn-theme-toggle" title="Switch between the light and dark themes">🌙 Dark theme</button>
                 </div>
             </div>
         </div>
@@ -3027,7 +2979,7 @@
 
     <!-- Alt + right-click on Settings -->
     <div id="admin-context" class="admin-context" hidden>
-        <button type="button" id="admin-context-item"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg> Admin</button>
+        <button type="button" id="admin-context-item">🔑 Admin</button>
     </div>
 
     <!-- Welcome and initial setup: shown each time the app opens, over everything else -->
@@ -3490,7 +3442,7 @@
 
             <div class="help-card">
                 <h2>9. The forecast</h2>
-                <p>The Next Duty column, the <svg class="ico" aria-hidden="true"><use href="#i-next"/></svg> icon, the 4-Week View and the Employee View are all worked out the same way: the scheduler plays the schedule forward 30 work days on a copy of the roster, using the days off, assigned duties and calendar entries already planned. It updates the moment any of those change.</p>
+                <p>The Next Duty column, the 🔜 icon, the 4-Week View and the Employee View are all worked out the same way: the scheduler plays the schedule forward 30 work days on a copy of the roster, using the days off, assigned duties and calendar entries already planned. It updates the moment any of those change.</p>
             </div>
 
             <div class="help-card">
@@ -3546,11 +3498,11 @@
         <div class="oc-layout">
             <div class="oc-month">
                 <div class="cal-head">
-                    <button id="oc-prev" title="Previous month"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                    <button id="oc-prev" title="Previous month">◀</button>
                     <strong id="oc-month-label" style="font-size: 1.1rem;"></strong>
                     <span style="display: flex; gap: 6px;">
                         <button id="oc-today" style="background-color: #64748b;" title="Go to the day the schedule is on">Schedule day</button>
-                        <button id="oc-next" title="Next month"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+                        <button id="oc-next" title="Next month">▶</button>
                     </span>
                 </div>
                 <div id="oc-grid" class="oc-grid"></div>
@@ -3793,7 +3745,7 @@
                 <div class="collapsible-content">
                     <div class="plan-week-bar">
                         <span>Cards show <strong>time off</strong> and <strong>assigned duty</strong> for:</span>
-                        <button id="btn-plan-calendar" class="plan-calendar-btn" title="Pick a different week"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> <span id="plan-week-label"></span></button>
+                        <button id="btn-plan-calendar" class="plan-calendar-btn" title="Pick a different week">📅 <span id="plan-week-label"></span></button>
                         <div id="plan-calendar" class="plan-calendar" hidden></div>
                     </div>
                     <div id="employee-list"></div>
@@ -3820,10 +3772,10 @@
                     <summary>Position Quotas & Break Rules</summary>
                     <div class="collapsible-content">
                         <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.75rem;">
-                            <svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg> Tip: Required is staff per <strong>day</strong>. Max Rotation and Break Rotation cooldown are both in <strong>days</strong> (5 = one work week). Positions are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the cooldown. Enter <strong>-1</strong> for unlimited/zero cooldown.
+                            💡 Tip: Required is staff per <strong>day</strong>. Max Rotation and Break Rotation cooldown are both in <strong>days</strong> (5 = one work week). Positions are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the cooldown. Enter <strong>-1</strong> for unlimited/zero cooldown.
                         </small>
                         <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.75rem;">
-                            <svg class="ico" aria-hidden="true"><use href="#i-sort"/></svg> The list order is the role hierarchy: roles higher up are staffed first when staff are short, and are listed first in the schedule. Use ▲ ▼ to reorder, and click the <strong>&gt;</strong> / <strong>=</strong> button between two roles to make them equal priority. Use ✎ to rename any position. A position you added can also be removed (✕) here; the default positions can only be removed on the Settings page.
+                            ↕ The list order is the role hierarchy: roles higher up are staffed first when staff are short, and are listed first in the schedule. Use ▲ ▼ to reorder, and click the <strong>&gt;</strong> / <strong>=</strong> button between two roles to make them equal priority. Use ✎ to rename any position. A position you added can also be removed (✕) here; the default positions can only be removed on the Settings page.
                         </small>
                         <div id="role-hierarchy-summary" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                         <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
@@ -3904,7 +3856,7 @@
             <div class="shift-summary-bar" id="group-summary-bar"></div>
 
             <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 8px;">
-                <svg class="ico" aria-hidden="true"><use href="#i-next"/></svg> marks who is next up for a special duty (by the next weekly rotation). <strong>Next Duty</strong> counts work days until each person's next special duty. It is a forecast based on the days off and assigned duties planned for the coming weeks.
+                🔜 marks who is next up for a special duty (by the next weekly rotation). <strong>Next Duty</strong> counts work days until each person's next special duty. It is a forecast based on the days off and assigned duties planned for the coming weeks.
             </small>
 
             <table>
@@ -4155,11 +4107,11 @@
         function applyTheme(theme) {
             if (theme === 'dark') {
                 document.documentElement.setAttribute('data-theme', 'dark');
-                btnThemeToggle.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg> Light theme';
+                btnThemeToggle.textContent = '☀️ Light theme';
                 btnThemeToggle.style.backgroundColor = '#d97706';
             } else {
                 document.documentElement.removeAttribute('data-theme');
-                btnThemeToggle.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Dark theme';
+                btnThemeToggle.textContent = '🌙 Dark theme';
                 btnThemeToggle.style.backgroundColor = '#475569';
             }
             localStorage.setItem('scheduler_theme', theme);
@@ -4544,9 +4496,9 @@
 
             document.getElementById('plan-calendar').innerHTML = `
                 <div class="cal-head">
-                    <button class="role-btn" title="Previous month" onclick="shiftCalendarMonth(-1)"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                    <button class="role-btn" title="Previous month" onclick="shiftCalendarMonth(-1)">◀</button>
                     <strong>${MONTH_NAMES[calendarMonth.month]} ${calendarMonth.year}</strong>
-                    <button class="role-btn" title="Next month" onclick="shiftCalendarMonth(1)"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+                    <button class="role-btn" title="Next month" onclick="shiftCalendarMonth(1)">▶</button>
                 </div>
                 <div class="cal-week cal-names"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span><span></span></div>
                 ${weeksHTML}
@@ -4687,7 +4639,7 @@
                     </summary>
 
                     <div class="card-body">
-                        <div class="roster-history" style="margin-bottom: 8px;"><svg class="ico" aria-hidden="true"><use href="#i-dot"/></svg> Active · ${escapeHTML(rosterHistoryText(emp))} · <a href="#" onclick="openWorkHistory('${emp.id}'); return false;">Work history</a></div>
+                        <div class="roster-history" style="margin-bottom: 8px;">🟢 Active · ${escapeHTML(rosterHistoryText(emp))} · <a href="#" onclick="openWorkHistory('${emp.id}'); return false;">Work history</a></div>
                         <div class="toggle-group-row">
                             <span class="toggle-group-label">Title:</span>
                             <div class="toggle-group-items">
@@ -4711,7 +4663,7 @@
                             <span class="toggle-group-label" title="Time off is added and removed on the Office Calendar">Time Off (${planLabel}):</span>
                             <div class="toggle-group-items">
                                 ${timeOffPills.length === 0 ? '<span class="time-off-none">None</span>' : timeOffPills.join('')}
-                                <button class="time-off-edit" title="Add or remove time off on the Office Calendar" onclick="openOfficeCalendarOn('${timeOffPillDate}', '${emp.id}')"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Edit on calendar</button>
+                                <button class="time-off-edit" title="Add or remove time off on the Office Calendar" onclick="openOfficeCalendarOn('${timeOffPillDate}', '${emp.id}')">📅 Edit on calendar</button>
                             </div>
                         </div>
 
@@ -5660,7 +5612,7 @@
 
                     if (outGroupMembers.length > 0 && availableInGroup.length === 0 && totalGroupMembers.length > 0) {
                         hasGroupCoverageError = true;
-                        errorMessages.push(`{icon:warning} Intra-Group Shortage: ${rotationGroupName(grp)} has staff out for ${role}, and no one else in ${rotationGroupName(grp)} is available to cover.`);
+                        errorMessages.push(`⚠️ Intra-Group Shortage: ${rotationGroupName(grp)} has staff out for ${role}, and no one else in ${rotationGroupName(grp)} is available to cover.`);
                     }
                 });
 
@@ -5672,18 +5624,18 @@
                 });
 
                 if (qualifiedEmps.length < rules.req) {
-                    diagnosticPanel.appendChild(createAlertBox('error', `{icon:warning} Staff Shortage: Required ${rules.req} ${role}(s), but only ${qualifiedEmps.length} active employee(s) have this role enabled.`));
+                    diagnosticPanel.appendChild(createAlertBox('error', `⚠️ Staff Shortage: Required ${rules.req} ${role}(s), but only ${qualifiedEmps.length} active employee(s) have this role enabled.`));
                 } else if (availableEmps.length < rules.req) {
-                    diagnosticPanel.appendChild(createAlertBox('warning', `{icon:warning} Rotation Delay: Required ${rules.req} ${role}(s), but ${qualifiedEmps.length - availableEmps.length} qualified staff member(s) are currently on break.`));
+                    diagnosticPanel.appendChild(createAlertBox('warning', `⚠️ Rotation Delay: Required ${rules.req} ${role}(s), but ${qualifiedEmps.length - availableEmps.length} qualified staff member(s) are currently on break.`));
                 }
 
                 // Positions that seat last take a station only when one is spare, so having none is not a problem
                 if (rules.seatsLast) return;
                 const matchingCounters = activeCounters.filter(cntr => seatAllowed(cntr, rules.toggleProp));
                 if (matchingCounters.length === 0) {
-                    diagnosticPanel.appendChild(createAlertBox('error', `{icon:warning} Station Error: Required ${rules.req} ${role}(s), but NO active Counter Station allows this position.`));
+                    diagnosticPanel.appendChild(createAlertBox('error', `⚠️ Station Error: Required ${rules.req} ${role}(s), but NO active Counter Station allows this position.`));
                 } else if (matchingCounters.length < rules.req) {
-                    diagnosticPanel.appendChild(createAlertBox('warning', `{icon:warning} Station Bottleneck: Required ${rules.req} ${role}(s), but only ${matchingCounters.length} station(s) permit this role.`));
+                    diagnosticPanel.appendChild(createAlertBox('warning', `⚠️ Station Bottleneck: Required ${rules.req} ${role}(s), but only ${matchingCounters.length} station(s) permit this role.`));
                 }
             });
 
@@ -5694,30 +5646,10 @@
             return hasGroupCoverageError;
         }
 
-        // Writes plain text into an element, turning {icon:name} tokens into the sprite icons.
-        function renderWithIcons(el, text) {
-            const SVG_NS = 'http://www.w3.org/2000/svg';
-            String(text).split(/(\{icon:[a-z-]+\})/).forEach(part => {
-                const token = /^\{icon:([a-z-]+)\}$/.exec(part);
-                if (token) {
-                    const svg = document.createElementNS(SVG_NS, 'svg');
-                    svg.setAttribute('class', 'ico');
-                    svg.setAttribute('aria-hidden', 'true');
-                    const use = document.createElementNS(SVG_NS, 'use');
-                    use.setAttribute('href', `#i-${token[1]}`);
-                    svg.appendChild(use);
-                    el.appendChild(svg);
-                } else if (part) {
-                    el.appendChild(document.createTextNode(part));
-                }
-            });
-            return el;
-        }
-
         function createAlertBox(type, message) {
             const div = document.createElement('div');
             div.className = `alert-box ${type}`;
-            renderWithIcons(div, message);
+            div.textContent = message;
             return div;
         }
 
@@ -5825,9 +5757,9 @@
 
                 const vacancy = vacancies.find(v => !v.filled && v.role === emp.weekDuty);
                 if (vacancy) {
-                    appoint(emp, vacancy, emp[rules.toggleProp] ? '' : `{icon:warning} Override: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week but is not ticked for that duty.`);
+                    appoint(emp, vacancy, emp[rules.toggleProp] ? '' : `⚠️ Override: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week but is not ticked for that duty.`);
                 } else {
-                    planNotices.push(`{icon:warning} Assigned Duty Not Applied: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week, but every ${emp.weekDuty} position is already taken. Raise Required or change an assignment.`);
+                    planNotices.push(`⚠️ Assigned Duty Not Applied: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week, but every ${emp.weekDuty} position is already taken. Raise Required or change an assignment.`);
                 }
             });
 
@@ -5886,10 +5818,10 @@
 
                 let waiver = [];
                 if (restLeft(emp, vacancy) > 0) {
-                    waiver.push(`{icon:warning} Rest Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${restLeft(emp, vacancy)} rest day(s) remaining. No rested staff were available.`);
+                    waiver.push(`⚠️ Rest Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${restLeft(emp, vacancy)} rest day(s) remaining. No rested staff were available.`);
                 }
                 if (!isUnderDutyLimit(emp)) {
-                    waiver.push(`{icon:warning} Fairness Duty Limiter Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${getRecentAuxCount(emp)} duty day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
+                    waiver.push(`⚠️ Fairness Duty Limiter Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${getRecentAuxCount(emp)} duty day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
                 }
                 appoint(emp, vacancy, waiver.join(' '));
             });
@@ -5999,7 +5931,7 @@
                 const presentQualified = availableEmps.filter(e => e[rules.toggleProp]).length;
                 restThresholds[role] = getRestWaiveThreshold(rules, presentQualified);
                 if (rules.req > 0 && restThresholds[role] > 0) {
-                    notices.push(`{icon:warning} Rest Shortened: ${role} rest reduced from ${rules.breakRot} to ${rules.breakRot - restThresholds[role]} day(s). Only ${presentQualified} qualified staff are present for ${rules.req} position(s).`);
+                    notices.push(`⚠️ Rest Shortened: ${role} rest reduced from ${rules.breakRot} to ${rules.breakRot - restThresholds[role]} day(s). Only ${presentQualified} qualified staff are present for ${rules.req} position(s).`);
                 }
             });
 
@@ -6169,10 +6101,10 @@
 
                 const restLeft = restRemaining(emp, slot.role, slot.rules);
                 if (restLeft > 0) {
-                    notices.push(`{icon:warning} Rest Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${restLeft} rest day(s) remaining. No rested staff were available.`);
+                    notices.push(`⚠️ Rest Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${restLeft} rest day(s) remaining. No rested staff were available.`);
                 }
                 if (!isUnderDutyLimit(emp)) {
-                    notices.push(`{icon:warning} Fairness Duty Limiter Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${getRecentAuxCount(emp)} duty day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
+                    notices.push(`⚠️ Fairness Duty Limiter Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${getRecentAuxCount(emp)} duty day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
                 }
                 placeAtStation(emp, slot.role, slot.rules, slot.outHolder ? slot.outHolder.weekStation : null);
             });
@@ -6641,7 +6573,7 @@
         // One line per entry, for the notes shown above the 4-Week View and the Employee View
         function calendarNotesHTML(startISO, dayCount) {
             return calendarEntriesInRange(startISO, dayCount)
-                .map(item => `<span class="fw-chip oc-${item.entry.type}"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> <strong>${formatShortDate(item.date)}</strong> · ${escapeHTML(describeCalendarEntry(item.entry))}</span>`)
+                .map(item => `<span class="fw-chip oc-${item.entry.type}">📅 <strong>${formatShortDate(item.date)}</strong> · ${escapeHTML(describeCalendarEntry(item.entry))}</span>`)
                 .join('');
         }
 
@@ -6650,7 +6582,7 @@
             const iso = scheduleDateOf(dayKey);
             document.getElementById('day-notices').innerHTML =
                 `<div class="day-date">${formatLongDate(iso)}</div>` +
-                getCalendarEntries(iso).map(entry => `<div class="alert-box calendar"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> ${escapeHTML(describeCalendarEntry(entry))}</div>`).join('');
+                getCalendarEntries(iso).map(entry => `<div class="alert-box calendar">📅 ${escapeHTML(describeCalendarEntry(entry))}</div>`).join('');
         }
 
         function renderOfficeCalendar() {
@@ -7592,7 +7524,7 @@
             ] },
             settings: { tabs: [
                 { key: 'office', label: 'Office Settings', open: () => openSettingsScope('office') },
-                { key: 'admin', label: '<svg class="ico" aria-hidden="true"><use href="#i-key"/></svg> Admin Settings', adminOnly: true, open: () => openSettingsScope('admin') },
+                { key: 'admin', label: '🔑 Admin Settings', adminOnly: true, open: () => openSettingsScope('admin') },
                 { key: 'help', label: 'How Scheduling Works', open: clickOpener('btn-help') }
             ] }
         };
@@ -7621,7 +7553,7 @@
             document.querySelectorAll('.nav-cat').forEach(btn => btn.classList.toggle('active', btn.dataset.cat === place.cat));
             const tabs = NAV_CATEGORIES[place.cat].tabs.filter(t => !t.adminOnly || adminMode);
             document.getElementById('tab-strip').innerHTML = tabs.map(t =>
-                `<button type="button" role="tab" class="tab ${t.key === place.tab ? 'active' : ''}" aria-selected="${t.key === place.tab}" onclick="openNavTab('${place.cat}', '${t.key}')">${t.label}</button>`).join('');
+                `<button type="button" role="tab" class="tab ${t.key === place.tab ? 'active' : ''}" aria-selected="${t.key === place.tab}" onclick="openNavTab('${place.cat}', '${t.key}')">${escapeHTML(t.label)}</button>`).join('');
         }
 
         function openNavTab(cat, key) {
@@ -7700,7 +7632,7 @@
             const dayKey = document.getElementById('schedule-day').value;
             const iso = scheduleDateOf(dayKey);
             const hour = new Date().getHours();
-            document.getElementById('home-greeting').innerHTML = `${hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening')} <svg class="ico" aria-hidden="true"><use href="#i-smile"/></svg>`;
+            document.getElementById('home-greeting').textContent = `${hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening')} 👋`;
             document.getElementById('home-sub').textContent = `${document.getElementById('office-select').value} · week of ${formatWeekRange(currentWeekStart, true)}`;
             document.getElementById('home-day-label').textContent = formatLongDate(iso);
 
@@ -7726,7 +7658,7 @@
                 card(unassigned, 'without a station', unassigned > 0 ? 'warn' : ''),
                 card(short === 0 ? '✓' : short, short === 0 ? 'every position filled' : `position${short === 1 ? '' : 's'} short`, short > 0 ? 'warn' : 'good'),
                 card(warnings, `notice${warnings === 1 ? '' : 's'} on the schedule`, warnings > 0 ? 'warn' : '')
-            ].join('') + (calendarToday.length > 0 ? `<div class="home-today-note"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> ${calendarToday.map(escapeHTML).join(' · ')}</div>` : '');
+            ].join('') + (calendarToday.length > 0 ? `<div class="home-today-note">📅 ${calendarToday.map(escapeHTML).join(' · ')}</div>` : '');
 
             document.getElementById('home-positions').innerHTML = roleRows.length === 0
                 ? '<div class="oc-none">No positions are needed today.</div>'
@@ -7750,17 +7682,17 @@
             document.getElementById('home-upcoming').innerHTML = items.length === 0 ? '<div class="oc-none">Nothing booked in the next two weeks.</div>' : items.join('');
 
             const links = [
-                ['<svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>', 'Supervisor View', 'Today\'s positions, breaks and swaps', 'schedules', 'supervisor'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>', '4-Week View', 'This week and the next three', 'schedules', 'fourweek'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>', 'Employee View', 'The staff schedule to print and post', 'schedules', 'employeeview'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>', 'Hourly Positions', 'Where everyone is, 30 minutes at a time', 'schedules', 'hourly'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>', 'Employees', 'Titles, duties and notes', 'rosters', 'employees'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg>', 'Stations', 'Who sits where', 'rosters', 'stations'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-leaf"/></svg>', 'Time Off & Calendar', 'Staff time off and office closures', 'rosters', 'calendar'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>', 'Duty Counters', 'How often everyone has had each duty', 'analytics', 'counters'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>', 'Appointments to Publish', 'How many appointments to post', 'analytics', 'appointments'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>', 'Work History', 'Where someone worked, day by day', 'analytics', 'history'],
-                ['<svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>', 'Settings', 'Positions, swaps and hours', 'settings', 'office']
+                ['📅', 'Supervisor View', 'Today\'s positions, breaks and swaps', 'schedules', 'supervisor'],
+                ['🗓️', '4-Week View', 'This week and the next three', 'schedules', 'fourweek'],
+                ['🧾', 'Employee View', 'The staff schedule to print and post', 'schedules', 'employeeview'],
+                ['⏱️', 'Hourly Positions', 'Where everyone is, 30 minutes at a time', 'schedules', 'hourly'],
+                ['👥', 'Employees', 'Titles, duties and notes', 'rosters', 'employees'],
+                ['🪑', 'Stations', 'Who sits where', 'rosters', 'stations'],
+                ['🌴', 'Time Off & Calendar', 'Staff time off and office closures', 'rosters', 'calendar'],
+                ['📊', 'Duty Counters', 'How often everyone has had each duty', 'analytics', 'counters'],
+                ['📈', 'Appointments to Publish', 'How many appointments to post', 'analytics', 'appointments'],
+                ['📜', 'Work History', 'Where someone worked, day by day', 'analytics', 'history'],
+                ['⚙️', 'Settings', 'Positions, swaps and hours', 'settings', 'office']
             ];
             document.getElementById('home-links').innerHTML = links.map(([icon, title, text, cat, tab]) => `
                 <button type="button" class="home-link" onclick="openNavTab('${cat}', '${tab}')">
@@ -7834,7 +7766,7 @@
             box.className = 'modal-backdrop';
             box.innerHTML = `
                 <form class="modal-box admin-login" autocomplete="off">
-                    <h3 style="margin-top: 0;"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg> Admin mode</h3>
+                    <h3 style="margin-top: 0;">🔑 Admin mode</h3>
                     <label for="admin-password">Password</label>
                     <input type="password" id="admin-password" autocomplete="off">
                     <div class="admin-login-error" hidden>That password is not right.</div>
@@ -7874,7 +7806,7 @@
             box.className = 'modal-backdrop';
             box.innerHTML = `
                 <form class="modal-box admin-login" autocomplete="off">
-                    <h3 style="margin-top: 0;"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Reset admin password</h3>
+                    <h3 style="margin-top: 0;">🔐 Reset admin password</h3>
                     <label for="su-password">Superuser password</label>
                     <input type="password" id="su-password" autocomplete="off">
                     <label for="new-admin-password">New admin password</label>
@@ -7916,7 +7848,7 @@
             if (!e.altKey) return;
             e.preventDefault();
             adminMenuAction = e.ctrlKey ? 'reset' : 'admin';
-            document.getElementById('admin-context-item').innerHTML = e.ctrlKey ? '<svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Reset admin password' : (adminMode ? '<svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Exit admin mode' : '<svg class="ico" aria-hidden="true"><use href="#i-key"/></svg> Admin');
+            document.getElementById('admin-context-item').textContent = e.ctrlKey ? '🔐 Reset admin password' : (adminMode ? '🔒 Exit admin mode' : '🔑 Admin');
             adminMenu.style.left = e.clientX + 'px';
             adminMenu.style.top = e.clientY + 'px';
             adminMenu.hidden = false;
@@ -9632,7 +9564,7 @@
             tbody.innerHTML = rows.length === 0
                 ? '<tr><td colspan="5" class="oc-none">No days are recorded for this person in these dates. Days are recorded as the schedule is advanced.</td></tr>'
                 : rows.map(r => r.event
-                    ? `<tr class="wh-event"><td>${formatShortDate(r.date)}</td><td colspan="4"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> ${escapeHTML(r.event)}</td></tr>`
+                    ? `<tr class="wh-event"><td>${formatShortDate(r.date)}</td><td colspan="4">📋 ${escapeHTML(r.event)}</td></tr>`
                     : `<tr${r.entry.worked === 'Out' ? ' class="wh-out"' : ''}><td>${formatShortDate(r.date)}</td><td>${escapeHTML(r.entry.worked)}</td><td>${escapeHTML(r.entry.station || '—')}</td><td>${escapeHTML(r.entry.swaps)}</td><td>${escapeHTML(r.entry.also)}</td></tr>`).join('');
         }
 
@@ -10140,7 +10072,7 @@
                     const entries = getCalendarEntries(addDaysISO(currentWeekStart, 7 * w + i));
                     const classes = [i === 0 ? 'fw-week-start' : '', (w === 0 && i === todayIdx) ? 'fw-today' : '', entries.length > 0 ? 'fw-marked' : ''].join(' ').trim();
                     const title = escapeHTML(entries.map(describeCalendarEntry).join('; '));
-                    headHTML += `<th class="${classes}" title="${title}">${d.label}${entries.length > 0 ? ' <svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>' : ''}</th>`;
+                    headHTML += `<th class="${classes}" title="${title}">${d.label}${entries.length > 0 ? ' 📅' : ''}</th>`;
                 });
             });
             headHTML += '</tr>';
@@ -10275,7 +10207,7 @@
                 if (heading) tbody.insertAdjacentHTML('beforeend', heading);
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></span>` : ''}</td>
+                    <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
                     <td style="white-space: nowrap;"><span class="${row.badgeClass}">${escapeHTML(displayPosition(row.pos))}</span><button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button>${secondaryTagHTML(employees.find(e => e.id === row.id))}</td>
                     <td style="font-size: 0.8rem;">${row.swapHTML}</td>
                     <td style="font-size: 0.8rem; white-space: nowrap;">${row.nextHTML}</td>
@@ -10444,7 +10376,7 @@
             let dir = null;
             try { dir = await getDirHandle(); } catch (err) { dir = null; }
             box.innerHTML = dir
-                ? `<div class="storage-folder"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg> <strong>${escapeHTML(dir.name)}</strong></div>
+                ? `<div class="storage-folder">📁 <strong>${escapeHTML(dir.name)}</strong></div>
                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
                        <button onclick="chooseStorageFolder()">Change Folder</button>
                        <button class="setup-secondary" onclick="forgetStorageFolder()">Stop Using This Folder</button>
@@ -11570,7 +11502,7 @@
                 office: setupOfficeHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
                 quotas: setupQuotasHTML, counterCount: setupCounterCountHTML, counters: setupCountersHTML
             })[SETUP_STEPS[setupStep].key]();
-            body.innerHTML = html + (setupError ? `<div class="setup-error"><svg class="ico" aria-hidden="true"><use href="#i-warning"/></svg> ${escapeHTML(setupError)}</div>` : '');
+            body.innerHTML = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
             body.scrollTop = 0;
             const first = body.querySelector('input, select');
             if (first && setupStep !== SETUP_STEPS.length) first.focus();
@@ -11581,23 +11513,23 @@
             const savedAt = localStorage.getItem('swift_saved_at');
             const savedText = savedAt ? ` · saved ${new Date(savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : '';
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-smile"/></svg></div>
+                <div class="setup-emoji">👋</div>
                 <h1 id="setup-title">Welcome to SWIFT Sync</h1>
                 <p class="setup-lead">Fair, balanced staff schedules for your office: positions, breaks, rotations and appointments, worked out for you. How would you like to start?</p>
                 <div class="setup-choices">
                     ${hasSaved ? `
                         <button class="setup-choice" onclick="setupContinue()">
-                            <span class="setup-choice-icon"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></span>
+                            <span class="setup-choice-icon">▶️</span>
                             <strong>Continue where you left off</strong>
                             <span>${escapeHTML(document.getElementById('office-select').value)} · ${employees.length} employees${savedText}</span>
                         </button>` : ''}
                     <button class="setup-choice" onclick="setupLoad()">
-                        <span class="setup-choice-icon"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg></span>
+                        <span class="setup-choice-icon">📂</span>
                         <strong>Load a schedule</strong>
                         <span>Open a schedule file saved from SWIFT Sync. The file picker starts in your storage folder.</span>
                     </button>
                     <button class="setup-choice featured" onclick="setupBegin()">
-                        <span class="setup-choice-icon"><svg class="ico" aria-hidden="true"><use href="#i-rocket"/></svg></span>
+                        <span class="setup-choice-icon">🚀</span>
                         <strong>Begin initial setup</strong>
                         <span>Seven quick steps: your office, your team, what everyone can do, and your counters.</span>
                     </button>
@@ -11609,7 +11541,7 @@
             const options = [...document.getElementById('office-select').options]
                 .map(o => `<option value="${escapeHTML(o.value)}" ${o.value === setupDraft.office ? 'selected' : ''}>${escapeHTML(o.textContent)}</option>`).join('');
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg></div>
+                <div class="setup-emoji">🏢</div>
                 <h1 id="setup-title">Which office is this for?</h1>
                 <p class="setup-lead">Pick your office. Its name goes on every schedule and export.</p>
                 <div class="setup-field">
@@ -11629,7 +11561,7 @@
 
         function setupCountHTML() {
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg></div>
+                <div class="setup-emoji">👥</div>
                 <h1 id="setup-title">How many people are on the schedule?</h1>
                 <p class="setup-lead">Count everyone, from LPS through Hearing Officers and Leads up to Supervisors.</p>
                 <div class="setup-field">
@@ -11642,11 +11574,11 @@
         function setupNamesHTML() {
             const titleOptions = p => EMPLOYEE_TITLES.map(t => `<option value="${t}" ${p.title === t ? 'selected' : ''}>${t}</option>`).join('');
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg></div>
+                <div class="setup-emoji">✍️</div>
                 <h1 id="setup-title">Who's on the team?</h1>
                 <p class="setup-lead">Enter each person's last and first name and their title. Titles group people on the schedules, Supervisors first, then Leads, Hearing Officers and LPS.</p>
                 <details style="margin-bottom: 12px;">
-                    <summary style="cursor: pointer; font-weight: 600;"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> Have a list already? Paste it here</summary>
+                    <summary style="cursor: pointer; font-weight: 600;">📋 Have a list already? Paste it here</summary>
                     <div style="margin-top: 8px;">
                         <textarea id="setup-paste" rows="5" placeholder="Smith, Alice&#10;Jones, Bob&#10;Brown, Charlie" style="width: 100%;"></textarea>
                         <button type="button" style="margin-top: 6px;" onclick="setupPasteNames()">Fill in the names</button>
@@ -11672,7 +11604,7 @@
         function setupPermissionsHTML() {
             const cols = setupPermissionColumns();
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></div>
+                <div class="setup-emoji">✅</div>
                 <h1 id="setup-title">What can each person do?</h1>
                 <p class="setup-lead">Tick the positions each person is trained for. The scheduler only ever gives people work they are ticked for, and shares it out fairly.</p>
                 <div class="setup-table-wrap">
@@ -11695,7 +11627,7 @@
         function setupQuotasHTML() {
             const cell = (r, field) => `<input type="number" min="-1" value="${setupDraft.quotas[r.id][field]}" onchange="setupDraft.quotas['${r.id}'].${field} = parseInt(this.value)">`;
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></div>
+                <div class="setup-emoji">🎯</div>
                 <h1 id="setup-title">How many people does each position need?</h1>
                 <p class="setup-lead">Set the staff needed each day, and how the rotation shares the work around.</p>
                 <div class="setup-table-wrap">
@@ -11771,7 +11703,7 @@
                 </div>`);
 
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg></div>
+                <div class="setup-emoji">🪑</div>
                 <h1 id="setup-title">Let's map out your counters</h1>
                 <p class="setup-lead">A few quick questions so every station gets the right number, or a name if it has none.</p>
                 ${questions.join('')}`;
@@ -11788,11 +11720,11 @@
             const options = cols.map(c => `<option value="${c.prop}">${escapeHTML(c.label)} staff</option>`).join('');
             const first = setupDraft.counterStart, last = setupDraft.counterStart + setupDraft.counterCount - 1;
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg></div>
+                <div class="setup-emoji">🧭</div>
                 <h1 id="setup-title">Who can sit at each counter?</h1>
                 <p class="setup-lead">Tick <strong>Typing</strong> and <strong>Info Desk</strong> for who can sit at each counter. The other columns mark a <strong>preferred</strong> counter for that duty: people on it are seated there when it is free, and otherwise at any free typing counter. None of this limits which appointments a counter serves.</p>
                 <div class="setup-hint" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
-                    <svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg> Quick fill:
+                    ⚡ Quick fill:
                     <select id="setup-fill-prop" style="width: auto;">${options}</select>
                     for counters
                     <input type="number" id="setup-fill-from" value="${first}" min="${first}" max="${last}" style="width: 80px;">
@@ -11823,7 +11755,7 @@
             const needed = roles.filter(r => !r.secondary).reduce((sum, r) => sum + Math.max(0, d.quotas[r.id].req || 0), 0);
             const replacing = employees.length > 0 && !testModeActive;
             return `
-                <div class="setup-emoji"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></div>
+                <div class="setup-emoji">🎉</div>
                 <h1 id="setup-title">You're all set!</h1>
                 <p class="setup-lead">Here's <strong>${escapeHTML(d.office)}</strong>. Open the schedule and SWIFT Sync will build this week for you.</p>
                 <div class="setup-summary">
