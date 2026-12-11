@@ -762,6 +762,9 @@
         .wh-table tr.wh-out td {
             color: var(--text-muted);
         }
+        .wh-table tr.wh-alt td {
+            background-color: rgba(139, 92, 246, 0.1);
+        }
         .wh-table tr.wh-event td {
             background-color: var(--summary-bg);
             font-weight: 600;
@@ -1620,6 +1623,18 @@
         }
         .fw-out {
             background-color: rgba(239, 68, 68, 0.16);
+        }
+        /* At work on an alt task: violet, apart from time off */
+        .fw-alt {
+            background-color: rgba(139, 92, 246, 0.2);
+            font-weight: 600;
+        }
+        .badge.alt-task {
+            background-color: rgba(139, 92, 246, 0.2);
+            color: #6d28d9;
+        }
+        [data-theme="dark"] .badge.alt-task {
+            color: #c4b5fd;
         }
         .fw-un {
             background-color: rgba(245, 158, 11, 0.22);
@@ -2501,6 +2516,121 @@
         .oc-staff {
             background-color: rgba(236, 72, 153, 0.22);
         }
+        .oc-alt {
+            background-color: rgba(139, 92, 246, 0.22);
+        }
+        .oc-note {
+            font-weight: normal;
+            opacity: 0.8;
+        }
+        /* The month spans the page; days are taller so their chips have room */
+        .oc-month-wide {
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        .oc-month-wide .oc-cell {
+            min-height: 118px;
+        }
+        .oc-month-wide .oc-chip {
+            font-size: 0.78rem;
+        }
+        .oc-add-open {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-shadow: 0 4px 14px rgba(44, 122, 123, 0.35);
+        }
+        /* Add to Calendar pop-up */
+        .cw-people {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 6px;
+            max-height: 46vh;
+            overflow-y: auto;
+            padding: 4px;
+        }
+        .cw-person {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin: 0;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        .cw-person.on {
+            border-color: var(--primary);
+            background-color: rgba(79, 163, 164, 0.12);
+        }
+        .cw-dates,
+        .cw-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            margin-top: 12px;
+        }
+        .cw-dates label,
+        .cw-times label,
+        .cw-allday {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin: 0;
+            font-weight: 600;
+        }
+        .cw-dates input,
+        .cw-dates select,
+        .cw-times input {
+            width: auto;
+        }
+        .cw-day-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+        .cw-day-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--panel-bg);
+        }
+        .cw-day-name {
+            min-width: 92px;
+            font-weight: 700;
+        }
+        .cw-allday input {
+            width: 18px;
+            height: 18px;
+        }
+        .cw-times.off {
+            opacity: 0.45;
+        }
+        .cw-recap {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .cw-recap th {
+            width: 90px;
+            padding: 10px 12px;
+            color: var(--text-muted);
+            text-align: left;
+            vertical-align: top;
+        }
+        .cw-recap td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            white-space: pre-line;
+        }
         .time-off-pill {
             display: inline-block;
             padding: 2px 8px;
@@ -2514,6 +2644,9 @@
         }
         .time-off-pill.part {
             background-color: rgba(245, 158, 11, 0.25);
+        }
+        .time-off-pill.alt {
+            background-color: rgba(139, 92, 246, 0.22);
         }
         .time-off-none {
             color: var(--text-muted);
@@ -3371,121 +3504,56 @@
         <div class="ev-header">
             <div>
                 <div class="ev-title">Office Calendar</div>
-                <div class="ev-subtitle">Block full days, half a day or a stretch of hours for the office, and add or remove time off for staff. Everything here is noted on the schedule, the 4-Week View and the Employee View.</div>
+                <div class="ev-subtitle">Office closures, and staff time off and alt tasks. Everything here is noted on the schedule, the 4-Week View and the Employee View.</div>
             </div>
             <div class="ev-controls">
                 <button id="oc-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="oc-add-open" class="oc-add-open" title="Add office closures, staff time off or an alt task">＋ Add to Calendar</button>
             </div>
         </div>
 
-        <div class="oc-layout">
-            <div class="oc-month">
-                <div class="cal-head">
-                    <button id="oc-prev" title="Previous month">◀</button>
-                    <strong id="oc-month-label" style="font-size: 1.1rem;"></strong>
-                    <span style="display: flex; gap: 6px;">
-                        <button id="oc-today" style="background-color: #64748b;" title="Go to the day the schedule is on">Schedule day</button>
-                        <button id="oc-next" title="Next month">▶</button>
-                    </span>
-                </div>
-                <div id="oc-grid" class="oc-grid"></div>
-
-                <!-- Under the calendar: who is off on the chosen day, and what is coming up -->
-                <div class="oc-under">
-                    <div class="oc-panel">
-                        <div class="oc-heading">Staff time off on this day</div>
-                        <div id="oc-staff-off"></div>
-                    </div>
-                    <div class="oc-panel">
-                        <div class="oc-heading">Upcoming entries</div>
-                        <div id="oc-upcoming"></div>
-                    </div>
-                </div>
+        <!-- The month across the full width of the page -->
+        <div class="oc-month oc-month-wide">
+            <div class="cal-head">
+                <button id="oc-prev" title="Previous month">◀</button>
+                <strong id="oc-month-label" style="font-size: 1.25rem;"></strong>
+                <span style="display: flex; gap: 6px;">
+                    <button id="oc-today" style="background-color: #64748b;" title="Go to the day the schedule is on">Schedule day</button>
+                    <button id="oc-next" title="Next month">▶</button>
+                </span>
             </div>
+            <div id="oc-grid" class="oc-grid"></div>
+        </div>
 
-            <div class="oc-side">
-                <div class="oc-panel">
-                    <div id="oc-day-label" class="oc-heading"></div>
-                    <div id="oc-day-entries"></div>
-                </div>
+        <!-- Under the calendar: the chosen day, who is away on it, and what is coming up -->
+        <div class="oc-under">
+            <div class="oc-panel">
+                <div id="oc-day-label" class="oc-heading"></div>
+                <div id="oc-day-entries"></div>
+            </div>
+            <div class="oc-panel">
+                <div class="oc-heading">Staff away on this day</div>
+                <div id="oc-staff-off"></div>
+            </div>
+            <div class="oc-panel">
+                <div class="oc-heading">Upcoming office entries</div>
+                <div id="oc-upcoming"></div>
+            </div>
+        </div>
+    </div>
 
-                <div class="oc-panel">
-                    <div class="oc-heading">Add staff time off</div>
-                    <div id="oc-staff-locked" class="oc-none" hidden></div>
-                    <div id="oc-staff-form">
-                        <div class="form-group">
-                            <label for="oc-emp">Employee</label>
-                            <select id="oc-emp"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="oc-off-kind">Time off</label>
-                            <select id="oc-off-kind">
-                                <option value="day">All day (out)</option>
-                                <option value="part">Part of the day</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="oc-off-hours-row" hidden>
-                            <label for="oc-off-from">Away from / back at</label>
-                            <div style="display: flex; gap: 8px;">
-                                <input type="time" id="oc-off-from">
-                                <input type="time" id="oc-off-to">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="oc-off-repeat">Repeat</label>
-                            <select id="oc-off-repeat">
-                                <option value="none">Does not repeat</option>
-                                <option value="daily">Every weekday</option>
-                                <option value="weekly">Weekly</option>
-                                <option value="biweekly">Every 2 weeks</option>
-                                <option value="monthly-date">Monthly, on the same date</option>
-                                <option value="monthly-weekday">Monthly, on the same weekday</option>
-                                <option value="yearly">Yearly</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="oc-off-until-row" hidden>
-                            <label for="oc-off-through">Until (leave blank to keep repeating)</label>
-                            <input type="date" id="oc-off-through">
-                        </div>
-                        <button id="oc-off-add" style="width: 100%;">Add Time Off</button>
-                    </div>
-                </div>
-
-                <div class="oc-panel">
-                    <div class="oc-heading">Add to this day</div>
-                    <div class="form-group">
-                        <label for="oc-type">Type</label>
-                        <select id="oc-type">
-                            <option value="closed">Blocked day (office closed)</option>
-                            <option value="half">Half day</option>
-                            <option value="hours">Blocked hours (closed for part of the day)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" id="oc-half-row" hidden>
-                        <label for="oc-half">Which half is blocked</label>
-                        <select id="oc-half">
-                            <option value="am">Morning blocked (open in the afternoon)</option>
-                            <option value="pm">Afternoon blocked (open in the morning)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" id="oc-hours-row" hidden>
-                        <label for="oc-start">From / to</label>
-                        <div style="display: flex; gap: 8px;">
-                            <input type="time" id="oc-start">
-                            <input type="time" id="oc-end">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="oc-label">Reason or note (optional)</label>
-                        <input type="text" id="oc-label" maxlength="80" placeholder="e.g. Thanksgiving, Staff meeting">
-                    </div>
-                    <div class="form-group">
-                        <label for="oc-through">Repeat on weekdays through (optional)</label>
-                        <input type="date" id="oc-through">
-                    </div>
-                    <button id="oc-add" style="width: 100%;">Add to Calendar</button>
-                </div>
-
+    <!-- Adding to the calendar: one question at a time, over a blurred page -->
+    <div id="cw-overlay" class="setup-overlay" hidden>
+        <div class="setup-card" role="dialog" aria-modal="true" aria-labelledby="cw-title">
+            <div id="cw-progress" class="setup-progress"></div>
+            <div id="cw-body" class="setup-body"></div>
+            <div class="setup-footer">
+                <button id="cw-back" class="setup-secondary">← Back</button>
+                <span id="cw-step-count" class="setup-step-count"></span>
+                <span style="display: flex; gap: 8px;">
+                    <button id="cw-cancel" class="setup-secondary">Cancel</button>
+                    <button id="cw-next" class="setup-primary">Next →</button>
+                </span>
             </div>
         </div>
     </div>
@@ -4496,8 +4564,11 @@
                 // Time off in that week, shown as pills that can only be changed on the Office Calendar
                 const timeOffPills = DAYS_MAP.map((d, i) => {
                     const date = addDaysISO(planWeekStart, i);
-                    if (planOut[d.key]) return `<span class="time-off-pill" title="${formatLongDate(date)}: out all day. Change it on the Office Calendar.">${d.label} · Out</span>`;
-                    return partialOutOf(emp, date).map(off => `<span class="time-off-pill part" title="${formatLongDate(date)}: off ${formatClock(off.start)}–${formatClock(off.end)}. Change it on the Office Calendar.">${d.label} · ${formatClock(off.start)}–${formatClock(off.end)}</span>`).join('');
+                    // Alt tasks show their task in violet; time off stays pink
+                    const info = absenceSpec((emp.dayInfo || {})[date]);
+                    const tip = spec => `${absenceLabel(spec)}${absenceSpec(spec).note ? ' (' + absenceSpec(spec).note + ')' : ''}. Change it on the Office Calendar.`;
+                    if (planOut[d.key]) return `<span class="time-off-pill${info.type === 'alt' ? ' alt' : ''}" title="${escapeHTML(formatLongDate(date) + ': ' + tip(info))}">${d.label} · ${info.type === 'alt' ? escapeHTML(info.task || 'Alt task') : 'Out'}</span>`;
+                    return partialOutOf(emp, date).map(off => `<span class="time-off-pill part${absenceSpec(off).type === 'alt' ? ' alt' : ''}" title="${escapeHTML(`${formatLongDate(date)} ${formatClock(off.start)}–${formatClock(off.end)}: ${tip(off)}`)}">${d.label} · ${formatClock(off.start)}–${formatClock(off.end)}${absenceSpec(off).type === 'alt' ? ' ' + escapeHTML(off.task || 'Alt task') : ''}</span>`).join('');
                 }).filter(Boolean);
                 // The calendar opens on the first day off that week, or on the week's Monday
                 const firstOffIdx = DAYS_MAP.findIndex((d, i) => planOut[d.key] || partialOutOf(emp, addDaysISO(planWeekStart, i)).length > 0);
@@ -6496,7 +6567,7 @@
                     const staffOff = i > 4 ? [] : staffOffOn(dayISO);
                     const chips = getCalendarEntries(dayISO)
                         .map(entry => `<span class="oc-chip oc-${entry.type}" title="${escapeHTML(describeCalendarEntry(entry))}">${escapeHTML(shortCalendarEntry(entry))}</span>`)
-                        .join('') + (staffOff.length === 0 ? '' : `<span class="oc-chip oc-staff" title="${escapeHTML(staffOff.map(off => `${formatDisplayName(off.emp.name)}: ${describeStaffOff(off)}`).join('\n'))}">${staffOff.length} staff off</span>`);
+                        .join('') + staffChips(staffOff);
                     gridHTML += `<div class="${classes}" onclick="selectOfficeCalendarDay('${dayISO}')"><span class="oc-num">${day.getDate()}</span>${chips}</div>`;
                 }
                 iso = addDaysISO(iso, 7);
@@ -6513,11 +6584,6 @@
 
             renderStaffTimeOffPanels();
 
-            // Only the fields the chosen type needs
-            const type = document.getElementById('oc-type').value;
-            document.getElementById('oc-half-row').hidden = type !== 'half';
-            document.getElementById('oc-hours-row').hidden = type !== 'hours';
-
             // Everything from the schedule's current week onward
             const upcoming = Object.keys(calendarEvents)
                 .filter(date => date >= currentWeekStart && calendarEvents[date].length > 0)
@@ -6527,6 +6593,14 @@
                 : upcoming.map(date => calendarEvents[date].map(entry =>
                     `<div class="oc-entry"><a href="#" onclick="selectOfficeCalendarDay('${date}'); return false;">${formatShortDate(date)}</a><span class="oc-chip oc-${entry.type}">${escapeHTML(describeCalendarEntry(entry))}</span><button class="btn-danger" onclick="deleteCalendarEntry('${date}', '${entry.id}')">Remove</button></div>`
                 ).join('')).join('');
+        }
+
+        // A day's chips for staff away: one for time off and one for alt tasks, each naming who on hover
+        function staffChips(staffOff) {
+            const isAlt = off => off.allDay ? (off.day && off.day.type === 'alt') : off.parts.every(p => absenceSpec(p).type === 'alt');
+            const chip = (list, cls, word) => list.length === 0 ? '' :
+                `<span class="oc-chip ${cls}" title="${escapeHTML(list.map(off => `${formatDisplayName(off.emp.name)}: ${describeStaffOff(off)}`).join('\n'))}">${list.length} ${word}</span>`;
+            return chip(staffOff.filter(off => !isAlt(off)), 'oc-staff', 'off') + chip(staffOff.filter(isAlt), 'oc-alt', 'alt task' + (staffOff.filter(isAlt).length === 1 ? '' : 's'));
         }
 
         function selectOfficeCalendarDay(iso) {
@@ -6539,43 +6613,6 @@
         function shiftOfficeCalendarMonth(delta) {
             const moved = new Date(officeCalendar.month.year, officeCalendar.month.month + delta, 1);
             officeCalendar.month = { year: moved.getFullYear(), month: moved.getMonth() };
-            renderOfficeCalendar();
-        }
-
-        function addCalendarEntry() {
-            const type = document.getElementById('oc-type').value;
-            const entry = { type: type, label: document.getElementById('oc-label').value.trim() };
-
-            if (type === 'half') {
-                entry.half = document.getElementById('oc-half').value;
-            } else if (type === 'hours') {
-                entry.start = document.getElementById('oc-start').value;
-                entry.end = document.getElementById('oc-end').value;
-                if (!entry.start || !entry.end || entry.start >= entry.end) {
-                    alert('Enter a start time and a later end time for the hours to block.');
-                    return;
-                }
-            }
-
-            // Optionally repeat on every weekday through a later date
-            const through = document.getElementById('oc-through').value;
-            if (through && through < officeCalendar.selected) {
-                alert('The "through" date must be on or after the selected day.');
-                return;
-            }
-            const lastDate = through || officeCalendar.selected;
-            let added = 0;
-            for (let date = officeCalendar.selected; date <= lastDate && added < 366; date = addDaysISO(date, 1)) {
-                const weekday = parseISODate(date).getDay();
-                if (through && (weekday === 0 || weekday === 6)) continue;
-                if (!calendarEvents[date]) calendarEvents[date] = [];
-                calendarEvents[date].push({ ...entry, id: 'cal_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
-                added++;
-            }
-
-            document.getElementById('oc-label').value = '';
-            document.getElementById('oc-through').value = '';
-            generateSchedule();
             renderOfficeCalendar();
         }
 
@@ -6611,15 +6648,46 @@
             if (weekStart !== currentWeekStart) prunePlan(emp, weekStart);
         }
 
-        // Everyone with time off on a weekday: [{ emp, allDay, parts: [{ start, end }] }]
+        // ---- Time off and alt tasks ----
+        // Time off: the person is away on their own paid time off. Alt task: the person is at work but away from
+        // their assigned duty, e.g. training or a meeting, optionally somewhere else. Both are kept the same way
+        // as before (a whole day out in the week plans, part of a day in emp.partialOut[date]), with the details
+        // alongside: emp.dayInfo[date] = { type: 'off' | 'alt', task, where, note } for a whole day, and the same
+        // fields on each part-day entry. A whole day or part with no type is time off.
+
+        function absenceSpec(spec) {
+            return { type: spec && spec.type === 'alt' ? 'alt' : 'off', task: (spec && spec.task) || '', where: (spec && spec.where) || '', note: (spec && spec.note) || '' };
+        }
+
+        // What a whole day out is, or null when the person is not out all day
+        function allDayAbsence(emp, iso) {
+            if (!isOutAllDayOn(emp, iso)) return null;
+            return absenceSpec((emp.dayInfo || {})[iso]);
+        }
+
+        function isAltTaskAllDay(emp, iso) {
+            const info = allDayAbsence(emp, iso);
+            return !!info && info.type === 'alt';
+        }
+
+        // "Alt task: Training · Conference Room" or "Time off"
+        function absenceLabel(spec) {
+            const s = absenceSpec(spec);
+            if (s.type !== 'alt') return 'Time off';
+            return `Alt task${s.task ? ': ' + s.task : ''}${s.where ? ' · ' + s.where : ''}`;
+        }
+
+        // Everyone with time off or an alt task on a weekday:
+        // [{ emp, allDay, day: { type, task, where, note } or null, parts: [{ start, end, type, task, where, note }] }]
         function staffOffOn(iso) {
             if (!canEditStaffOff(iso)) return [];
-            return employees.map(emp => ({ emp: emp, allDay: isOutAllDayOn(emp, iso), parts: partialOutOf(emp, iso) }))
+            return employees.map(emp => ({ emp: emp, allDay: isOutAllDayOn(emp, iso), day: allDayAbsence(emp, iso), parts: partialOutOf(emp, iso) }))
                 .filter(off => off.allDay || off.parts.length > 0);
         }
 
         function describeStaffOff(off) {
-            return off.allDay ? 'out all day' : off.parts.map(p => `${formatClock(p.start)}–${formatClock(p.end)}`).join(', ');
+            if (off.allDay) return `${absenceLabel(off.day)}, all day`;
+            return off.parts.map(p => `${absenceLabel(p)} ${formatClock(p.start)}–${formatClock(p.end)}`).join(', ');
         }
 
         function renderStaffTimeOffPanels() {
@@ -6629,33 +6697,23 @@
 
             document.getElementById('oc-staff-off').innerHTML = !editable
                 ? '<div class="oc-none">Staff time off is kept for weekdays from the schedule\'s current week onward.</div>'
-                : (off.length === 0 ? '<div class="oc-none">Nobody has time off on this day.</div>' : off.map(item => {
+                : (off.length === 0 ? '<div class="oc-none">Nobody is away on this day.</div>' : off.map(item => {
                     const name = escapeHTML(formatDisplayName(item.emp.name));
+                    // Time off and alt tasks in their own colours, with what and why
+                    const chipClass = spec => absenceSpec(spec).type === 'alt' ? 'oc-chip oc-alt' : 'oc-chip oc-staff';
+                    const detail = spec => `${escapeHTML(absenceLabel(spec))}${absenceSpec(spec).note ? ` <span class="oc-note">— ${escapeHTML(absenceSpec(spec).note)}</span>` : ''}`;
                     // A repeating entry says how it repeats and can be stopped from this day on
                     const repeatBits = series => !series ? '' : ` <span class="oc-repeat" title="Repeats: ${REPEAT_LABELS[series.repeat]}${series.until ? ' until ' + formatShortDate(series.until) : ''}">↻ ${REPEAT_LABELS[series.repeat]}</span>`;
                     const stopButton = series => !series ? '' : `<button class="btn-warning" title="Remove this and every later repeat" onclick="removeTimeOffSeries('${item.emp.id}', '${series.id}', '${iso}')">Stop repeating</button>`;
                     if (item.allDay) {
                         const series = seriesFor(item.emp, iso, 'day');
-                        return `<div class="oc-entry"><span class="oc-chip oc-staff">${name}: out all day${repeatBits(series)}</span><button class="btn-danger" title="Remove this day only" onclick="removeStaffDayOff('${item.emp.id}', '${iso}')">Remove</button>${stopButton(series)}</div>`;
+                        return `<div class="oc-entry"><span class="${chipClass(item.day)}">${name}: ${detail(item.day)}, all day${repeatBits(series)}</span><button class="btn-danger" title="Remove this day only" onclick="removeStaffDayOff('${item.emp.id}', '${iso}')">Remove</button>${stopButton(series)}</div>`;
                     }
                     return item.parts.map(p => {
                         const series = seriesFor(item.emp, iso, 'part', p.start);
-                        return `<div class="oc-entry"><span class="oc-chip oc-staff">${name}: ${formatClock(p.start)}–${formatClock(p.end)}${repeatBits(series)}</span><button class="btn-danger" title="Remove this day only" onclick="removeStaffPartOff('${item.emp.id}', '${iso}', '${p.start}')">Remove</button>${stopButton(series)}</div>`;
+                        return `<div class="oc-entry"><span class="${chipClass(p)}">${name}: ${detail(p)} ${formatClock(p.start)}–${formatClock(p.end)}${repeatBits(series)}</span><button class="btn-danger" title="Remove this day only" onclick="removeStaffPartOff('${item.emp.id}', '${iso}', '${p.start}')">Remove</button>${stopButton(series)}</div>`;
                     }).join('');
                 }).join('') + `<button class="btn-warning" style="width: 100%; margin-top: 4px;" onclick="clearStaffOffWeek('${weekStartOf(parseISODate(iso))}')">Clear Everyone's Time Off, ${formatWeekRange(weekStartOf(parseISODate(iso)))}</button>`);
-
-            document.getElementById('oc-staff-form').hidden = !editable;
-            const locked = document.getElementById('oc-staff-locked');
-            locked.hidden = editable;
-            locked.textContent = 'Pick a weekday in the schedule\'s current week or later to add staff time off.';
-
-            // The employee list keeps its choice when the calendar redraws
-            const select = document.getElementById('oc-emp');
-            const chosen = select.value;
-            select.innerHTML = [...employees].sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)))
-                .map(emp => `<option value="${emp.id}" ${emp.id === chosen ? 'selected' : ''}>${escapeHTML(formatDisplayName(emp.name))}</option>`).join('');
-            document.getElementById('oc-off-hours-row').hidden = document.getElementById('oc-off-kind').value !== 'part';
-            document.getElementById('oc-off-until-row').hidden = document.getElementById('oc-off-repeat').value === 'none';
         }
 
         function afterStaffOffChange() {
@@ -6693,17 +6751,22 @@
             }
         }
 
-        // Puts one day's time off on a person. Returns false when they are already out, or off at an overlapping time.
-        function placeTimeOff(emp, iso, kind, start, end) {
+        // Puts one day's time off or alt task on a person. spec = { type, task, where, note }.
+        // Returns false when they are already out, or away at an overlapping time.
+        function placeTimeOff(emp, iso, kind, start, end, spec) {
             if (!canEditStaffOff(iso)) return true;
+            const details = absenceSpec(spec);
             if (kind === 'day') {
+                if (isOutAllDayOn(emp, iso)) return false;
                 setOutAllDayOn(emp, iso, true);
+                if (!emp.dayInfo) emp.dayInfo = {};
+                emp.dayInfo[iso] = details;
                 return true;
             }
             const existing = partialOutOf(emp, iso);
             if (isOutAllDayOn(emp, iso) || existing.some(p => start < p.end && p.start < end)) return false;
             if (!emp.partialOut) emp.partialOut = {};
-            emp.partialOut[iso] = existing.concat({ start: start, end: end });
+            emp.partialOut[iso] = existing.concat({ start: start, end: end, ...details });
             return true;
         }
 
@@ -6715,7 +6778,7 @@
             if (date < currentWeekStart) date = currentWeekStart;
             const clashes = [];
             for (; date <= last; date = addDaysISO(date, 1)) {
-                if (seriesOccursOn(series, date) && !placeTimeOff(emp, date, series.kind, series.start, series.end)) clashes.push(date);
+                if (seriesOccursOn(series, date) && !placeTimeOff(emp, date, series.kind, series.start, series.end, series.spec)) clashes.push(date);
             }
             if (!series.expandedThrough || last > series.expandedThrough) series.expandedThrough = last;
             return clashes;
@@ -6731,41 +6794,11 @@
             return (emp.timeOffSeries || []).find(s => s.kind === kind && (kind === 'day' || s.start === start) && seriesOccursOn(s, iso));
         }
 
-        function addStaffTimeOff() {
-            const emp = employees.find(e => e.id === document.getElementById('oc-emp').value);
-            if (!emp) return;
-            const kind = document.getElementById('oc-off-kind').value === 'part' ? 'part' : 'day';
-            const start = document.getElementById('oc-off-from').value;
-            const end = document.getElementById('oc-off-to').value;
-            if (kind === 'part' && (!start || !end || start >= end)) {
-                alert('Enter the time the person leaves and a later time they are back.');
-                return;
-            }
-            const repeat = document.getElementById('oc-off-repeat').value;
-            const until = repeat === 'none' ? '' : document.getElementById('oc-off-through').value;
-            if (until && until < officeCalendar.selected) {
-                alert('The "Until" date must be on or after the selected day.');
-                return;
-            }
-
-            const series = { id: 'off_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: kind, start: start, end: end, first: officeCalendar.selected, repeat: repeat, until: until, expandedThrough: '' };
-            const clashes = expandTimeOffSeries(emp, series);
-            // Only repeating time off is kept as a series; a single day is ordinary time off
-            if (repeat !== 'none') {
-                if (!emp.timeOffSeries) emp.timeOffSeries = [];
-                emp.timeOffSeries.push(series);
-            }
-            if (clashes.length > 0) alert(`Not added on ${clashes.slice(0, 8).map(formatShortDate).join(', ')}${clashes.length > 8 ? ` and ${clashes.length - 8} more` : ''}: ${formatDisplayName(emp.name)} is already out or off at an overlapping time.`);
-
-            document.getElementById('oc-off-through').value = '';
-            document.getElementById('oc-off-repeat').value = 'none';
-            afterStaffOffChange();
-        }
-
         function removeStaffDayOff(empId, iso) {
             const emp = employees.find(e => e.id === empId);
             if (!emp) return;
             setOutAllDayOn(emp, iso, false);
+            if (emp.dayInfo) delete emp.dayInfo[iso];
             afterStaffOffChange();
         }
 
@@ -6787,6 +6820,7 @@
                 if (!seriesOccursOn(series, date) || !canEditStaffOff(date)) continue;
                 if (series.kind === 'day') {
                     setOutAllDayOn(emp, date, false);
+                    if (emp.dayInfo) delete emp.dayInfo[date];
                 } else if (emp.partialOut && emp.partialOut[date]) {
                     emp.partialOut[date] = partialOutOf(emp, date).filter(p => p.start !== series.start);
                     if (emp.partialOut[date].length === 0) delete emp.partialOut[date];
@@ -6810,6 +6844,7 @@
             employees.forEach(emp => {
                 setPlanOutDays(emp, weekStart, blankOutDays());
                 clearPartialOutWeek(emp, weekStart);
+                DAYS_MAP.forEach((d, i) => { if (emp.dayInfo) delete emp.dayInfo[addDaysISO(weekStart, i)]; });
             });
             afterStaffOffChange();
         }
@@ -6817,16 +6852,471 @@
         // Opens the calendar on a given day, e.g. from the time-off pills on an employee card
         function openOfficeCalendarOn(iso, empId) {
             openOfficeCalendar();
-            if (empId) {
-                renderStaffTimeOffPanels();
-                document.getElementById('oc-emp').value = empId;
-            }
             if (iso) selectOfficeCalendarDay(iso);
         }
 
-        document.getElementById('oc-off-add').addEventListener('click', addStaffTimeOff);
-        document.getElementById('oc-off-kind').addEventListener('change', renderStaffTimeOffPanels);
-        document.getElementById('oc-off-repeat').addEventListener('change', renderStaffTimeOffPanels);
+
+        // ==========================================
+        // ADD TO CALENDAR: one question at a time
+        // ==========================================
+        // Employee: Who > What > Where (alt tasks only) > When > Why > Recap.
+        // Office:   What (closed, half day or blocked hours) > When > Why > Recap.
+        let cw = null;
+
+        const CW_LABELS = { start: 'Office or employee', who: 'Who', what: 'What', where: 'Where', when: 'When', why: 'Why', recap: 'Recap', officeWhat: 'What' };
+
+        function cwSteps() {
+            if (!cw.mode) return ['start'];
+            if (cw.mode === 'office') return ['start', 'officeWhat', 'when', 'why', 'recap'];
+            return ['start', 'who', 'what'].concat(cw.type === 'alt' ? ['where'] : []).concat(['when', 'why', 'recap']);
+        }
+
+        function openCalendarWizard(preset = {}) {
+            const day = officeCalendar.selected || scheduleDateOf(document.getElementById('schedule-day').value);
+            cw = {
+                step: 0, mode: preset.empIds ? 'employee' : '', empIds: preset.empIds || [], search: '',
+                type: '', task: '', where: '', whereOther: '',
+                dateMode: 'one', from: day, to: day, repeat: 'weekly', until: '',
+                allDay: true, start: '09:00', end: '12:00', dayTimes: {}, note: '',
+                officeType: 'closed', half: 'pm', ostart: '13:00', oend: '15:00', error: ''
+            };
+            // Coming from an employee card, the first two answers are already known
+            if (preset.empIds) cw.step = cwSteps().indexOf('what');
+            document.getElementById('cw-overlay').hidden = false;
+            renderCalendarWizard();
+        }
+
+        function closeCalendarWizard() {
+            cw = null;
+            document.getElementById('cw-overlay').hidden = true;
+        }
+
+        // The dates the answers cover: one day, every weekday in a range, or a repeat until its end (a year at most)
+        function cwDates(forOffice) {
+            if (cw.dateMode === 'one') return [cw.from];
+            const dates = [];
+            if (cw.dateMode === 'range') {
+                for (let d = cw.from; d <= cw.to && dates.length < 400; d = addDaysISO(d, 1)) {
+                    const weekday = parseISODate(d).getDay();
+                    if (weekday !== 0 && weekday !== 6) dates.push(d);
+                }
+                return dates;
+            }
+            const series = { first: cw.from, repeat: cw.repeat, until: cw.until };
+            const last = cw.until || addDaysISO(cw.from, 7 * 52);
+            for (let d = cw.from; d <= last && dates.length < 400; d = addDaysISO(d, 1)) if (seriesOccursOn(series, d)) dates.push(d);
+            return dates;
+        }
+
+        // Each day's own time for one day or a range: { allDay, start, end }, all day until changed
+        function cwDayTime(date) {
+            return cw.dayTimes[date] || { allDay: true, start: '', end: '' };
+        }
+
+        function cwSetDayTime(date, field, value) {
+            cw.dayTimes[date] = { ...cwDayTime(date), [field]: value };
+            cw.error = '';
+            if (field === 'allDay') renderCalendarWizard();
+        }
+
+        // How a day's time reads in the recap: "All day", "1:00 PM to end of day", "Start of day to 10:00 AM"
+        function cwDayTimeText(date) {
+            const t = cwDayTime(date);
+            if (t.allDay || (!t.start && !t.end)) return 'All day';
+            return `${t.start ? formatClock(t.start) : 'Start of day'} to ${t.end ? formatClock(t.end) : 'end of day'}`;
+        }
+
+        function cwTimeText() {
+            return cw.allDay ? 'All day' : `${formatClock(cw.start)} to ${formatClock(cw.end)}`;
+        }
+
+        function cwDatesText() {
+            if (cw.dateMode === 'one') return formatLongDate(cw.from);
+            if (cw.dateMode === 'range') return `Every weekday from ${formatLongDate(cw.from)} to ${formatLongDate(cw.to)}`;
+            return `${REPEAT_LABELS[cw.repeat]}, starting ${formatLongDate(cw.from)}${cw.until ? `, until ${formatLongDate(cw.until)}` : ', with no end date'}`;
+        }
+
+        // Places offered for an alt task, before the stations
+        const CW_PLACES = ['Homebound', 'Court', 'Court Prep', 'Training', 'Meeting'];
+
+        function cwWhereText() {
+            if (cw.where === '__other') return cw.whereOther.trim();
+            if (cw.where.startsWith('place:')) return cw.where.slice(6);
+            if (!cw.where) return '';
+            const station = counterStations.find(c => c.id === cw.where);
+            return station ? stationLabel(station) : '';
+        }
+
+        function cwChoice(active, onclick, icon, title, text) {
+            return `<button type="button" class="setup-choice${active ? ' featured' : ''}" onclick="${onclick}">
+                <span class="setup-choice-icon">${icon}</span><strong>${title}</strong><span>${text}</span></button>`;
+        }
+
+        function renderCalendarWizard() {
+            const steps = cwSteps();
+            const key = steps[cw.step];
+            document.getElementById('cw-progress').innerHTML = steps.length <= 1 ? '' : steps.map((s, i) =>
+                `<div class="setup-dot ${i < cw.step ? 'done' : (i === cw.step ? 'current' : '')}">${CW_LABELS[s]}</div>`).join('');
+            document.getElementById('cw-step-count').textContent = steps.length > 1 ? `Step ${cw.step + 1} of ${steps.length}` : '';
+            document.getElementById('cw-back').style.visibility = cw.step === 0 ? 'hidden' : 'visible';
+            document.getElementById('cw-next').textContent = key === 'recap' ? 'Add to Calendar ✓' : 'Next →';
+            document.getElementById('cw-next').hidden = key === 'start';
+
+            const body = document.getElementById('cw-body');
+            // Redrawing the same step keeps where it was scrolled to; a new step starts at the top and fades in
+            const sameStep = cw.lastKey === key;
+            cw.lastKey = key;
+            const kept = sameStep ? keepScroll(body) : null;
+            if (!sameStep) {
+                body.style.animation = 'none';
+                void body.offsetWidth;
+                body.style.animation = '';
+            }
+            body.innerHTML = ({ start: cwStartHTML, who: cwWhoHTML, what: cwWhatHTML, where: cwWhereHTML, when: cwWhenHTML, why: cwWhyHTML, recap: cwRecapHTML, officeWhat: cwOfficeWhatHTML })[key]()
+                + (cw.error ? `<div class="setup-error">⚠️ ${escapeHTML(cw.error)}</div>` : '');
+            if (kept) kept(); else body.scrollTop = 0;
+        }
+
+        function cwStartHTML() {
+            return `
+                <div class="setup-emoji">🗓️</div>
+                <h1 id="cw-title">Is this for the office or an employee?</h1>
+                <p class="setup-lead">Close the office or part of a day, or put time off or an alt task on someone's schedule.</p>
+                <div class="setup-choices">
+                    ${cwChoice(false, "cwPick('mode', 'office')", '🏢', 'The office', 'A closed day, half day or blocked hours, for everyone.')}
+                    ${cwChoice(false, "cwPick('mode', 'employee')", '🧑‍💼', 'An employee', 'Time off or an alt task for one person or several.')}
+                </div>`;
+        }
+
+        function cwWhoHTML() {
+            const query = cw.search.trim().toLowerCase();
+            const people = [...employees].sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)));
+            const shown = people.filter(e => !query || formatDisplayName(e.name).toLowerCase().includes(query));
+            return `
+                <div class="setup-emoji">👥</div>
+                <h1 id="cw-title">Who is this for?</h1>
+                <p class="setup-lead">Pick one person or several. <strong id="cw-selected-count">${cw.empIds.length}</strong> selected.</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <input type="text" id="cw-search" placeholder="Find a name…" value="${escapeHTML(cw.search)}" oninput="cw.search = this.value; cwRefreshWho()" style="flex: 1; min-width: 200px;">
+                    <button type="button" class="setup-secondary" onclick="cwSelectShown(true)">Select all shown</button>
+                    <button type="button" class="setup-secondary" onclick="cwSelectShown(false)">Clear</button>
+                </div>
+                <div class="cw-people" id="cw-people">
+                    ${shown.map(e => `<label class="cw-person${cw.empIds.includes(e.id) ? ' on' : ''}"><input type="checkbox" ${cw.empIds.includes(e.id) ? 'checked' : ''} onchange="cwTogglePerson('${e.id}', this.checked)"> ${escapeHTML(formatDisplayName(e.name))}${EMPLOYEE_TITLES.includes(e.title) ? ` <span class="title-tag">${escapeHTML(e.title)}</span>` : ''}</label>`).join('') || '<div class="oc-none">Nobody matches that name.</div>'}
+                </div>`;
+        }
+
+        function cwWhatHTML() {
+            return `
+                <div class="setup-emoji">🧭</div>
+                <h1 id="cw-title">What type of time is this?</h1>
+                <div class="setup-choices">
+                    ${cwChoice(cw.type === 'off', "cwPick('type', 'off')", '🌴', 'Time off', 'The employee is away, using their own accrued paid time off.')}
+                    ${cwChoice(cw.type === 'alt', "cwPick('type', 'alt')", '📋', 'Alt task', 'Anything that takes them away from their normal assigned duty during the work day, such as Homebound, Hearing Officer, Meetings, etc.')}
+                </div>
+                ${cw.type === 'alt' ? `
+                    <div class="setup-field" style="margin-top: 18px;">
+                        <label for="cw-task">What is the alt task?</label>
+                        <input type="text" id="cw-task" maxlength="60" placeholder="e.g. Homebound, Hearing Officer, Meetings, etc." value="${escapeHTML(cw.task)}" oninput="cw.task = this.value">
+                    </div>` : ''}`;
+        }
+
+        function cwWhereHTML() {
+            const options = counterStations.map(c => `<option value="${c.id}" ${cw.where === c.id ? 'selected' : ''}>${escapeHTML(stationLabel(c))}</option>`).join('');
+            return `
+                <div class="setup-emoji">📍</div>
+                <h1 id="cw-title">Where will they be?</h1>
+                <p class="setup-lead">Where the employee is stationed for the alt task. This is optional.</p>
+                <div class="setup-field">
+                    <label for="cw-where">Place</label>
+                    <select id="cw-where" onchange="cw.where = this.value; renderCalendarWizard()">
+                        <option value="" ${!cw.where ? 'selected' : ''}>Not set</option>
+                        <optgroup label="Places">
+                            ${CW_PLACES.map(place => `<option value="place:${place}" ${cw.where === 'place:' + place ? 'selected' : ''}>${place}</option>`).join('')}
+                        </optgroup>
+                        <optgroup label="Stations">
+                            ${options}
+                        </optgroup>
+                        <option value="__other" ${cw.where === '__other' ? 'selected' : ''}>Somewhere else…</option>
+                    </select>
+                </div>
+                ${cw.where === '__other' ? `
+                    <div class="setup-field">
+                        <label for="cw-where-other">Where?</label>
+                        <input type="text" id="cw-where-other" maxlength="60" placeholder="e.g. Conference room, Region office" value="${escapeHTML(cw.whereOther)}" oninput="cw.whereOther = this.value">
+                    </div>` : ''}`;
+        }
+
+        function cwWhenHTML() {
+            const office = cw.mode === 'office';
+            const repeatOptions = Object.keys(REPEAT_LABELS).filter(k => k !== 'none').map(k => `<option value="${k}" ${cw.repeat === k ? 'selected' : ''}>${REPEAT_LABELS[k]}</option>`).join('');
+            // A repeat uses one time for every repeat; one day or a range has a time for each day
+            const repeatTime = `
+                <div class="setup-question">
+                    <div class="setup-q">What time, each time it repeats?</div>
+                    <label class="cw-allday"><input type="checkbox" ${cw.allDay ? 'checked' : ''} onchange="cw.allDay = this.checked; renderCalendarWizard()"> All day</label>
+                    <div class="cw-times${cw.allDay ? ' off' : ''}">
+                        <label>From <input type="time" value="${cw.start}" ${cw.allDay ? 'disabled' : ''} onchange="cw.start = this.value"></label>
+                        <label>To <input type="time" value="${cw.end}" ${cw.allDay ? 'disabled' : ''} onchange="cw.end = this.value"></label>
+                    </div>
+                </div>`;
+            const dates = cwDates();
+            const dayTimes = `
+                <div class="setup-question">
+                    <div class="setup-q">What time${dates.length > 1 ? ' on each day' : ''}?</div>
+                    <div class="ag-caption" style="margin-bottom: 8px;">${dates.length > 1
+                        ? 'Only the first day needs a start time and only the last day needs an end time. A blank start means from the start of the day; a blank end means to the end of the day.'
+                        : 'Tick All day, or give the times they are away.'}</div>
+                    <div class="cw-day-list">
+                        ${dates.map((date, i) => {
+                            const t = cwDayTime(date);
+                            const first = i === 0, last = i === dates.length - 1;
+                            return `
+                                <div class="cw-day-row">
+                                    <span class="cw-day-name">${formatShortDate(date)}</span>
+                                    <label class="cw-allday"><input type="checkbox" ${t.allDay ? 'checked' : ''} onchange="cwSetDayTime('${date}', 'allDay', this.checked)"> All day</label>
+                                    <span class="cw-times${t.allDay ? ' off' : ''}" style="margin-top: 0;">
+                                        <label>From <input type="time" value="${t.start}" ${t.allDay ? 'disabled' : ''} onchange="cwSetDayTime('${date}', 'start', this.value)"></label>
+                                        ${first ? '' : '<span class="ag-caption">blank: start of day</span>'}
+                                        <label>To <input type="time" value="${t.end}" ${t.allDay ? 'disabled' : ''} onchange="cwSetDayTime('${date}', 'end', this.value)"></label>
+                                        ${last ? '' : '<span class="ag-caption">blank: end of day</span>'}
+                                    </span>
+                                </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            const timeRow = office ? '' : (cw.dateMode === 'repeat' ? repeatTime : dayTimes);
+            return `
+                <div class="setup-emoji">📅</div>
+                <h1 id="cw-title">When?</h1>
+                <div class="setup-question">
+                    <div class="setup-q">Which day or days?</div>
+                    <div class="setup-yesno">
+                        <button type="button" class="${cw.dateMode === 'one' ? 'chosen' : ''}" onclick="cwPick('dateMode', 'one')">One day</button>
+                        <button type="button" class="${cw.dateMode === 'range' ? 'chosen' : ''}" onclick="cwPick('dateMode', 'range')">A range of days</button>
+                        <button type="button" class="${cw.dateMode === 'repeat' ? 'chosen' : ''}" onclick="cwPick('dateMode', 'repeat')">Repeating</button>
+                    </div>
+                    <div class="cw-dates">
+                        <label>${cw.dateMode === 'one' ? 'Date' : (cw.dateMode === 'range' ? 'From' : 'Starting')} <input type="date" value="${cw.from}" onchange="cw.from = this.value; if (cw.to < cw.from) cw.to = cw.from; renderCalendarWizard()"></label>
+                        ${cw.dateMode === 'range' ? `<label>To <input type="date" value="${cw.to}" onchange="cw.to = this.value; renderCalendarWizard()"></label>` : ''}
+                        ${cw.dateMode === 'repeat' ? `<label>Repeats <select onchange="cw.repeat = this.value">${repeatOptions}</select></label>
+                            <label>Until <input type="date" value="${cw.until}" onchange="cw.until = this.value"> <span class="ag-caption">(blank: no end)</span></label>` : ''}
+                    </div>
+                    ${cw.dateMode !== 'one' ? '<div class="ag-caption" style="margin-top: 6px;">Weekends are skipped.</div>' : ''}
+                </div>
+                ${timeRow}`;
+        }
+
+        function cwWhyHTML() {
+            return `
+                <div class="setup-emoji">📝</div>
+                <h1 id="cw-title">Why? Any notes?</h1>
+                <p class="setup-lead">${cw.mode === 'office' ? 'The reason shows on the schedules, for example Thanksgiving or Staff meeting.' : 'Optional. Notes show on the calendar, the schedule and the person\'s work history.'}</p>
+                <div class="setup-field" style="max-width: none;">
+                    <textarea id="cw-note" rows="4" maxlength="200" placeholder="${cw.mode === 'office' ? 'e.g. Thanksgiving' : 'e.g. Doctor appointment, Annual CDL refresher'}" oninput="cw.note = this.value" style="width: 100%;">${escapeHTML(cw.note)}</textarea>
+                </div>`;
+        }
+
+        function cwOfficeWhatHTML() {
+            return `
+                <div class="setup-emoji">🏢</div>
+                <h1 id="cw-title">What is happening at the office?</h1>
+                <div class="setup-choices">
+                    ${cwChoice(cw.officeType === 'closed', "cwPick('officeType', 'closed')", '🚫', 'Closed all day', 'The office is closed. Nobody is scheduled.')}
+                    ${cwChoice(cw.officeType === 'half', "cwPick('officeType', 'half')", '🌓', 'Half day', 'The morning or the afternoon is blocked.')}
+                    ${cwChoice(cw.officeType === 'hours', "cwPick('officeType', 'hours')", '⏱️', 'Blocked hours', 'Closed for part of the day, such as an all-staff meeting.')}
+                </div>
+                ${cw.officeType === 'half' ? `
+                    <div class="setup-question" style="margin-top: 16px;">
+                        <div class="setup-q">Which half is blocked?</div>
+                        <div class="setup-yesno">
+                            <button type="button" class="${cw.half === 'am' ? 'chosen' : ''}" onclick="cwPick('half', 'am')">Morning (open in the afternoon)</button>
+                            <button type="button" class="${cw.half === 'pm' ? 'chosen' : ''}" onclick="cwPick('half', 'pm')">Afternoon (open in the morning)</button>
+                        </div>
+                    </div>` : ''}
+                ${cw.officeType === 'hours' ? `
+                    <div class="setup-question" style="margin-top: 16px;">
+                        <div class="setup-q">Which hours are blocked?</div>
+                        <div class="cw-times">
+                            <label>From <input type="time" value="${cw.ostart}" onchange="cw.ostart = this.value"></label>
+                            <label>To <input type="time" value="${cw.oend}" onchange="cw.oend = this.value"></label>
+                        </div>
+                    </div>` : ''}`;
+        }
+
+        function cwRecapHTML() {
+            const rows = [];
+            if (cw.mode === 'office') {
+                const what = cw.officeType === 'closed' ? 'Office closed all day' : (cw.officeType === 'half' ? (cw.half === 'am' ? 'Half day: morning blocked' : 'Half day: afternoon blocked') : `Blocked ${formatClock(cw.ostart)} to ${formatClock(cw.oend)}`);
+                rows.push(['What', what], ['When', cwDatesText()], ['Why', cw.note.trim() || '—']);
+            } else {
+                const names = employees.filter(e => cw.empIds.includes(e.id)).map(e => formatDisplayName(e.name));
+                rows.push(['Who', names.join('; ')],
+                    ['What', cw.type === 'alt' ? `Alt task${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : 'Time off']);
+                if (cw.type === 'alt') rows.push(['Where', cwWhereText() || 'Not set']);
+                // A repeat has one time; one day or a range lists each day with its own
+                const when = cw.dateMode === 'repeat'
+                    ? `${cwDatesText()} · ${cwTimeText()}`
+                    : cwDates().map(date => `${formatShortDate(date)}: ${cwDayTimeText(date)}`).join('\n');
+                rows.push(['When', when], ['Why', cw.note.trim() || '—']);
+            }
+            const count = cwDates(cw.mode === 'office').length;
+            return `
+                <div class="setup-emoji">✅</div>
+                <h1 id="cw-title">Ready to add this?</h1>
+                <p class="setup-lead">Check the details, then add it to the calendar. ${cw.dateMode === 'one' ? '' : `It covers ${count} weekday${count === 1 ? '' : 's'}${cw.dateMode === 'repeat' && !cw.until ? ' over the next year, and keeps going' : ''}.`}</p>
+                <table class="cw-recap">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${escapeHTML(v)}</td></tr>`).join('')}</table>`;
+        }
+
+        // ---- Answers ----
+
+        function cwPick(field, value) {
+            cw[field] = value;
+            cw.error = '';
+            // Choosing a card on the first steps moves straight on
+            if (field === 'mode') {
+                cw.step = 1;
+            } else if (field === 'type' && value === 'off') {
+                cw.task = '';
+                cw.where = '';
+            }
+            renderCalendarWizard();
+            if (field === 'type' && value === 'alt') setTimeout(() => { const t = document.getElementById('cw-task'); if (t) t.focus(); }, 50);
+        }
+
+        // Ticking a person changes only that row and the count, so the list stays where it is
+        function cwTogglePerson(id, on) {
+            cw.empIds = cw.empIds.filter(x => x !== id);
+            if (on) cw.empIds.push(id);
+            const box = document.querySelector(`#cw-people input[onchange*="'${id}'"]`);
+            if (box) box.closest('.cw-person').classList.toggle('on', on);
+            const count = document.getElementById('cw-selected-count');
+            if (count) count.textContent = cw.empIds.length;
+            cw.error = '';
+            const error = document.querySelector('#cw-body .setup-error');
+            if (error) error.remove();
+        }
+
+        function cwSelectShown(on) {
+            const query = cw.search.trim().toLowerCase();
+            employees.filter(e => !query || formatDisplayName(e.name).toLowerCase().includes(query)).forEach(e => {
+                cw.empIds = cw.empIds.filter(x => x !== e.id);
+                if (on) cw.empIds.push(e.id);
+            });
+            cwRefreshWho();
+        }
+
+        // Redraws the list without losing the cursor in the search box
+        function cwRefreshWho() {
+            const search = document.getElementById('cw-search');
+            const caret = search ? search.selectionStart : null;
+            renderCalendarWizard();
+            const again = document.getElementById('cw-search');
+            if (again && caret !== null) { again.focus(); again.setSelectionRange(caret, caret); }
+        }
+
+        function cwValidate() {
+            const key = cwSteps()[cw.step];
+            if (key === 'who' && cw.empIds.length === 0) return 'Pick at least one person.';
+            if (key === 'what' && !cw.type) return 'Choose Time off or Alt task.';
+            if (key === 'what' && cw.type === 'alt' && !cw.task.trim()) return 'Say what the alt task is, for example Training.';
+            if (key === 'where' && cw.where === '__other' && !cw.whereOther.trim()) return 'Say where they will be, or pick another option.';
+            if (key === 'when') {
+                if (!cw.from) return 'Pick a date.';
+                if (cw.dateMode === 'range' && (!cw.to || cw.to < cw.from)) return 'The end date must be on or after the start date.';
+                if (cw.dateMode === 'repeat' && cw.until && cw.until < cw.from) return 'The end date must be on or after the start date.';
+                if (cwDates().length === 0) return 'Those dates fall only on weekends.';
+                if (cw.mode === 'employee') {
+                    if (cw.from < currentWeekStart) return `Staff time can be added from the schedule's current week (${formatWeekRange(currentWeekStart)}) on.`;
+                    if (cw.dateMode === 'repeat') {
+                        if (!cw.allDay && (!cw.start || !cw.end || cw.start >= cw.end)) return 'Enter a start time and a later end time, or tick All day.';
+                    } else {
+                        // Only the first day must have a start time and only the last day an end time
+                        const dates = cwDates();
+                        for (let i = 0; i < dates.length; i++) {
+                            const t = cwDayTime(dates[i]);
+                            if (t.allDay) continue;
+                            const day = formatShortDate(dates[i]);
+                            if (i === 0 && !t.start) return `Enter a start time for ${day}, or tick All day.`;
+                            if (i === dates.length - 1 && !t.end) return `Enter an end time for ${day}, or tick All day.`;
+                            if (t.start && t.end && t.start >= t.end) return `The end time on ${day} must be later than the start time.`;
+                        }
+                    }
+                }
+            }
+            if (key === 'officeWhat' && cw.officeType === 'hours' && (!cw.ostart || !cw.oend || cw.ostart >= cw.oend)) return 'Enter a start time and a later end time for the blocked hours.';
+            if (key === 'why' && cw.mode === 'office' && cw.officeType === 'closed' && !cw.note.trim()) return '';
+            return '';
+        }
+
+        // Puts the answers on the calendar
+        function cwApply() {
+            if (cw.mode === 'office') {
+                const entry = { type: cw.officeType, label: cw.note.trim() };
+                if (cw.officeType === 'half') entry.half = cw.half;
+                if (cw.officeType === 'hours') { entry.start = cw.ostart; entry.end = cw.oend; }
+                cwDates(true).forEach(date => {
+                    if (!calendarEvents[date]) calendarEvents[date] = [];
+                    calendarEvents[date].push({ ...entry, id: 'cal_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+                });
+                generateSchedule();
+                return [];
+            }
+
+            const spec = { type: cw.type, task: cw.task.trim(), where: cwWhereText(), note: cw.note.trim() };
+            const kind = cw.allDay ? 'day' : 'part';
+            const clashes = [];
+            employees.filter(e => cw.empIds.includes(e.id)).forEach(emp => {
+                const series = {
+                    id: 'off_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    kind: kind, start: cw.start, end: cw.end, spec: spec,
+                    first: cw.from, repeat: cw.dateMode === 'repeat' ? cw.repeat : 'none', until: cw.dateMode === 'repeat' ? cw.until : '', expandedThrough: ''
+                };
+                let missed = [];
+                if (cw.dateMode === 'repeat') {
+                    missed = expandTimeOffSeries(emp, series);
+                    if (!emp.timeOffSeries) emp.timeOffSeries = [];
+                    emp.timeOffSeries.push(series);
+                } else {
+                    // Each day with its own time: a blank start is the start of the day, a blank end the end of it
+                    cwDates().forEach(date => {
+                        const t = cwDayTime(date);
+                        const whole = t.allDay || (!t.start && !t.end);
+                        if (!placeTimeOff(emp, date, whole ? 'day' : 'part', t.start || '00:00', t.end || '23:59', spec)) missed.push(date);
+                    });
+                }
+                if (missed.length > 0) clashes.push(`${formatDisplayName(emp.name)}: ${missed.slice(0, 5).map(formatShortDate).join(', ')}${missed.length > 5 ? ` and ${missed.length - 5} more` : ''}`);
+            });
+            return clashes;
+        }
+
+        document.getElementById('cw-next').addEventListener('click', () => {
+            cw.error = cwValidate();
+            if (cw.error) { renderCalendarWizard(); return; }
+            const steps = cwSteps();
+            if (steps[cw.step] === 'recap') {
+                const clashes = cwApply();
+                const wasEmployee = cw.mode === 'employee';
+                closeCalendarWizard();
+                if (wasEmployee) afterStaffOffChange(); else renderOfficeCalendar();
+                showToast('Added to the calendar');
+                if (clashes.length > 0) alert(`Some days were skipped because the person is already away at that time:\n\n${clashes.join('\n')}`);
+                return;
+            }
+            cw.step++;
+            renderCalendarWizard();
+        });
+        document.getElementById('cw-back').addEventListener('click', () => {
+            cw.error = '';
+            cw.step = Math.max(0, cw.step - 1);
+            if (cw.step === 0) cw.mode = '';
+            renderCalendarWizard();
+        });
+        document.getElementById('cw-cancel').addEventListener('click', closeCalendarWizard);
+        document.getElementById('cw-overlay').addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeCalendarWizard();
+        });
+        document.getElementById('oc-add-open').addEventListener('click', () => openCalendarWizard());
 
         function openOfficeCalendar() {
             officeCalendar = { month: null, selected: null };
@@ -6846,8 +7336,6 @@
         document.getElementById('oc-prev').addEventListener('click', () => shiftOfficeCalendarMonth(-1));
         document.getElementById('oc-next').addEventListener('click', () => shiftOfficeCalendarMonth(1));
         document.getElementById('oc-today').addEventListener('click', () => selectOfficeCalendarDay(scheduleDateOf(document.getElementById('schedule-day').value)));
-        document.getElementById('oc-type').addEventListener('change', renderOfficeCalendar);
-        document.getElementById('oc-add').addEventListener('click', addCalendarEntry);
 
         // ==========================================
         // SECONDARY ("GHOST") ROLES
@@ -8053,6 +8541,8 @@
 
         const AWAY_BREAK = '#break';
         const AWAY_OFF = '#off';
+        // At work but away from their duty on an alt task
+        const AWAY_ALT = '#alt';
         const AWAY_SHIFT = '#shift';
         const DAY_MINUTES = 24 * 60;
 
@@ -8081,7 +8571,7 @@
                 const pos = assignments[emp.id] || '';
                 places[emp.id] = { before: pos, changes: [], lunch: [0, 0] };
                 if (pos.startsWith('Out')) {
-                    line.fill(AWAY_OFF);
+                    line.fill(isAltTaskAllDay(emp, iso) ? AWAY_ALT : AWAY_OFF);
                     return;
                 }
 
@@ -8100,7 +8590,7 @@
                 ['am', 'lunch', 'pm'].forEach(slot => {
                     if (startOf(slot) !== null) line.fill(AWAY_BREAK, startOf(slot), Math.min(DAY_MINUTES, startOf(slot) + breakMinutes[slot]));
                 });
-                partialOutOf(emp, iso).forEach(off => line.fill(AWAY_OFF, clockMinutes(off.start), clockMinutes(off.end)));
+                partialOutOf(emp, iso).forEach(off => line.fill(absenceSpec(off).type === 'alt' ? AWAY_ALT : AWAY_OFF, clockMinutes(off.start), clockMinutes(off.end)));
 
                 // Nobody is at a station before their group's shift starts or after it ends
                 const shift = shiftHours[group];
@@ -8208,7 +8698,7 @@
                     for (let m = range.start; m < range.end; m++) {
                         const where = timelines[emp.id][m];
                         if (where === AWAY_BREAK) away.break[Math.floor(m / SLOT_MINUTES)]++;
-                        else if (where === AWAY_OFF) away.off[Math.floor(m / SLOT_MINUTES)]++;
+                        else if (where === AWAY_OFF || where === AWAY_ALT) away.off[Math.floor(m / SLOT_MINUTES)]++;
                         else if (where === AWAY_SHIFT) away.shift[Math.floor(m / SLOT_MINUTES)]++;
                     }
                 });
@@ -8672,7 +9162,7 @@
             // By the hour, the staff time that breaks, time off and shift ends take out of each hour is listed too
             if (day && columns.length > 0) {
                 sectionRow('People away, averaged over each 30 minutes');
-                [['On break or lunch', day.away.break], ['Off for all or part of the day', day.away.off], ['Not on shift (yet to start, or gone for the day)', day.away.shift]].forEach(([label, minutes]) => rows.push({
+                [['On break or lunch', day.away.break], ['Off or on an alt task, for all or part of the day', day.away.off], ['Not on shift (yet to start, or gone for the day)', day.away.shift]].forEach(([label, minutes]) => rows.push({
                     kind: 'info', label: label, notes: '', depth: 0, level: 0,
                     cells: columns.map(col => ({ text: slotStaff(minutes[col.hour]), detail: '', faint: minutes[col.hour] === 0 })),
                     total: ''
@@ -9009,7 +9499,7 @@
         // The day of the week being shown, 0 to 4; null until the page is first opened
         let hourlyDay = null;
 
-        const HOURLY_KIND_CLASS = { duty: 'fw-duty', typing: 'fw-typing', break: 'hp-break', out: 'fw-out', shift: 'hp-shift', un: 'fw-un' };
+        const HOURLY_KIND_CLASS = { duty: 'fw-duty', typing: 'fw-typing', break: 'hp-break', out: 'fw-out', shift: 'hp-shift', un: 'fw-un', alt: 'fw-alt' };
 
         // One day of a week (0 = the current week):
         // {
@@ -9063,6 +9553,7 @@
             const AWAY = {
                 out: { label: 'Out', kind: 'out', key: AWAY_OFF },
                 off: { label: 'Off', kind: 'out', key: AWAY_OFF },
+                alt: { label: 'Alt task', kind: 'alt', key: AWAY_ALT },
                 shift: { label: 'Not on shift', kind: 'shift', key: AWAY_SHIFT },
                 lunch: { label: 'Lunch', kind: 'break', key: AWAY_BREAK },
                 break: { label: 'Break', kind: 'break', key: AWAY_BREAK }
@@ -9071,6 +9562,7 @@
                 const where = timelines[emp.id][m];
                 const place = places[emp.id];
                 if (where === AWAY_OFF) return place.before.startsWith('Out') ? AWAY.out : AWAY.off;
+                if (where === AWAY_ALT) return AWAY.alt;
                 if (where === AWAY_SHIFT) return AWAY.shift;
                 if (where === AWAY_BREAK) return m >= place.lunch[0] && m < place.lunch[1] ? AWAY.lunch : AWAY.break;
                 const change = place.changes.filter(c => c.at <= m).pop();
@@ -9082,6 +9574,7 @@
             appointmentPositionChoices().forEach(choice => countRows[choice.id] = { label: choice.label, kind: choice.id === TYPING_POSITION ? 'typing' : 'duty', minutes: {} });
             countRows[AWAY_BREAK] = { label: 'On break or lunch', kind: 'break', minutes: {} };
             countRows[AWAY_OFF] = { label: 'Out or off', kind: 'out', minutes: {} };
+            countRows[AWAY_ALT] = { label: 'On an alt task', kind: 'alt', minutes: {} };
             countRows[AWAY_SHIFT] = { label: 'Not on shift', kind: 'shift', minutes: {} };
             countRows.unassigned = { label: 'Unassigned', kind: 'un', minutes: {} };
 
@@ -9337,7 +9830,8 @@
                 if (!assigned) return;
                 const roleName = getPositionRole(assigned);
                 const role = roleName ? roles.find(r => r.name === roleName) : null;
-                day[emp.id] = role ? role.id : (assigned.startsWith('Out') ? 'O' : (assigned.startsWith('Counter') ? 'T' : 'U'));
+                // A whole day out is 'A' when it is an alt task, 'O' when it is time off
+                day[emp.id] = role ? role.id : (assigned.startsWith('Out') ? (isAltTaskAllDay(emp, iso) ? 'A' : 'O') : (assigned.startsWith('Counter') ? 'T' : 'U'));
             });
 
             // Secondary roles carried that day, kept apart from the main position: { empId: [role ids] }
@@ -9361,6 +9855,18 @@
             });
             day.__positions = where;
             day.__swaps = swapped;
+            // Whole-day alt task details, and part-day time off and alt tasks: { empId: ... }
+            const away = {};
+            const parts = {};
+            employees.forEach(emp => {
+                if (!assignments[emp.id]) return;
+                const whole = allDayAbsence(emp, iso);
+                if (whole) away[emp.id] = whole;
+                const p = partialOutOf(emp, iso);
+                if (p.length > 0) parts[emp.id] = p.map(off => ({ start: off.start, end: off.end, ...absenceSpec(off) }));
+            });
+            day.__away = away;
+            day.__parts = parts;
 
             dutyLog[iso] = day;
         }
@@ -9403,17 +9909,21 @@
             if (position) {
                 const roleName = getPositionRole(position);
                 const role = roleName ? roles.find(r => r.name === roleName) : null;
-                worked = position.startsWith('Out') ? 'Out' : (role ? role.name : (position.startsWith('Counter') ? 'Typing' : 'Unassigned'));
+                const whole = (day.__away || {})[emp.id];
+                worked = position.startsWith('Out') ? (whole ? absenceLabel(whole) : 'Time off') : (role ? role.name : (position.startsWith('Counter') ? 'Typing' : 'Unassigned'));
                 const number = (position.match(/Counter\s+(\d+)/i) || [])[1];
                 if (number) station = displayPosition(`Counter ${number}`);
             } else {
                 // Days recorded before stations were kept only say which duty it was
                 const role = roles.find(r => r.id === key);
-                worked = role ? role.name : ({ T: 'Typing', U: 'Unassigned', O: 'Out' }[key] || key);
+                worked = role ? role.name : ({ T: 'Typing', U: 'Unassigned', O: 'Time off', A: 'Alt task' }[key] || key);
             }
             const also = secondaryLabelsFor(((day.__secondary || {})[emp.id] || []).map(id => (roles.find(r => r.id === id) || {}).name).filter(Boolean));
-            const partOff = partialOutOf(emp, date).map(off => `Off ${formatClock(off.start)}–${formatClock(off.end)}`);
-            return { worked: worked, station: station, swaps: (day.__swaps || {})[emp.id] || '', also: also.concat(partOff).join(', ') };
+            // Part-day time off and alt tasks as recorded that day (or as planned, for days recorded before these were kept)
+            const parts = (day.__parts || {})[emp.id] || partialOutOf(emp, date);
+            const partText = parts.map(off => `${absenceSpec(off).type === 'alt' ? absenceLabel(off) : 'Time off'} ${formatClock(off.start)}–${formatClock(off.end)}${off.note ? ' (' + off.note + ')' : ''}`);
+            const wholeNote = ((day.__away || {})[emp.id] || {}).note;
+            return { worked: worked, station: station, swaps: (day.__swaps || {})[emp.id] || '', also: also.concat(partText, wholeNote ? [wholeNote] : []).join(', ') };
         }
 
         // The rows for a person between two dates: their recorded days, and any roster changes, oldest first
@@ -9448,7 +9958,7 @@
                 ? '<tr><td colspan="5" class="oc-none">No days are recorded for this person in these dates. Days are recorded as the schedule is advanced.</td></tr>'
                 : rows.map(r => r.event
                     ? `<tr class="wh-event"><td>${formatShortDate(r.date)}</td><td colspan="4">📋 ${escapeHTML(r.event)}</td></tr>`
-                    : `<tr${r.entry.worked === 'Out' ? ' class="wh-out"' : ''}><td>${formatShortDate(r.date)}</td><td>${escapeHTML(r.entry.worked)}</td><td>${escapeHTML(r.entry.station || '—')}</td><td>${escapeHTML(r.entry.swaps)}</td><td>${escapeHTML(r.entry.also)}</td></tr>`).join('');
+                    : `<tr${r.entry.worked === 'Time off' ? ' class="wh-out"' : (r.entry.worked.startsWith('Alt task') ? ' class="wh-alt"' : '')}><td>${formatShortDate(r.date)}</td><td>${escapeHTML(r.entry.worked)}</td><td>${escapeHTML(r.entry.station || '—')}</td><td>${escapeHTML(r.entry.swaps)}</td><td>${escapeHTML(r.entry.also)}</td></tr>`).join('');
         }
 
         document.getElementById('wh-emp').addEventListener('change', renderWorkHistory);
@@ -9471,7 +9981,10 @@
                     { key: '__total', label: 'All special duties' },
                     { key: 'T', label: 'Typing' },
                     { key: 'U', label: 'Unassigned' },
-                    { key: 'O', label: 'Out' }
+                    { key: 'O', label: 'Time off (whole days)' },
+                    { key: 'PO', label: 'Time off (part days)' },
+                    { key: 'A', label: 'Alt task (whole days)' },
+                    { key: 'PA', label: 'Alt task (part days)' }
                 ]);
         }
 
@@ -9506,7 +10019,7 @@
                     const key = day[id];
                     if (!tally[id]) tally[id] = { days: {}, times: {} };
                     tally[id].days[key] = (tally[id].days[key] || 0) + 1;
-                    if (key === 'O') return;
+                    if (key === 'O' || key === 'A') return;
                     if (lastKey[id] !== key) tally[id].times[key] = (tally[id].times[key] || 0) + 1;
                     lastKey[id] = key;
 
@@ -9517,6 +10030,12 @@
                         if (!(lastCarried[id] || []).includes(roleId)) tally[id].times[roleId] = (tally[id].times[roleId] || 0) + 1;
                     });
                     lastCarried[id] = carried;
+                });
+                // Part-day time off and alt tasks: a day counts once for each kind
+                Object.entries(day.__parts || {}).forEach(([id, parts]) => {
+                    if (!tally[id]) tally[id] = { days: {}, times: {} };
+                    if (parts.some(p => p.type !== 'alt')) tally[id].days.PO = (tally[id].days.PO || 0) + 1;
+                    if (parts.some(p => p.type === 'alt')) tally[id].days.PA = (tally[id].days.PA || 0) + 1;
                 });
             });
             return tally;
@@ -9759,6 +10278,9 @@
             const outDays = days.filter(d => d.text === 'Out');
 
             if (worked.length === 0) {
+                // A week of alt tasks says so rather than "Out"
+                const altDays = DAYS_MAP.map((d, i) => addDaysISO(weekStart, i)).filter(iso => isAltTaskAllDay(emp, iso));
+                if (outDays.length > 0 && altDays.length === outDays.length) return { main: absenceLabel(allDayAbsence(emp, altDays[0])) + ' all week', isOut: false, isDuty: true, notes: [] };
                 return { main: outDays.length > 0 ? 'Out all week' : '', isOut: true, isDuty: false, notes: [] };
             }
 
@@ -9768,7 +10290,16 @@
             const main = worked.map(d => d.text).sort((a, b) => counts[b] - counts[a])[0];
 
             const notes = [];
-            if (outDays.length > 0) notes.push(`Out ${outDays.map(d => d.label).join(', ')}`);
+            // Whole days out are time off unless they are an alt task, which is named
+            const dateOf = d => addDaysISO(weekStart, DAYS_MAP.findIndex(x => x.label === d.label));
+            const offDays = outDays.filter(d => !isAltTaskAllDay(emp, dateOf(d)));
+            if (offDays.length > 0) notes.push(`Out ${offDays.map(d => d.label).join(', ')}`);
+            outDays.filter(d => isAltTaskAllDay(emp, dateOf(d))).forEach(d => notes.push(`${d.label}: ${absenceLabel(allDayAbsence(emp, dateOf(d)))}`));
+            // Part of a day away: time off or an alt task, with its times
+            DAYS_MAP.forEach((d, i) => partialOutOf(emp, addDaysISO(weekStart, i)).forEach(off => {
+                const spec = absenceSpec(off);
+                notes.push(`${d.label} ${formatClock(off.start)}–${formatClock(off.end)}: ${spec.type === 'alt' ? absenceLabel(spec) : 'Time off'}`);
+            }));
 
             const otherDays = {};
             worked.filter(d => d.text !== main).forEach(d => {
@@ -9966,6 +10497,12 @@
             const cellAt = (emp, w, i) => {
                 if (isOfficeClosed(addDaysISO(currentWeekStart, 7 * w + i))) return { text: 'Closed', cls: 'fw-closed' };
                 const cell = cellFor(grid[w][i] ? grid[w][i][emp.id] : '');
+                // A whole-day alt task shows its task in place of "Out"
+                const dayISO = addDaysISO(currentWeekStart, 7 * w + i);
+                if (cell.text === 'Out' && isAltTaskAllDay(emp, dayISO)) {
+                    const alt = allDayAbsence(emp, dayISO);
+                    return { text: alt.task ? `Alt: ${alt.task}` : 'Alt task', cls: 'fw-alt' };
+                }
                 // A secondary role carried that day is added after the position, e.g. "Counter 12 + CRC"
                 const carried = ((grid.secondary[w] || [])[i] || {})[emp.id];
                 if (cell.text && cell.text !== 'Out' && carried && carried.length > 0) {
@@ -10056,7 +10593,14 @@
 
                 // Part-day time off is shown ahead of the note; a full day out already says Out
                 const partial = row.pos.startsWith('Out') ? [] : partialOutOf(emp, scheduleDateOf(document.getElementById('schedule-day').value));
-                row.partialHTML = partial.length > 0 ? `<strong>Off ${partial.map(off => `${formatClock(off.start)}–${formatClock(off.end)}`).join(', ')}</strong> ` : '';
+                row.partialHTML = partial.map(off => {
+                    const spec = absenceSpec(off);
+                    const label = spec.type === 'alt' ? absenceLabel(spec) : 'Off';
+                    return `<strong>${escapeHTML(label)} ${formatClock(off.start)}–${formatClock(off.end)}</strong>${spec.note ? ` <span class="next-duty-role">(${escapeHTML(spec.note)})</span>` : ''} `;
+                }).join('');
+                // A whole-day alt task shows what it is in place of "Out"
+                const today = scheduleDateOf(document.getElementById('schedule-day').value);
+                row.altLabel = row.pos.startsWith('Out') && isAltTaskAllDay(emp, today) ? absenceLabel(allDayAbsence(emp, today)) : '';
 
                 const steps = scheduleLunchSwaps[row.id] || [];
                 // The time is named only when it is not the usual after-lunch swap or there is more than one
@@ -10091,7 +10635,7 @@
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
-                    <td style="white-space: nowrap;"><span class="${row.badgeClass}">${escapeHTML(displayPosition(row.pos))}</span><button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button>${secondaryTagHTML(employees.find(e => e.id === row.id))}</td>
+                    <td style="white-space: nowrap;"><span class="${row.altLabel ? 'badge alt-task' : row.badgeClass}">${escapeHTML(row.altLabel || displayPosition(row.pos))}</span><button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button>${secondaryTagHTML(employees.find(e => e.id === row.id))}</td>
                     <td style="font-size: 0.8rem;">${row.swapHTML}</td>
                     <td style="font-size: 0.8rem; white-space: nowrap;">${row.nextHTML}</td>
                     <td style="color: var(--text-muted); font-size: 0.8rem;">${row.amText}</td>
@@ -10585,9 +11129,10 @@
                 const assigned = assignments[emp.id];
                 if (!assigned || officeClosed) return;
 
-                // Days out never count toward rest, but they are counted against a position holder's week
+                // Days out never count toward rest, but they are counted against a position holder's week.
+                // A whole-day alt task is not a call-out, so it does not count.
                 if (assigned.startsWith("Out")) {
-                    if (emp.weekRole && !emp.frozen) emp.weekDaysOut = (emp.weekDaysOut || 0) + 1;
+                    if (emp.weekRole && !emp.frozen && !isAltTaskAllDay(emp, scheduleDateOf(dayKey, weekStart))) emp.weekDaysOut = (emp.weekDaysOut || 0) + 1;
                     return;
                 }
 
@@ -11360,14 +11905,22 @@
             document.getElementById('setup-overlay').hidden = !show;
         }
 
+        // Redrawing the same step keeps where it was scrolled to; only a new step starts at the top and fades in
+        let setupLastRendered = null;
+
         function renderSetup() {
             const body = document.getElementById('setup-body');
             const inSteps = setupStep >= 0;
+            const sameStep = setupLastRendered === setupStep;
+            setupLastRendered = setupStep;
+            const kept = sameStep ? keepScroll(body) : null;
             document.getElementById('setup-progress').hidden = !inSteps;
             document.getElementById('setup-footer').hidden = !inSteps;
-            body.style.animation = 'none';
-            void body.offsetWidth;
-            body.style.animation = '';
+            if (!sameStep) {
+                body.style.animation = 'none';
+                void body.offsetWidth;
+                body.style.animation = '';
+            }
 
             if (!inSteps) {
                 body.innerHTML = setupWelcomeHTML();
@@ -11386,9 +11939,20 @@
                 quotas: setupQuotasHTML, counterCount: setupCounterCountHTML, counters: setupCountersHTML
             })[SETUP_STEPS[setupStep].key]();
             body.innerHTML = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
+            if (kept) { kept(); return; }
             body.scrollTop = 0;
             const first = body.querySelector('input, select');
             if (first && setupStep !== SETUP_STEPS.length) first.focus();
+        }
+
+        // Notes how far a pop-up and the lists inside it are scrolled; the function it returns puts them back
+        function keepScroll(body) {
+            const inner = [...body.querySelectorAll('.setup-table-wrap, .cw-people, .cw-day-list')].map(el => el.scrollTop);
+            const top = body.scrollTop;
+            return () => {
+                body.scrollTop = top;
+                [...body.querySelectorAll('.setup-table-wrap, .cw-people, .cw-day-list')].forEach((el, i) => { if (inner[i] !== undefined) el.scrollTop = inner[i]; });
+            };
         }
 
         function setupWelcomeHTML() {
