@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SWIFT Sync</title>
     <style>
         /* Calm slate and teal: soft backgrounds, strong text contrast, one quiet accent colour */
@@ -77,7 +77,7 @@
             top: var(--banner-h);
             left: 0;
             right: 0;
-            height: 52px;
+            height: var(--header-h, 52px);
             background-color: var(--banner-bg);
             color: #ffffff;
             display: flex;
@@ -501,7 +501,7 @@
         }
         .tab-strip {
             position: fixed;
-            top: calc(var(--banner-h) + 52px);
+            top: calc(var(--banner-h) + var(--header-h, 52px));
             left: 0;
             right: 0;
             z-index: 2400;
@@ -549,7 +549,7 @@
 
         /* Pages sit below the bar and the tabs */
         .full-view {
-            inset: calc(var(--banner-h) + 92px) 0 0 0 !important;
+            inset: calc(var(--banner-h) + var(--header-h, 52px) + 40px) 0 0 0 !important;
         }
         /* One window at a time fills the page; the others are out of sight */
         body[data-page] .window {
@@ -560,7 +560,7 @@
         body[data-page="win-config"] #win-config {
             display: flex;
             position: fixed;
-            top: calc(var(--banner-h) + 104px) !important;
+            top: calc(var(--banner-h) + var(--header-h, 52px) + 52px) !important;
             left: 16px !important;
             right: 16px;
             bottom: 16px;
@@ -2922,6 +2922,123 @@
                 overflow: visible;
                 padding: 0;
             }
+        }
+
+
+        /* ===== Tablet and phone layer (iPad, iPhone) =====
+           Below 1024px the top bar wraps onto two rows so every category stays reachable by touch,
+           each window fills the screen one at a time, and tables scroll sideways inside their card. */
+        @media (max-width: 1024px) {
+            :root {
+                --banner-h: 44px;
+                --header-h: 100px;
+            }
+            body {
+                height: 100vh;
+                height: 100dvh;
+                touch-action: manipulation;
+            }
+            .app-banner { background-size: cover; }
+            #app-header-bar {
+                flex-wrap: wrap;
+                align-content: center;
+                row-gap: 6px;
+                padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+            }
+            .banner-title { order: 1; flex: 1 1 0; min-width: 0; }
+            #office-select {
+                width: 100%;
+                min-width: 0 !important;
+                max-width: none !important;
+                min-height: 40px;
+                font-size: 1rem !important;
+            }
+            .banner-controls { order: 2; flex: none; }
+            .banner-controls .menu-toggle,
+            .menu-toggle.nav-toggle {
+                min-height: 40px;
+                padding: 8px 12px;
+            }
+            .main-nav {
+                order: 3;
+                flex: 1 0 100%;
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                touch-action: pan-x;
+                gap: 6px;
+            }
+            .main-nav::-webkit-scrollbar { display: none; }
+            .nav-cat {
+                flex: 0 0 auto;
+                min-height: 44px;
+                padding: 8px 14px;
+                font-size: 0.95rem;
+            }
+            .tab-strip {
+                touch-action: pan-x;
+                padding: 0 max(10px, env(safe-area-inset-left));
+            }
+            .tab-strip .tab { min-height: 36px; padding: 8px 14px; }
+
+            /* One window at a time fills the screen under the top bar */
+            body[data-page] .window:is(#win-employees, #win-schedule, #win-config) {
+                position: fixed !important;
+                top: calc(var(--banner-h) + var(--header-h, 52px) + 40px) !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                width: auto !important;
+                height: auto !important;
+                border-radius: 0;
+                border-width: 1px 0 0 0;
+                resize: none;
+                box-shadow: none;
+                touch-action: pan-y;
+            }
+            body[data-page] .window-header { cursor: default; }
+            .window-body {
+                overflow: auto;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-x pan-y;
+            }
+            /* Tables and wide grids scroll sideways inside their card instead of spilling past it */
+            .window-body,
+            .full-view,
+            .settings-grid .help-card {
+                overscroll-behavior: contain;
+            }
+            .window-body table,
+            .full-view table {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                white-space: nowrap;
+            }
+            .full-view {
+                padding: 16px 14px max(16px, env(safe-area-inset-bottom));
+                touch-action: pan-x pan-y;
+            }
+            /* Controls are easier to hit with a finger */
+            button,
+            select,
+            input[type="checkbox"],
+            input[type="radio"] {
+                min-height: 40px;
+            }
+            input[type="checkbox"], input[type="radio"] { min-height: 0; }
+        }
+
+        @media (max-width: 600px) {
+            :root {
+                --banner-h: 36px;
+                --header-h: 106px;
+            }
+            .full-view { padding: 12px 10px max(12px, env(safe-area-inset-bottom)); }
+            .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .menu-panel { position: fixed; top: calc(var(--banner-h) + var(--header-h, 52px)); left: 8px; right: 8px; min-width: 0; max-height: 70vh; overflow-y: auto; }
         }
 
         /* Initial Window Positions & Sizes */
