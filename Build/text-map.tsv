@@ -1,0 +1,1161 @@
+T0001	3053	markup	Top bar and menu / Top bar	Screen-reader label	SWIFT Sync
+T0002	3065	markup	Top bar and menu / Top bar	Hover tip on “🏠 Home”	Today at a glance
+T0003	3065	markup	Top bar and menu / Top bar	Button	🏠 Home
+T0004	3066	markup	Top bar and menu / Top bar	Hover tip on “📅 Schedules”	Supervisor View, 4-Week View, Employee View, Hourly Positions
+T0005	3066	markup	Top bar and menu / Top bar	Button	📅 Schedules
+T0006	3067	markup	Top bar and menu / Top bar	Hover tip on “👥 Rosters”	Employees, Stations, Time Off & Office Calendar
+T0007	3067	markup	Top bar and menu / Top bar	Button	👥 Rosters
+T0008	3068	markup	Top bar and menu / Top bar	Hover tip on “📊 Analytics”	Duty Counters, Appointments to Publish
+T0009	3068	markup	Top bar and menu / Top bar	Button	📊 Analytics
+T0010	3069	markup	Top bar and menu / Top bar	Hover tip on “⚙️ Settings”	Office settings and How Scheduling Works
+T0011	3069	markup	Top bar and menu / Top bar	Button	⚙️ Settings
+T0012	3073	markup	Top bar and menu / Top bar	Label or tag	🔑 Admin mode
+T0013	3073	markup	Top bar and menu / Top bar	Hover tip on “Exit”	Leave admin mode
+T0014	3073	markup	Top bar and menu / Top bar	Button	Exit
+T0015	3075	markup	Top bar and menu / Top bar	Hover tip on “☰ Menu”	Save, update, print, open and export
+T0016	3075	markup	Top bar and menu / Top bar	Button	☰ Menu
+T0017	3077	markup	Top bar and menu / Menu (top right)	Hover tip on “💾 Save”	Save the schedule to this browser and your storage folder
+T0018	3077	markup	Top bar and menu / Menu (top right)	Button	💾 Save
+T0019	3078	markup	Top bar and menu / Menu (top right)	Hover tip on “🔄 Update”	Recalculate the schedule and redraw the screen you are on with every change made so far
+T0020	3078	markup	Top bar and menu / Menu (top right)	Button	🔄 Update
+T0021	3079	markup	Top bar and menu / Menu (top right)	Hover tip on “🖨️ Print this page”	Print the page on screen
+T0022	3079	markup	Top bar and menu / Menu (top right)	Button	🖨️ Print this page
+T0023	3080	markup	Top bar and menu / Menu (top right)	Hover tip on “📄 Export this page (CSV)”	Download the page on screen as a spreadsheet
+T0024	3080	markup	Top bar and menu / Menu (top right)	Button	📄 Export this page (CSV)
+T0025	3081	markup	Top bar and menu / Menu (top right)	Hover tip on “↺ Reset duty counters”	Start the duty counters again from zero
+T0026	3081	markup	Top bar and menu / Menu (top right)	Button	↺ Reset duty counters
+T0027	3083	markup	Top bar and menu / Menu (top right)	Hover tip on “📂 Open schedule…”	Load a saved schedule file
+T0028	3083	markup	Top bar and menu / Menu (top right)	Button	📂 Open schedule…
+T0029	3084	markup	Top bar and menu / Menu (top right)	Hover tip on “Import backup…”	Load a backup file (.swiftsync, or an older .json)
+T0030	3084	markup	Top bar and menu / Menu (top right)	Button	Import backup…
+T0031	3085	markup	Top bar and menu / Menu (top right)	Hover tip on “Export backup”	Save everything as one compressed backup file (.swiftsync)
+T0032	3085	markup	Top bar and menu / Menu (top right)	Button	Export backup
+T0033	3087	markup	Top bar and menu / Menu (top right)	Hover tip on “Daily schedule (CSV)”	Download the selected day as a spreadsheet
+T0034	3087	markup	Top bar and menu / Menu (top right)	Button	Daily schedule (CSV)
+T0035	3088	markup	Top bar and menu / Menu (top right)	Hover tip on “Weekly schedule (CSV)”	Download Monday to Friday as a spreadsheet
+T0036	3088	markup	Top bar and menu / Menu (top right)	Button	Weekly schedule (CSV)
+T0037	3090	markup	Top bar and menu / Menu (top right)	Hover tip on “🚀 Run Initial Setup…”	Go through the setup steps again
+T0038	3090	markup	Top bar and menu / Menu (top right)	Button	🚀 Run Initial Setup…
+T0039	3091	markup	Top bar and menu / Menu (top right)	Hover tip on “🧪 Test Mode”	Load or remove the sample office
+T0040	3091	markup	Top bar and menu / Menu (top right)	Button	🧪 Test Mode
+T0041	3092	markup	Top bar and menu / Menu (top right)	Hover tip on “🌙 Dark theme”	Switch between the light and dark themes
+T0042	3092,4182	markup	Top bar and menu / Menu (top right)	Button	🌙 Dark theme
+T0043	4178	applyTheme	Top bar and menu / Menu (top right)	Text	☀️ Light theme
+T0044	11148	listener@11138	Top bar and menu / Menu (top right)	Text	Updated ✓
+T0045	11149	listener@11138	Top bar and menu / Menu (top right)	Text	Update
+T0046	7995	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Today
+T0047	7998	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Supervisor View
+T0048	7999	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	4-Week View
+T0049	8000	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Employee View
+T0050	8001	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Hourly Positions
+T0051	8004	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Employees
+T0052	8005	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Stations
+T0053	8006	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Time Off & Office Calendar
+T0054	8009	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Duty Counters
+T0055	8010	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Appointments to Publish
+T0056	8011	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Work History
+T0057	8014	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	Office Settings
+T0058	8015	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	🔑 Admin Settings
+T0059	8016	NAV_CATEGORIES	Top bar and menu / Tabs under the top bar	Label	How Scheduling Works
+T0060	3962	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	Information Desk
+T0061	3962	DEFAULT_ROLES	Top bar and menu / Position and title names	Label	Info Desk
+T0062	3963	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	CDL Examiner
+T0063	3963	DEFAULT_ROLES	Top bar and menu / Position and title names	Label	CDL
+T0064	3964	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	Class C/M Examiner
+T0065	3964	DEFAULT_ROLES	Top bar and menu / Position and title names	Label	Class C/M
+T0066	3965,3965	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	Banker
+T0067	3966,3966	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	Training
+T0068	3967,3967	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	Testing
+T0069	3969	DEFAULT_ROLES	Top bar and menu / Position and title names	Text	Customer Readiness Check
+T0070	3969	DEFAULT_ROLES	Top bar and menu / Position and title names	Label	CRC
+T0071	4342,4343	EMPLOYEE_TITLES	Top bar and menu / Position and title names	Text	Supervisor
+T0072	4342,4343	EMPLOYEE_TITLES	Top bar and menu / Position and title names	Text	Lead
+T0073	4342,4343	EMPLOYEE_TITLES	Top bar and menu / Position and title names	Text	Hearing Officer
+T0074	4342,4343,4343	EMPLOYEE_TITLES	Top bar and menu / Position and title names	Text	LPS
+T0075	4343	TITLE_GROUP_NAMES	Top bar and menu / Position and title names	Text	Supervisors
+T0076	4343	TITLE_GROUP_NAMES	Top bar and menu / Position and title names	Text	Leads
+T0077	4343	TITLE_GROUP_NAMES	Top bar and menu / Position and title names	Text	Hearing Officers
+T0078	4343	TITLE_GROUP_NAMES	Top bar and menu / Position and title names	Text	No title
+T0079	7657	TRANSACTION_TYPES	Top bar and menu / Position and title names	Label	Short transaction
+T0080	7658	TRANSACTION_TYPES	Top bar and menu / Position and title names	Label	Long transaction
+T0081	7659	TRANSACTION_TYPES	Top bar and menu / Position and title names	Label	Road test: Class C
+T0082	7660	TRANSACTION_TYPES	Top bar and menu / Position and title names	Label	Road test: CDL
+T0083	4983,6192,6209,10378	stationLabel	Top bar and menu / Station and assignment words	Text	Counter [number]
+T0084	5004	nextUnnumberedInfo	Top bar and menu / Station and assignment words	Label	Info Desk [number]
+T0085	5652	getFormattedOutPosition	Top bar and menu / Station and assignment words	Text	Out ([days])
+T0086	5652,10373	getFormattedOutPosition	Top bar and menu / Station and assignment words	Text	Out
+T0087	6203,6212,10374	computeAssignmentsForDay	Top bar and menu / Station and assignment words	Text	Unassigned
+T0088	10381	describePositionForStaff	Top bar and menu / Station and assignment words	Text	Typing · [station]
+T0089	12078	setupWelcomeHTML	Welcome and setup / Welcome screen	Wording used inside a nearby sentence	· saved [date and time]
+T0090	12081	setupWelcomeHTML	Welcome and setup / Welcome screen	Main heading	Welcome to SWIFT Sync
+T0091	12082	setupWelcomeHTML	Welcome and setup / Welcome screen	Intro line under the heading	Fair, balanced staff schedules for your office: positions, breaks, rotations and appointments, worked out for you. How would you like to start?
+T0092	12087	setupWelcomeHTML	Welcome and setup / Welcome screen	Text	Continue where you left off
+T0093	12088	setupWelcomeHTML	Welcome and setup / Welcome screen	Label or tag	[office name] · [number] employees[when saved]
+T0094	12092	setupWelcomeHTML	Welcome and setup / Welcome screen	Text	Load a schedule
+T0095	12093	setupWelcomeHTML	Welcome and setup / Welcome screen	Label or tag	Open a schedule file saved from SWIFT Sync. The file picker starts in your storage folder.
+T0096	12097	setupWelcomeHTML	Welcome and setup / Welcome screen	Text	Begin initial setup
+T0097	12098	setupWelcomeHTML	Welcome and setup / Welcome screen	Label or tag	Seven quick steps: your office, your team, what everyone can do, and your counters.
+T0098	12101	setupWelcomeHTML	Welcome and setup / Welcome screen	Intro line under the heading	Just looking around?
+T0099	12101	setupWelcomeHTML	Welcome and setup / Welcome screen	Button	Explore with a sample office
+T0100	11952	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Office
+T0101	11953	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Team size
+T0102	11954	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Names
+T0103	11955	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Permissions
+T0104	11956	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Quotas
+T0105	11957	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Counters
+T0106	11958	SETUP_STEPS	Welcome and setup / Setup step names and buttons	Label	Counter rules
+T0107	12050	renderSetup	Welcome and setup / Setup step names and buttons	Text	Ready to go
+T0108	12050	renderSetup	Welcome and setup / Setup step names and buttons	Text	Step [number] of [number]
+T0109	12051	renderSetup	Welcome and setup / Setup step names and buttons	Text	Open my schedule →
+T0110	12051	renderSetup	Welcome and setup / Setup step names and buttons	Text	Review →
+T0111	12051,3126	renderSetup	Welcome and setup / Setup step names and buttons	Text	Next →
+T0112	3124	markup	Welcome and setup / Setup step names and buttons	Button	← Back
+T0113	12109	setupOfficeHTML	Welcome and setup / Step 1: Office	Main heading	Which office is this for?
+T0114	12110	setupOfficeHTML	Welcome and setup / Step 1: Office	Intro line under the heading	Pick your office. Its name goes on every schedule and export.
+T0115	12112	setupOfficeHTML	Welcome and setup / Step 1: Office	Field label	Office
+T0116	12129	setupCountHTML	Welcome and setup / Step 2: Team size	Main heading	How many people are on the schedule?
+T0117	12130	setupCountHTML	Welcome and setup / Step 2: Team size	Intro line under the heading	Count everyone, from LPS through Hearing Officers and Leads up to Supervisors.
+T0118	12132	setupCountHTML	Welcome and setup / Step 2: Team size	Field label	Number of employees
+T0119	12135	setupCountHTML	Welcome and setup / Step 2: Team size	Tip	Not sure yet? Pick your best guess. You can add or remove people any time from Rosters → Employees.
+T0120	12120	stepperHTML	Welcome and setup / Step 2: Team size	Hover tip	One fewer
+T0121	12122	stepperHTML	Welcome and setup / Step 2: Team size	Hover tip	One more
+T0122	12142	setupNamesHTML	Welcome and setup / Step 3: Names	Main heading	Who's on the team?
+T0123	12143	setupNamesHTML	Welcome and setup / Step 3: Names	Intro line under the heading	Enter each person's last and first name and their title. Titles group people on the schedules, Supervisors first, then Leads, Hearing Officers and LPS.
+T0124	12145	setupNamesHTML	Welcome and setup / Step 3: Names	Section you can open	📋 Have a list already? Paste it here
+T0125	12147	setupNamesHTML	Welcome and setup / Step 3: Names	Grey hint inside the box	Smith, Alice&#10;Jones, Bob&#10;Brown, Charlie
+T0126	12148	setupNamesHTML	Welcome and setup / Step 3: Names	Button	Fill in the names
+T0127	12149	setupNamesHTML	Welcome and setup / Step 3: Names	Label or tag	One person per line, written Last, First. The number of people is updated to match.
+T0128	12154,12159	setupNamesHTML	Welcome and setup / Step 3: Names	Column heading	Last name
+T0129	12154,12160	setupNamesHTML	Welcome and setup / Step 3: Names	Column heading	First name
+T0130	12154	setupNamesHTML	Welcome and setup / Step 3: Names	Column heading	Title
+T0131	12368	setupPasteNames	Welcome and setup / Step 3: Names	Text	LPS
+T0132	12373	setupPasteNames	Welcome and setup / Step 3: Names	Text	Some lines had no comma, so they have no first name yet. Fill them in below.
+T0133	12172	setupPermissionsHTML	Welcome and setup / Step 4: Permissions	Main heading	What can each person do?
+T0134	12173	setupPermissionsHTML	Welcome and setup / Step 4: Permissions	Intro line under the heading	Tick the positions each person is trained for. The scheduler only ever gives people work they are ticked for, and shares it out fairly.
+T0135	12176	setupPermissionsHTML	Welcome and setup / Step 4: Permissions	Column heading	Employee
+T0136	12178	setupPermissionsHTML	Welcome and setup / Step 4: Permissions	Button	All / None
+T0137	12195	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Main heading	How many people does each position need?
+T0138	12196	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Intro line under the heading	Set the staff needed each day, and how the rotation shares the work around.
+T0139	12199	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Column heading	Position
+T0140	12199	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Column heading	Required per day
+T0141	12199	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Column heading	Max Rotation
+T0142	12199	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Label or tag	days in a row
+T0143	12199	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Column heading	Break Rotation
+T0144	12199	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Label or tag	rest days after
+T0145	12203	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Label or tag	(secondary)
+T0146	12209	setupQuotasHTML	Welcome and setup / Step 5: Quotas	Tip	Positions are held for the whole week, so a Max Rotation of 5 means one week on, then a Break Rotation of 5 days' rest. Enter -1 for no limit. Everyone not on a position works a typing counter.
+T0147	12228	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Heading	1. Does your office have an information desk?
+T0148	12233	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Heading	2. How many information desk stations?
+T0149	12237	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Heading	3. Do the info desks have counter numbers?
+T0150	12238	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	Some offices number only their typing counters and leave the info desk unnumbered.
+T0151	12239	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Choice or card	Yes, they're numbered
+T0152	12239	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Choice or card	No, they have no number
+T0153	12243	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Heading	4. Does the info desk start at #1?
+T0154	12244	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Choice or card	Yes, info is #1[changes]
+T0155	12244	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	No, it uses other numbers
+T0156	12247	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Field label	The info desk[changes] at #
+T0157	12247	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Wording used inside a nearby sentence	s start
+T0158	12255	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Heading	[changes] counters do you have?
+T0159	12255	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	And how many other
+T0160	12255	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	How many
+T0161	12256	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	Numbered typing counters & every other numbered place someone is seated. Include inactive counters.
+T0162	12259	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Field label	What is your first numbered counter on the floor?
+T0163	12264	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Tip	Your stations: [changes] counters #[number][changes].
+T0164	12265	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	[changes], plus
+T0165	12265	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Text	[number] unnumbered info desk[changes] ([names])
+T0166	12265	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Wording used inside a nearby sentence	info desk[changes] #[number][changes]
+T0167	12271	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Main heading	Let's map out your counters
+T0168	12272	setupCounterCountHTML	Welcome and setup / Step 6: Counters	Intro line under the heading	A few quick questions so every station gets the right number, or a name if it has none.
+T0169	12213	yesNoHTML	Welcome and setup / Step 6: Counters	Text	Yes
+T0170	12213	yesNoHTML	Welcome and setup / Step 6: Counters	Text	No
+T0171	12001	setupInfoDesks	Welcome and setup / Step 6: Counters	Label	Info Desk [number]
+T0172	12284,12018	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Choice in a list	[name] staff
+T0173	12288	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Main heading	Who can sit at each counter?
+T0174	12289	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Intro line under the heading	Tick Typing and Info Desk for who can sit at each counter. The other columns mark a preferred counter for that duty: people on it are seated there when it is free, and otherwise at any free typing counter. None of this limits which appointments a counter serves.
+T0175	12291	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Tip	⚡ Quick fill:
+T0176	12293	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Text	for counters
+T0177	12295	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Tick box label	to
+T0178	12297	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Button	Tick
+T0179	12298	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Button	Untick
+T0180	12302	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Column heading	Counter
+T0181	12304	setupCountersHTML	Welcome and setup / Step 7: Counter rules	Button	All / None
+T0182	12017	setupSeatColumns	Welcome and setup / Step 7: Counter rules	Label	Typing
+T0183	12018	setupSeatColumns	Welcome and setup / Step 7: Counter rules	Text	[name] (preferred)
+T0184	12323	setupFinishHTML	Welcome and setup / Last screen: all set	Main heading	You're all set!
+T0185	12324	setupFinishHTML	Welcome and setup / Last screen: all set	Intro line under the heading	Here's [office]. Open the schedule and SWIFT Sync will build this week for you.
+T0186	12326	setupFinishHTML	Welcome and setup / Last screen: all set	Text	[number] employees
+T0187	12327	setupFinishHTML	Welcome and setup / Last screen: all set	Text	[number] positions filled each day
+T0188	12328	setupFinishHTML	Welcome and setup / Last screen: all set	Text	[number] counters
+T0189	12330	setupFinishHTML	Welcome and setup / Last screen: all set	Tip	This replaces the roster and counters you have now. Your rotation groups, hours and appointment settings stay as they are.
+T0190	12331	setupFinishHTML	Welcome and setup / Last screen: all set	Tip	Next, you might add time off under Rosters → Time Off & Office Calendar and set up position swaps under Settings. Everything here can be changed later.
+T0191	12383	setupValidate	Welcome and setup / Setup error messages	Error message	Add a last and first name for row[changes] [numbers][changes].
+T0192	12387	setupValidate	Welcome and setup / Setup error messages	Error message	[changes][changes] [changes] nothing ticked. Tick at least Typing so they can be scheduled.
+T0193	12391	setupValidate	Welcome and setup / Setup error messages	Error message	Check the numbers for [names]: use whole numbers, or -1 for no limit.
+T0194	12395	setupValidate	Welcome and setup / Setup error messages	Error message	Let us know whether your office has an information desk.
+T0195	12396	setupValidate	Welcome and setup / Setup error messages	Error message	Let us know whether the info desks have counter numbers.
+T0196	12397	setupValidate	Welcome and setup / Setup error messages	Error message	Let us know whether the info desk starts at #1.
+T0197	12401	setupValidate	Welcome and setup / Setup error messages	Error message	The info desks and the other counters both use #[number]. Change where the counters are numbered from.
+T0198	12404	setupValidate	Welcome and setup / Setup error messages	Error message	No counter allows Typing staff. Tick Typing on at least one counter, or everyone not on a position will be Unassigned.
+T0199	8123	renderHome	Home / Greeting and number cards	Text	Good morning
+T0200	8123	renderHome	Home / Greeting and number cards	Text	Good afternoon
+T0201	8123	renderHome	Home / Greeting and number cards	Text	Good evening
+T0202	8124	renderHome	Home / Greeting and number cards	Text	[office name] · week of [week dates]
+T0203	8143	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	working today
+T0204	8144	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	out today
+T0205	8145	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	off part of the day
+T0206	8146	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	without a station
+T0207	8147	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	every position filled
+T0208	8147	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	position(s) short
+T0209	8148	renderHome	Home / Greeting and number cards	Wording used inside a nearby sentence	notice(s) on the schedule
+T0210	3143	markup	Home / Positions today and coming up	Heading	Positions today
+T0211	3147	markup	Home / Positions today and coming up	Heading	Coming up in the next two weeks
+T0212	8152	renderHome	Home / Positions today and coming up	Text	No positions are needed today.
+T0213	8156	renderHome	Home / Positions today and coming up	Label or tag	[number] of [number]
+T0214	8157	renderHome	Home / Positions today and coming up	Label or tag	Nobody yet
+T0215	8168	renderHome	Home / Positions today and coming up	Label or tag	[number] staff off: [names][changes]
+T0216	8170	renderHome	Home / Positions today and coming up	Text	Nothing booked in the next two weeks.
+T0217	3151	markup	Home / Go to links	Heading	Go to
+T0218	8173	renderHome	Home / Go to links	Text	Supervisor View
+T0219	8173	renderHome	Home / Go to links	Text	Today's positions, breaks and swaps
+T0220	8174	renderHome	Home / Go to links	Text	4-Week View
+T0221	8174	renderHome	Home / Go to links	Text	This week and the next three
+T0222	8175	renderHome	Home / Go to links	Text	Employee View
+T0223	8175	renderHome	Home / Go to links	Text	The staff schedule to print and post
+T0224	8176	renderHome	Home / Go to links	Text	Hourly Positions
+T0225	8176	renderHome	Home / Go to links	Text	Where everyone is, 30 minutes at a time
+T0226	8177	renderHome	Home / Go to links	Text	Employees
+T0227	8177	renderHome	Home / Go to links	Text	Titles, duties and notes
+T0228	8178	renderHome	Home / Go to links	Text	Stations
+T0229	8178	renderHome	Home / Go to links	Text	Who sits where
+T0230	8179	renderHome	Home / Go to links	Text	Time Off & Calendar
+T0231	8179	renderHome	Home / Go to links	Text	Staff time off and office closures
+T0232	8180	renderHome	Home / Go to links	Text	Duty Counters
+T0233	8180	renderHome	Home / Go to links	Text	How often everyone has had each duty
+T0234	8181	renderHome	Home / Go to links	Text	Appointments to Publish
+T0235	8181	renderHome	Home / Go to links	Text	How many appointments to post
+T0236	8182	renderHome	Home / Go to links	Text	Work History
+T0237	8182	renderHome	Home / Go to links	Text	Where someone worked, day by day
+T0238	8183	renderHome	Home / Go to links	Text	Settings
+T0239	8183	renderHome	Home / Go to links	Text	Positions, swaps and hours
+T0240	3892	markup	Schedules / Supervisor View: day and week controls	Label or tag	Current Shift Schedule
+T0241	3899	markup	Schedules / Supervisor View: day and week controls	Choice in a list	Monday
+T0242	3900	markup	Schedules / Supervisor View: day and week controls	Choice in a list	Tuesday
+T0243	3901	markup	Schedules / Supervisor View: day and week controls	Choice in a list	Wednesday
+T0244	3902	markup	Schedules / Supervisor View: day and week controls	Choice in a list	Thursday
+T0245	3903	markup	Schedules / Supervisor View: day and week controls	Choice in a list	Friday
+T0246	3909	markup	Schedules / Supervisor View: day and week controls	Label or tag	Day
+T0247	3910	markup	Schedules / Supervisor View: day and week controls	Button	Previous Day
+T0248	3911	markup	Schedules / Supervisor View: day and week controls	Button	Advance Day
+T0249	3914	markup	Schedules / Supervisor View: day and week controls	Label or tag	Week
+T0250	3915	markup	Schedules / Supervisor View: day and week controls	Button	Previous Week
+T0251	3916	markup	Schedules / Supervisor View: day and week controls	Button	Advance Week
+T0252	3927	markup	Schedules / Supervisor View: day and week controls	Text	🔜 marks who is next up for a special duty (by the next weekly rotation). Next Duty counts work days until each person's next special duty. It is a forecast based on the days off and assigned duties planned for the coming weeks.
+T0253	3933	markup	Schedules / Supervisor View: schedule table	Hover tip on “Employee / Station”	Sort by employee name
+T0254	3933	markup	Schedules / Supervisor View: schedule table	Button	Employee / Station
+T0255	3934	markup	Schedules / Supervisor View: schedule table	Hover tip on “Assigned Position”	Sort by assigned position
+T0256	3934	markup	Schedules / Supervisor View: schedule table	Button	Assigned Position
+T0257	3935	markup	Schedules / Supervisor View: schedule table	Hover tip on “Swaps”	Where the person moves to in a position swap, and when
+T0258	3935	markup	Schedules / Supervisor View: schedule table	Column heading	Swaps
+T0259	3936	markup	Schedules / Supervisor View: schedule table	Hover tip on “Next Duty”	Sort by days until the next special duty
+T0260	3936	markup	Schedules / Supervisor View: schedule table	Button	Next Duty
+T0261	3937	markup	Schedules / Supervisor View: schedule table	Hover tip on “AM Break”	Sort by AM break time
+T0262	3937	markup	Schedules / Supervisor View: schedule table	Button	AM Break
+T0263	3938	markup	Schedules / Supervisor View: schedule table	Hover tip on “Lunch”	Sort by lunch time
+T0264	3938	markup	Schedules / Supervisor View: schedule table	Button	Lunch
+T0265	3939	markup	Schedules / Supervisor View: schedule table	Hover tip on “PM Break”	Sort by PM break time
+T0266	3939	markup	Schedules / Supervisor View: schedule table	Button	PM Break
+T0267	3940	markup	Schedules / Supervisor View: schedule table	Column heading	Notes
+T0268	10695	renderScheduleTable	Schedules / Supervisor View: schedule table	Hover tip	[name]: AM break [time], lunch [time], PM break [time]
+T0269	10707	renderScheduleTable	Schedules / Supervisor View: schedule table	Text	Tomorrow
+T0270	10707	renderScheduleTable	Schedules / Supervisor View: schedule table	Text	In [days] days
+T0271	10715	renderScheduleTable	Schedules / Supervisor View: schedule table	Text	Off
+T0272	10726	renderScheduleTable	Schedules / Supervisor View: schedule table	Label or tag	Check with supervisor
+T0273	10732	renderScheduleTable	Schedules / Supervisor View: schedule table	Label or tag	On duty
+T0274	10737	renderScheduleTable	Schedules / Supervisor View: schedule table	Text	Next up: [role], [when]
+T0275	10740	renderScheduleTable	Schedules / Supervisor View: schedule table	Label or tag	[number]+ days
+T0276	10743	renderScheduleTable	Schedules / Supervisor View: schedule table	Hover tip	No special duties ticked for this person
+T0277	10755	renderScheduleTable	Schedules / Supervisor View: schedule table	Text	Override this person's duty
+T0278	10774	renderScheduleTable	Schedules / Supervisor View: schedule table	Label or tag	Out of Service
+T0279	10780	renderScheduleTable	Schedules / Supervisor View: schedule table	Table text	Station Offline
+T0280	10785	renderScheduleTable	Schedules / Supervisor View: schedule table	Label or tag	Empty
+T0281	10791	renderScheduleTable	Schedules / Supervisor View: schedule table	Table text	Unstaffed Station
+T0282	6274	lunchSwapTimeText	Schedules / Supervisor View: schedule table	Text	At [time]
+T0283	6274	lunchSwapTimeText	Schedules / Supervisor View: schedule table	Text	After lunch
+T0284	6377	lunchSwapStepsText	Schedules / Supervisor View: schedule table	Wording used inside a nearby sentence	check with a supervisor
+T0285	7538	secondaryTagHTML	Schedules / Supervisor View: schedule table	Hover tip	Secondary role this week: it does not change their position or station
+T0286	5686	checkCoverageErrors	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Intra-Group Shortage: [group] has staff out for [role], and no one else in [group] is available to cover.
+T0287	5698	checkCoverageErrors	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Staff Shortage: Required [number] [role](s), but only [number] active employee(s) have this role enabled.
+T0288	5700	checkCoverageErrors	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Rotation Delay: Required [number] [role](s), but [number] qualified staff member(s) are currently on break.
+T0289	5707	checkCoverageErrors	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Station Error: Required [number] [role](s), but NO active Counter Station allows this position.
+T0290	5709	checkCoverageErrors	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Station Bottleneck: Required [number] [role](s), but only [number] station(s) permit this role.
+T0291	5831	ensureWeekPlan	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Override: [name] is assigned to [duty] this week but is not ticked for that duty.
+T0292	5833	ensureWeekPlan	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Assigned Duty Not Applied: [name] is assigned to [duty] this week, but every [duty] position is already taken. Raise Required or change an assignment.
+T0293	5892	ensureWeekPlan	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Rest Waived: [name] holds [role] this week with [number] rest day(s) remaining. No rested staff were available.
+T0294	5895	ensureWeekPlan	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Fairness Duty Limiter Waived: [name] holds [role] this week with [number] duty day(s) in the last [number] days. No one under the limit was available.
+T0295	6005	computeAssignmentsForDay	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Rest Shortened: [role] rest reduced from [number] to [number] day(s). Only [number] qualified staff are present for [number] position(s).
+T0296	6057,6098,6225	computeAssignmentsForDay	Schedules / Supervisor View: warnings above the table	Text	[role] (Counter [number])
+T0297	6134	computeAssignmentsForDay	Schedules / Supervisor View: warnings above the table	Warning	✎ Override: [name] is on [role] today[changes].
+T0298	6134	computeAssignmentsForDay	Schedules / Supervisor View: warnings above the table	Wording used inside a nearby sentence	, though not ticked for that duty
+T0299	6175	computeAssignmentsForDay	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Rest Waived: [name] covers [role] today with [number] rest day(s) remaining. No rested staff were available.
+T0300	6178	computeAssignmentsForDay	Schedules / Supervisor View: warnings above the table	Warning	⚠️ Fairness Duty Limiter Waived: [name] covers [role] today with [number] duty day(s) in the last [number] days. No one under the limit was available.
+T0301	3406	markup	Schedules / Override pop-up	Field label	Duty
+T0302	3410	markup	Schedules / Override pop-up	Field label	Applies to
+T0303	3411	markup	Schedules / Override pop-up	Tick box label	This day only
+T0304	3412	markup	Schedules / Override pop-up	Tick box label	The whole week containing this date
+T0305	3415	markup	Schedules / Override pop-up	Field label	Date
+T0306	3419	markup	Schedules / Override pop-up	Button	Apply Override
+T0307	3420	markup	Schedules / Override pop-up	Button	Close
+T0308	3423	markup	Schedules / Override pop-up	Heading	Overrides set for this person
+T0309	3426	markup	Schedules / Override pop-up	Text	An override is applied ahead of the scheduler's own pick, even if the person is resting, over the Fairness Duty Limiter or not ticked for the duty. Whoever loses the position works a typing station instead.
+T0310	9829,9849	describeOverrideDuty	Schedules / Override pop-up	Text	No special duty
+T0311	9835	activeOverrideText	Schedules / Override pop-up	Text	Override for this day: [duty]
+T0312	9837	activeOverrideText	Schedules / Override pop-up	Text	Override for this week: [duty]
+T0313	9844	renderOverrideDialog	Schedules / Override pop-up	Text	Override duty: [name]
+T0314	9845	renderOverrideDialog	Schedules / Override pop-up	Text	Scheduled for the day shown: [position]
+T0315	9845	renderOverrideDialog	Schedules / Override pop-up	Text	Unassigned
+T0316	9849	renderOverrideDialog	Schedules / Override pop-up	Choice in a list	Auto (remove the override)
+T0317	9850	renderOverrideDialog	Schedules / Override pop-up	Wording used inside a nearby sentence	(not ticked for this person)
+T0318	9856	renderOverrideDialog	Schedules / Override pop-up	Label	[date] only: [duty]
+T0319	9861	renderOverrideDialog	Schedules / Override pop-up	Label	Week of [date]: [duty]
+T0320	9866	renderOverrideDialog	Schedules / Override pop-up	Text	No overrides are set for this person.
+T0321	9867	renderOverrideDialog	Schedules / Override pop-up	Button	Remove
+T0322	9893	applyOverride	Schedules / Override pop-up	Pop-up message	Pick a date in the current week or later.
+T0323	9898	applyOverride	Schedules / Override pop-up	Pop-up message	Pick a weekday for a one-day override.
+T0324	3683	markup	Schedules / 4-Week View	Intro line under the heading	Today onward is a forecast from the planned days off and assigned duties. It updates whenever the plan changes.
+T0325	3686	markup	Schedules / 4-Week View	Grey hint inside the box	Find a name...
+T0326	3687	markup	Schedules / 4-Week View	Button	Print
+T0327	3688	markup	Schedules / 4-Week View	Button	Supervisor View
+T0328	3693	markup	Schedules / 4-Week View	Label or tag	Special duty · station
+T0329	3694	markup	Schedules / 4-Week View	Label or tag	Typing counter
+T0330	3695,10579	markup	Schedules / 4-Week View	Label or tag	Out
+T0331	3696,10580	markup	Schedules / 4-Week View	Label or tag	Unassigned
+T0332	3697	markup	Schedules / 4-Week View	Label or tag	Office closed
+T0333	3705	markup	Schedules / 4-Week View	Text	No one matches that name.
+T0334	10570	FOUR_WEEK_LABELS	Schedules / 4-Week View	Text	This week
+T0335	10570	FOUR_WEEK_LABELS	Schedules / 4-Week View	Text	Next week
+T0336	10570	FOUR_WEEK_LABELS	Schedules / 4-Week View	Text	In 2 weeks
+T0337	10570	FOUR_WEEK_LABELS	Schedules / 4-Week View	Text	In 3 weeks
+T0338	10589	renderFourWeekView	Schedules / 4-Week View	Text	Counter [number]
+T0339	10592	renderFourWeekView	Schedules / 4-Week View	Text	[office name]: Four-Week Schedule
+T0340	10594	renderFourWeekView	Schedules / 4-Week View	Column heading	Employee
+T0341	10597	renderFourWeekView	Schedules / 4-Week View	Label or tag	rotation week [number]
+T0342	10615	renderFourWeekView	Schedules / 4-Week View	Text	Closed
+T0343	10621	renderFourWeekView	Schedules / 4-Week View	Text	Alt: [task]
+T0344	10621	renderFourWeekView	Schedules / 4-Week View	Text	Alt task
+T0345	3193	markup	Schedules / Employee View	Grey hint inside the box	Find your name...
+T0346	3194	markup	Schedules / Employee View	Hover tip	Show and print all four weeks, or one week at a time
+T0347	3195	markup	Schedules / Employee View	Button	Print
+T0348	3196	markup	Schedules / Employee View	Button	Supervisor View
+T0349	3207	markup	Schedules / Employee View	Text	No one matches that name.
+T0350	10471	renderEmployeeView	Schedules / Employee View	Text	[office name] Schedule
+T0351	10475	renderEmployeeView	Schedules / Employee View	Choice in a list	All 4 weeks
+T0352	10476	renderEmployeeView	Schedules / Employee View	Choice in a list	Week of [week dates]
+T0353	10484	renderEmployeeView	Schedules / Employee View	Text	Four weeks from [week dates]: your main assignment and rotation group each week, with notes on any changes.
+T0354	10485	renderEmployeeView	Schedules / Employee View	Text	Week of [week dates]: your main assignment and rotation group, with notes on any changes.
+T0355	10488	renderEmployeeView	Schedules / Employee View	Label or tag	[name][changes] · AM break [time] · Lunch [time] · PM break [time]
+T0356	10495	renderEmployeeView	Schedules / Employee View	Column heading	Employee
+T0357	10503	renderEmployeeView	Schedules / Employee View	Column heading	Notes
+T0358	10392	summarizeWeekForStaff	Schedules / Employee View	Text	Office closed all week
+T0359	10400	summarizeWeekForStaff	Schedules / Employee View	Wording used inside a nearby sentence	all week
+T0360	10401	summarizeWeekForStaff	Schedules / Employee View	Text	Out all week
+T0361	10413	summarizeWeekForStaff	Schedules / Employee View	Text	Out [days]
+T0362	10418	summarizeWeekForStaff	Schedules / Employee View	Text	Time off
+T0363	10429	summarizeWeekForStaff	Schedules / Employee View	Text	No station assigned [days]
+T0364	10433	summarizeWeekForStaff	Schedules / Employee View	Text	Covering [position] on [days]
+T0365	10448	summarizeWeekForStaff	Schedules / Employee View	Text	Also [name][changes]
+T0366	10448	summarizeWeekForStaff	Schedules / Employee View	Wording used inside a nearby sentence	this week
+T0367	10456	summarizeWeekForStaff	Schedules / Employee View	Wording used inside a nearby sentence	check with a supervisor
+T0368	10456	summarizeWeekForStaff	Schedules / Employee View	Wording used inside a nearby sentence	swap to [position] with [person]
+T0369	3713	markup	Schedules / Hourly Positions	Intro line under the heading	Where each person is in every hour of the day. A cell names where they spend most of the hour; anything else in that hour is listed under it with its times. Today onward is a forecast.
+T0370	3716	markup	Schedules / Hourly Positions	Hover tip	Which week to show
+T0371	3717	markup	Schedules / Hourly Positions	Hover tip	Show only the people who work this position during the day
+T0372	3718	markup	Schedules / Hourly Positions	Grey hint inside the box	Find a name...
+T0373	3719	markup	Schedules / Hourly Positions	Button	Export CSV
+T0374	3720	markup	Schedules / Hourly Positions	Button	Print
+T0375	3721	markup	Schedules / Hourly Positions	Button	Supervisor View
+T0376	3730	markup	Schedules / Hourly Positions	Label or tag	Special duty · station
+T0377	3731	markup	Schedules / Hourly Positions	Label or tag	Typing counter
+T0378	3732	markup	Schedules / Hourly Positions	Label or tag	Break or lunch
+T0379	3733,9693	markup	Schedules / Hourly Positions	Label or tag	Out or off
+T0380	3734,9674,9695	markup	Schedules / Hourly Positions	Label or tag	Not on shift
+T0381	3735,9667,9696	markup	Schedules / Hourly Positions	Label or tag	Unassigned
+T0382	3738	markup	Schedules / Hourly Positions	Text	People on each position, averaged over each 30 minutes
+T0383	3743	markup	Schedules / Hourly Positions	Text	Each person, 30 minutes at a time
+T0384	3747	markup	Schedules / Hourly Positions	Text	No one matches.
+T0385	9666	buildHourlyDay	Schedules / Hourly Positions	Text	Counter [number]
+T0386	9671	buildHourlyDay	Schedules / Hourly Positions	Label	Out
+T0387	9672	buildHourlyDay	Schedules / Hourly Positions	Label	Off
+T0388	9673	buildHourlyDay	Schedules / Hourly Positions	Label	Alt task
+T0389	9675	buildHourlyDay	Schedules / Hourly Positions	Label	Lunch
+T0390	9676	buildHourlyDay	Schedules / Hourly Positions	Label	Break
+T0391	9692	buildHourlyDay	Schedules / Hourly Positions	Label	On break or lunch
+T0392	9694	buildHourlyDay	Schedules / Hourly Positions	Label	On an alt task
+T0393	9735	renderHourlyView	Schedules / Hourly Positions	Text	[office name]: Hourly Positions
+T0394	9744	renderHourlyView	Schedules / Hourly Positions	Choice in a list	Every position
+T0395	9744	renderHourlyView	Schedules / Hourly Positions	Choice in a list	[name] only
+T0396	9745	renderHourlyView	Schedules / Hourly Positions	Choice in a list	On [name] (secondary) only
+T0397	9748	renderHourlyView	Schedules / Hourly Positions	Text	The office is closed on this day.
+T0398	9748	renderHourlyView	Schedules / Hourly Positions	Text	This day is past the end of the forecast.
+T0399	9758	renderHourlyView	Schedules / Hourly Positions	Text	Position
+T0400	9770,9812	renderHourlyView	Schedules / Hourly Positions	Text	Employee
+T0401	9772	renderHourlyView	Schedules / Hourly Positions	Hover tip	Secondary role this day
+T0402	3797	markup	Rosters / Employees: top of the page	Label or tag	Employees Manager
+T0403	3801	markup	Rosters / Employees: top of the page	Section you can open	Import / Add Names
+T0404	3804	markup	Rosters / Employees: top of the page	Field label	Names List (one person per line: Last, First)
+T0405	3805	markup	Rosters / Employees: top of the page	Grey hint inside the box	Smith, Alice&#10;Jones, Bob&#10;Brown, Charlie
+T0406	3806	markup	Rosters / Employees: top of the page	Button	Add to Roster
+T0407	3812	markup	Rosters / Employees: top of the page	Section you can open	Employee Roster - Cards: 0
+T0408	3815	markup	Rosters / Employees: top of the page	Label or tag	Cards show time off and assigned duty for:
+T0409	3816	markup	Rosters / Employees: top of the page	Hover tip	Pick a different week
+T0410	3824	markup	Rosters / Employees: top of the page	Section you can open	Inactive Employees: 0
+T0411	4282	listener@4261	Rosters / Employees: top of the page	Pop-up message	These lines were not added. Put one person on each line as "Last, First": [list of lines]
+T0412	4532	renderPlanWeekBar	Rosters / Employees: top of the page	Text	Week of [week dates] ([how far away])
+T0413	4559	renderPlanCalendar	Rosters / Employees: top of the page	Text	This week has already passed
+T0414	4559	renderPlanCalendar	Rosters / Employees: top of the page	Text	Week of [week dates] ([date])
+T0415	4567	renderPlanCalendar	Rosters / Employees: top of the page	Hover tip	Previous month
+T0416	4569	renderPlanCalendar	Rosters / Employees: top of the page	Hover tip	Next month
+T0417	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Mo
+T0418	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Tu
+T0419	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	We
+T0420	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Th
+T0421	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Fr
+T0422	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Sa
+T0423	4571	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Su
+T0424	4574	renderPlanCalendar	Rosters / Employees: top of the page	Button	Current week
+T0425	4575	renderPlanCalendar	Rosters / Employees: top of the page	Label or tag	Click any day to pick its week. ● = days off or an assigned duty are set. Outlined = the week the schedule is on.
+T0426	4521	describeWeekOffset	Rosters / Employees: top of the page	Wording used inside a nearby sentence	this week
+T0427	4522	describeWeekOffset	Rosters / Employees: top of the page	Wording used inside a nearby sentence	next week
+T0428	4523	describeWeekOffset	Rosters / Employees: top of the page	Wording used inside a nearby sentence	in [number] weeks
+T0429	4524	describeWeekOffset	Rosters / Employees: top of the page	Wording used inside a nearby sentence	last week
+T0430	4524	describeWeekOffset	Rosters / Employees: top of the page	Text	[number] weeks ago
+T0431	4528	updateWeekCounterDisplay	Rosters / Employees: top of the page	Text	Week of [week dates] · Rotation week [week number]
+T0432	4634	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	Active Employees: [number]
+T0433	4646,4646,4753	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	Typing
+T0434	4662	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	[position]: Break ([number]d left)
+T0435	4668	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	[position]: Ready
+T0436	4686	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	[time off][changes]. Change it on the Office Calendar.
+T0437	4687,4688	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	Alt task
+T0438	4687	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	Out
+T0439	4694	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	Auto (scheduler decides)
+T0440	4694	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	No special duty
+T0441	4695	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	[name] (not ticked)
+T0442	4705	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	Active
+T0443	4707	sortAndRenderEmployees	Rosters / Employees: employee cards	Button	Clear
+T0444	4708	sortAndRenderEmployees	Rosters / Employees: employee cards	Hover tip on “Remove”	Take off the active roster; their history is kept and they can be made active again
+T0445	4708	sortAndRenderEmployees	Rosters / Employees: employee cards	Button	Remove
+T0446	4713	sortAndRenderEmployees	Rosters / Employees: employee cards	Text	🟢 Active · [date added] ·
+T0447	4713	sortAndRenderEmployees	Rosters / Employees: employee cards	Link	Work history
+T0448	4715	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	Title:
+T0449	4717	sortAndRenderEmployees	Rosters / Employees: employee cards	Hover tip	Groups this person on the schedules
+T0450	4718	sortAndRenderEmployees	Rosters / Employees: employee cards	Choice in a list	No title
+T0451	4725	sortAndRenderEmployees	Rosters / Employees: employee cards	Hover tip on “Rotation Group (this week):”	The rotation group this person is in this week
+T0452	4725	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	Rotation Group (this week):
+T0453	4728	sortAndRenderEmployees	Rosters / Employees: employee cards	Wording used inside a nearby sentence	(static)
+T0454	4734	sortAndRenderEmployees	Rosters / Employees: employee cards	Hover tip on “Time Off ([week]):”	Time off is added and removed on the Office Calendar
+T0455	4734	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	Time Off ([week]):
+T0456	4736	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	None
+T0457	4737	sortAndRenderEmployees	Rosters / Employees: employee cards	Hover tip on “📅 Edit on calendar”	Add or remove time off on the Office Calendar
+T0458	4737	sortAndRenderEmployees	Rosters / Employees: employee cards	Button	📅 Edit on calendar
+T0459	4742	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	Assigned Duty ([week]):
+T0460	4751	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	Duties:
+T0461	4754	sortAndRenderEmployees	Rosters / Employees: employee cards	Wording used inside a nearby sentence	(secondary)
+T0462	4755	sortAndRenderEmployees	Rosters / Employees: employee cards	Button	Clear All
+T0463	4761	sortAndRenderEmployees	Rosters / Employees: employee cards	Field label	Fixed Station #:
+T0464	4762	sortAndRenderEmployees	Rosters / Employees: employee cards	Grey hint inside the box	Optional
+T0465	4765	sortAndRenderEmployees	Rosters / Employees: employee cards	Tick box label	Freeze
+T0466	4770	sortAndRenderEmployees	Rosters / Employees: employee cards	Field label	Public Notes (Exported):
+T0467	4771	sortAndRenderEmployees	Rosters / Employees: employee cards	Grey hint inside the box	Public schedule note...
+T0468	4774	sortAndRenderEmployees	Rosters / Employees: employee cards	Field label	Private Notes (Internal only):
+T0469	4775	sortAndRenderEmployees	Rosters / Employees: employee cards	Grey hint inside the box	Private internal note...
+T0470	4778	sortAndRenderEmployees	Rosters / Employees: employee cards	Hover tip on “+ [name] this week”	Secondary role this week
+T0471	4778	sortAndRenderEmployees	Rosters / Employees: employee cards	Label or tag	+ [name] this week
+T0472	4827	ROSTER_EVENT_WORDS	Rosters / Employees: inactive list and history	Text	Added
+T0473	4827	ROSTER_EVENT_WORDS	Rosters / Employees: inactive list and history	Text	Made inactive
+T0474	4827	ROSTER_EVENT_WORDS	Rosters / Employees: inactive list and history	Text	Made active again
+T0475	4832	rosterHistoryText	Rosters / Employees: inactive list and history	Text	On the roster since before dates were recorded
+T0476	4845	removeEmployee	Rosters / Employees: inactive list and history	Yes/No question	Make [name] inactive from [day]? They come off the schedule, and their history is kept. You can make them active again from the Inactive list.
+T0477	4873	renderInactiveRoster	Rosters / Employees: inactive list and history	Text	Inactive Employees: [number]
+T0478	4876	renderInactiveRoster	Rosters / Employees: inactive list and history	Text	Nobody is inactive. People you remove from the roster are kept here.
+T0479	4881	renderInactiveRoster	Rosters / Employees: inactive list and history	Label or tag	Inactive
+T0480	4886	renderInactiveRoster	Rosters / Employees: inactive list and history	Hover tip on “Work History”	Where they worked on each recorded day
+T0481	4886	renderInactiveRoster	Rosters / Employees: inactive list and history	Button	Work History
+T0482	4887	renderInactiveRoster	Rosters / Employees: inactive list and history	Hover tip on “Make Active”	Put back on the schedule from the day it is showing
+T0483	4887	renderInactiveRoster	Rosters / Employees: inactive list and history	Button	Make Active
+T0484	3835	markup	Rosters / Stations	Label or tag	Stations
+T0485	3869	markup	Rosters / Stations	Section you can open	Add Counter/Station
+T0486	3872	markup	Rosters / Stations	Field label	Station Numbers (one per line)
+T0487	3874	markup	Rosters / Stations	Button	Add Stations
+T0488	3875	markup	Rosters / Stations	Hover tip on “Add an Unnumbered Info Desk”	An information desk with no counter number, shown as Info Desk 1, 2 and so on
+T0489	3875	markup	Rosters / Stations	Button	Add an Unnumbered Info Desk
+T0490	3881	markup	Rosters / Stations	Section you can open	Station Seating (who can sit where): 0
+T0491	5047	listener@5014	Rosters / Stations	Pop-up message	These entries were skipped because they are not station numbers: [list of entries]
+T0492	5059	sortAndRenderCounters	Rosters / Stations	Text	Station Seating (who can sit where): [number]
+T0493	5070	sortAndRenderCounters	Rosters / Stations	Label	Typing
+T0494	5081	sortAndRenderCounters	Rosters / Stations	Wording used inside a nearby sentence	nobody
+T0495	5081	sortAndRenderCounters	Rosters / Stations	Wording used inside a nearby sentence	· Preferred for: [positions]
+T0496	5085	sortAndRenderCounters	Rosters / Stations	Label or tag	(no number)
+T0497	5085	sortAndRenderCounters	Rosters / Stations	Text	Counter #[number]
+T0498	5085	sortAndRenderCounters	Rosters / Stations	Label or tag	Seats: [who can sit here]
+T0499	5087	sortAndRenderCounters	Rosters / Stations	Hover tip on “Clear”	Untick everything on this station
+T0500	5087	sortAndRenderCounters	Rosters / Stations	Button	Clear
+T0501	5088	sortAndRenderCounters	Rosters / Stations	Button	Remove
+T0502	5093	sortAndRenderCounters	Rosters / Stations	Heading	Who can sit here
+T0503	5097	sortAndRenderCounters	Rosters / Stations	Heading	Preferred station for
+T0504	5098	sortAndRenderCounters	Rosters / Stations	Text	Someone on a ticked duty is seated here when it is free, so they know where they sit. If it is taken they go to any free typing station. These ticks do not limit which appointments or transactions are served here.
+T0505	3623	markup	Calendar / Calendar page	Main heading	Office Calendar
+T0506	3624	markup	Calendar / Calendar page	Intro line under the heading	Office closures, and staff time off and alt tasks. Everything here is noted on the schedule, the 4-Week View and the Employee View.
+T0507	3627	markup	Calendar / Calendar page	Button	Supervisor View
+T0508	3628	markup	Calendar / Calendar page	Hover tip on “＋ Add to Calendar”	Add office closures, staff time off or an alt task
+T0509	3628	markup	Calendar / Calendar page	Button	＋ Add to Calendar
+T0510	3635	markup	Calendar / Calendar page	Hover tip	Previous month
+T0511	3638	markup	Calendar / Calendar page	Hover tip on “Schedule day”	Go to the day the schedule is on
+T0512	3638	markup	Calendar / Calendar page	Button	Schedule day
+T0513	3639	markup	Calendar / Calendar page	Hover tip	Next month
+T0514	3652	markup	Calendar / Calendar page	Heading	Staff away on this day
+T0515	3656	markup	Calendar / Calendar page	Heading	Upcoming office entries
+T0516	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Mon
+T0517	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Tue
+T0518	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Wed
+T0519	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Thu
+T0520	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Fri
+T0521	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Sat
+T0522	6670	renderOfficeCalendar	Calendar / Calendar page	Text	Sun
+T0523	6699	renderOfficeCalendar	Calendar / Calendar page	Text	Nothing is blocked on this day.
+T0524	6700,6711	renderOfficeCalendar	Calendar / Calendar page	Button	Remove
+T0525	6709	renderOfficeCalendar	Calendar / Calendar page	Text	No entries yet.
+T0526	6720	staffChips	Calendar / Calendar page	Wording used inside a nearby sentence	alt task
+T0527	6623	describeCalendarEntry	Calendar / Calendar entry wording	Text	Office closed[note]
+T0528	6624	describeCalendarEntry	Calendar / Calendar entry wording	Text	Half day, [changes][note]
+T0529	6624	describeCalendarEntry	Calendar / Calendar entry wording	Wording used inside a nearby sentence	afternoon blocked
+T0530	6624	describeCalendarEntry	Calendar / Calendar entry wording	Wording used inside a nearby sentence	morning blocked
+T0531	6625	describeCalendarEntry	Calendar / Calendar entry wording	Text	Blocked [time]–[time][note]
+T0532	6629	shortCalendarEntry	Calendar / Calendar entry wording	Text	Closed
+T0533	6630	shortCalendarEntry	Calendar / Calendar entry wording	Text	PM blocked
+T0534	6630	shortCalendarEntry	Calendar / Calendar entry wording	Text	AM blocked
+T0535	6631	shortCalendarEntry	Calendar / Calendar entry wording	Text	Blocked [time]–[time]
+T0536	6793	absenceLabel	Calendar / Calendar entry wording	Text	Time off
+T0537	6794	absenceLabel	Calendar / Calendar entry wording	Text	Alt task[changes][changes]
+T0538	6806	describeStaffOff	Calendar / Calendar entry wording	Text	[day], all day
+T0539	6816	renderStaffTimeOffPanels	Calendar / Staff away panel	Text	Staff time off is kept for weekdays from the schedule's current week onward.
+T0540	6817	renderStaffTimeOffPanels	Calendar / Staff away panel	Text	Nobody is away on this day.
+T0541	6823	renderStaffTimeOffPanels	Calendar / Staff away panel	Hover tip	Repeats: [how often][changes]
+T0542	6824	renderStaffTimeOffPanels	Calendar / Staff away panel	Hover tip on “Stop repeating”	Remove this and every later repeat
+T0543	6824	renderStaffTimeOffPanels	Calendar / Staff away panel	Button	Stop repeating
+T0544	6827	renderStaffTimeOffPanels	Calendar / Staff away panel	Label or tag	[name]: [day], all day[how often]
+T0545	6827,6831	renderStaffTimeOffPanels	Calendar / Staff away panel	Hover tip on “Remove”	Remove this day only
+T0546	6827,6831	renderStaffTimeOffPanels	Calendar / Staff away panel	Button	Remove
+T0547	6833	renderStaffTimeOffPanels	Calendar / Staff away panel	Button	Clear Everyone's Time Off, [week dates]
+T0548	6935	removeTimeOffSeries	Calendar / Staff away panel	Yes/No question	Remove this repeating time off ([how often]) for [name] from [date] on?
+T0549	6960	clearStaffOffWeek	Calendar / Staff away panel	Yes/No question	Clear all days off and part-day time off for the week of [date] for [number] employee(s)?
+T0550	6848	REPEAT_LABELS	Calendar / Staff away panel	Text	Does not repeat
+T0551	6848	REPEAT_LABELS	Calendar / Staff away panel	Text	Every weekday
+T0552	6848	REPEAT_LABELS	Calendar / Staff away panel	Text	Weekly
+T0553	6848	REPEAT_LABELS	Calendar / Staff away panel	Text	Every 2 weeks
+T0554	6849	REPEAT_LABELS	Calendar / Staff away panel	Text	Monthly, same date
+T0555	6849	REPEAT_LABELS	Calendar / Staff away panel	Text	Monthly, same weekday
+T0556	6849	REPEAT_LABELS	Calendar / Staff away panel	Text	Yearly
+T0557	3668	markup	Calendar / Add to Calendar: step names and buttons	Button	← Back
+T0558	3671	markup	Calendar / Add to Calendar: step names and buttons	Button	Cancel
+T0559	3672,7079	markup	Calendar / Add to Calendar: step names and buttons	Button	Next →
+T0560	6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	Office or employee
+T0561	6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	Who
+T0562	6983,6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	What
+T0563	6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	Where
+T0564	6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	When
+T0565	6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	Why
+T0566	6983	CW_LABELS	Calendar / Add to Calendar: step names and buttons	Text	Recap
+T0567	7077	renderCalendarWizard	Calendar / Add to Calendar: step names and buttons	Text	Step [number] of [number]
+T0568	7079	renderCalendarWizard	Calendar / Add to Calendar: step names and buttons	Text	Add to Calendar ✓
+T0569	7100	cwStartHTML	Calendar / Add to Calendar: Office or employee	Main heading	Is this for the office or an employee?
+T0570	7101	cwStartHTML	Calendar / Add to Calendar: Office or employee	Intro line under the heading	Close the office or part of a day, or put time off or an alt task on someone's schedule.
+T0571	7103	cwStartHTML	Calendar / Add to Calendar: Office or employee	Choice or card	The office
+T0572	7103	cwStartHTML	Calendar / Add to Calendar: Office or employee	Choice or card	A closed day, half day or blocked hours, for everyone.
+T0573	7104	cwStartHTML	Calendar / Add to Calendar: Office or employee	Choice or card	An employee
+T0574	7104	cwStartHTML	Calendar / Add to Calendar: Office or employee	Choice or card	Time off or an alt task for one person or several.
+T0575	7114	cwWhoHTML	Calendar / Add to Calendar: Who	Main heading	Who is this for?
+T0576	7115	cwWhoHTML	Calendar / Add to Calendar: Who	Intro line under the heading	Pick one person or several. [number] selected.
+T0577	7117	cwWhoHTML	Calendar / Add to Calendar: Who	Grey hint inside the box	Find a name…
+T0578	7118	cwWhoHTML	Calendar / Add to Calendar: Who	Button	Select all shown
+T0579	7119	cwWhoHTML	Calendar / Add to Calendar: Who	Button	Clear
+T0580	7122	cwWhoHTML	Calendar / Add to Calendar: Who	Text	Nobody matches that name.
+T0581	7129	cwWhatHTML	Calendar / Add to Calendar: What	Main heading	What type of time is this?
+T0582	7131	cwWhatHTML	Calendar / Add to Calendar: What	Choice or card	Time off
+T0583	7131	cwWhatHTML	Calendar / Add to Calendar: What	Choice or card	The employee is away, using their own accrued paid time off.
+T0584	7132	cwWhatHTML	Calendar / Add to Calendar: What	Choice or card	Alt task
+T0585	7132	cwWhatHTML	Calendar / Add to Calendar: What	Choice or card	Anything that takes them away from their normal assigned duty during the work day, such as Homebound, Hearing Officer, Meetings, etc.
+T0586	7136	cwWhatHTML	Calendar / Add to Calendar: What	Field label	What is the alt task?
+T0587	7137	cwWhatHTML	Calendar / Add to Calendar: What	Grey hint inside the box	e.g. Homebound, Hearing Officer, Meetings, etc.
+T0588	7145	cwWhereHTML	Calendar / Add to Calendar: Where	Main heading	Where will they be?
+T0589	7146	cwWhereHTML	Calendar / Add to Calendar: Where	Intro line under the heading	Where the employee is stationed for the alt task. This is optional.
+T0590	7148	cwWhereHTML	Calendar / Add to Calendar: Where	Field label	Place
+T0591	7150	cwWhereHTML	Calendar / Add to Calendar: Where	Choice in a list	Not set
+T0592	7151	cwWhereHTML	Calendar / Add to Calendar: Where	Heading inside the list	Places
+T0593	7154	cwWhereHTML	Calendar / Add to Calendar: Where	Heading inside the list	Stations
+T0594	7157	cwWhereHTML	Calendar / Add to Calendar: Where	Choice in a list	Somewhere else…
+T0595	7162	cwWhereHTML	Calendar / Add to Calendar: Where	Field label	Where?
+T0596	7163	cwWhereHTML	Calendar / Add to Calendar: Where	Grey hint inside the box	e.g. Conference room, Region office
+T0597	7057	CW_PLACES	Calendar / Add to Calendar: Where	Text	Homebound
+T0598	7057	CW_PLACES	Calendar / Add to Calendar: Where	Text	Court
+T0599	7057	CW_PLACES	Calendar / Add to Calendar: Where	Text	Court Prep
+T0600	7057	CW_PLACES	Calendar / Add to Calendar: Where	Text	Training
+T0601	7057	CW_PLACES	Calendar / Add to Calendar: Where	Text	Meeting
+T0602	7173	cwWhenHTML	Calendar / Add to Calendar: When	Heading	What time, each time it repeats?
+T0603	7174,7194,7042,7047	cwWhenHTML	Calendar / Add to Calendar: When	Tick box label	All day
+T0604	7176,7196,7217	cwWhenHTML	Calendar / Add to Calendar: When	Field label	From
+T0605	7177,7198,7218	cwWhenHTML	Calendar / Add to Calendar: When	Field label	To
+T0606	7183	cwWhenHTML	Calendar / Add to Calendar: When	Heading	What time[changes]?
+T0607	7183	cwWhenHTML	Calendar / Add to Calendar: When	Wording used inside a nearby sentence	on each day
+T0608	7185	cwWhenHTML	Calendar / Add to Calendar: When	Text	Only the first day needs a start time and only the last day needs an end time. A blank start means from the start of the day; a blank end means to the end of the day.
+T0609	7186	cwWhenHTML	Calendar / Add to Calendar: When	Text	Tick All day, or give the times they are away.
+T0610	7197	cwWhenHTML	Calendar / Add to Calendar: When	Label or tag	blank: start of day
+T0611	7199	cwWhenHTML	Calendar / Add to Calendar: When	Label or tag	blank: end of day
+T0612	7208	cwWhenHTML	Calendar / Add to Calendar: When	Main heading	When?
+T0613	7210	cwWhenHTML	Calendar / Add to Calendar: When	Heading	Which day or days?
+T0614	7212	cwWhenHTML	Calendar / Add to Calendar: When	Button	One day
+T0615	7213	cwWhenHTML	Calendar / Add to Calendar: When	Button	A range of days
+T0616	7214	cwWhenHTML	Calendar / Add to Calendar: When	Button	Repeating
+T0617	7217	cwWhenHTML	Calendar / Add to Calendar: When	Text	Date
+T0618	7217	cwWhenHTML	Calendar / Add to Calendar: When	Text	Starting
+T0619	7219	cwWhenHTML	Calendar / Add to Calendar: When	Field label	Repeats
+T0620	7220	cwWhenHTML	Calendar / Add to Calendar: When	Field label	Until
+T0621	7220	cwWhenHTML	Calendar / Add to Calendar: When	Label or tag	(blank: no end)
+T0622	7222	cwWhenHTML	Calendar / Add to Calendar: When	Text	Weekends are skipped.
+T0623	7043	cwDayTimeText	Calendar / Add to Calendar: When	Text	[changes] to [changes]
+T0624	7043	cwDayTimeText	Calendar / Add to Calendar: When	Text	Start of day
+T0625	7043	cwDayTimeText	Calendar / Add to Calendar: When	Wording used inside a nearby sentence	end of day
+T0626	7047	cwTimeText	Calendar / Add to Calendar: When	Text	[time] to [time]
+T0627	7052	cwDatesText	Calendar / Add to Calendar: When	Text	Every weekday from [date] to [date]
+T0628	7053	cwDatesText	Calendar / Add to Calendar: When	Text	[how often], starting [date][changes]
+T0629	7053	cwDatesText	Calendar / Add to Calendar: When	Wording used inside a nearby sentence	, until [date]
+T0630	7053	cwDatesText	Calendar / Add to Calendar: When	Wording used inside a nearby sentence	, with no end date
+T0631	7230	cwWhyHTML	Calendar / Add to Calendar: Why	Main heading	Why? Any notes?
+T0632	7231	cwWhyHTML	Calendar / Add to Calendar: Why	Text	The reason shows on the schedules, for example Thanksgiving or Staff meeting.
+T0633	7231	cwWhyHTML	Calendar / Add to Calendar: Why	Text	Optional. Notes show on the calendar, the schedule and the person's work history.
+T0634	7233	cwWhyHTML	Calendar / Add to Calendar: Why	Wording used inside a nearby sentence	e.g. Thanksgiving
+T0635	7233	cwWhyHTML	Calendar / Add to Calendar: Why	Wording used inside a nearby sentence	e.g. Doctor appointment, Annual CDL refresher
+T0636	7240	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Main heading	What is happening at the office?
+T0637	7242	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Choice or card	Closed all day
+T0638	7242	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Choice or card	The office is closed. Nobody is scheduled.
+T0639	7243	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Choice or card	Half day
+T0640	7243	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Choice or card	The morning or the afternoon is blocked.
+T0641	7244	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Choice or card	Blocked hours
+T0642	7244	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Choice or card	Closed for part of the day, such as an all-staff meeting.
+T0643	7248	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Heading	Which half is blocked?
+T0644	7250	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Button	Morning (open in the afternoon)
+T0645	7251	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Button	Afternoon (open in the morning)
+T0646	7256	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Heading	Which hours are blocked?
+T0647	7258	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Field label	From
+T0648	7259	cwOfficeWhatHTML	Calendar / Add to Calendar: What is happening at the office	Field label	To
+T0649	7267	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Office closed all day
+T0650	7267	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Half day: morning blocked
+T0651	7267	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Half day: afternoon blocked
+T0652	7267	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Blocked [time] to [time]
+T0653	7268,7272	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	What
+T0654	7268,7278	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	When
+T0655	7268,7278	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Why
+T0656	7271	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Who
+T0657	7272	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Alt task[changes]
+T0658	7272	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Time off
+T0659	7273	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Where
+T0660	7273	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	Not set
+T0661	7283	cwRecapHTML	Calendar / Add to Calendar: Recap	Main heading	Ready to add this?
+T0662	7284	cwRecapHTML	Calendar / Add to Calendar: Recap	Intro line under the heading	Check the details, then add it to the calendar. [changes]
+T0663	7284	cwRecapHTML	Calendar / Add to Calendar: Recap	Text	It covers [number] weekday(s)[changes].
+T0664	7284	cwRecapHTML	Calendar / Add to Calendar: Recap	Wording used inside a nearby sentence	over the next year, and keeps going
+T0665	7405	cwApply	Calendar / Add to Calendar: Recap	Wording used inside a nearby sentence	and [number] more
+T0666	7419	listener@7410	Calendar / Add to Calendar: Recap	Brief notice at the bottom	Added to the calendar
+T0667	7420	listener@7410	Calendar / Add to Calendar: Recap	Pop-up message	Some days were skipped because the person is already away at that time: [list]
+T0668	7337	cwValidate	Calendar / Add to Calendar: error messages	Error message	Pick at least one person.
+T0669	7338	cwValidate	Calendar / Add to Calendar: error messages	Error message	Choose Time off or Alt task.
+T0670	7339	cwValidate	Calendar / Add to Calendar: error messages	Error message	Say what the alt task is, for example Training.
+T0671	7340	cwValidate	Calendar / Add to Calendar: error messages	Error message	Say where they will be, or pick another option.
+T0672	7342	cwValidate	Calendar / Add to Calendar: error messages	Error message	Pick a date.
+T0673	7343,7344	cwValidate	Calendar / Add to Calendar: error messages	Error message	The end date must be on or after the start date.
+T0674	7345	cwValidate	Calendar / Add to Calendar: error messages	Error message	Those dates fall only on weekends.
+T0675	7347	cwValidate	Calendar / Add to Calendar: error messages	Error message	Staff time can be added from the schedule's current week ([week dates]) on.
+T0676	7349	cwValidate	Calendar / Add to Calendar: error messages	Error message	Enter a start time and a later end time, or tick All day.
+T0677	7357	cwValidate	Calendar / Add to Calendar: error messages	Error message	Enter a start time for [day], or tick All day.
+T0678	7358	cwValidate	Calendar / Add to Calendar: error messages	Error message	Enter an end time for [day], or tick All day.
+T0679	7359	cwValidate	Calendar / Add to Calendar: error messages	Error message	The end time on [day] must be later than the start time.
+T0680	7364	cwValidate	Calendar / Add to Calendar: error messages	Error message	Enter a start time and a later end time for the blocked hours.
+T0681	3434	markup	Analytics / Duty Counters	Main heading	Duty Counters
+T0682	3435	markup	Analytics / Duty Counters	Intro line under the heading	Days each person has worked each duty, with the number of separate times beside it (for example 10 2× is ten days over two stints). Darker cells are higher than others in the same column.
+T0683	3438	markup	Analytics / Duty Counters	Grey hint inside the box	Find a name...
+T0684	3447	markup	Analytics / Duty Counters	Field label	Period
+T0685	3449	markup	Analytics / Duty Counters	Choice in a list	Everything recorded
+T0686	3450	markup	Analytics / Duty Counters	Choice in a list	The last X work days
+T0687	3451	markup	Analytics / Duty Counters	Choice in a list	A date range
+T0688	3458	markup	Analytics / Duty Counters	Field label	From
+T0689	3460	markup	Analytics / Duty Counters	Field label	to
+T0690	3471	markup	Analytics / Duty Counters	Text	No one matches that name.
+T0691	10096	dutyCounterColumns	Analytics / Duty Counters	Label	[name] (secondary)
+T0692	10098	dutyCounterColumns	Analytics / Duty Counters	Label	All special duties
+T0693	10099	dutyCounterColumns	Analytics / Duty Counters	Label	Typing
+T0694	10100	dutyCounterColumns	Analytics / Duty Counters	Label	Unassigned
+T0695	10101	dutyCounterColumns	Analytics / Duty Counters	Label	Time off (whole days)
+T0696	10102	dutyCounterColumns	Analytics / Duty Counters	Text	PO
+T0697	10102	dutyCounterColumns	Analytics / Duty Counters	Label	Time off (part days)
+T0698	10103	dutyCounterColumns	Analytics / Duty Counters	Label	Alt task (whole days)
+T0699	10104	dutyCounterColumns	Analytics / Duty Counters	Text	PA
+T0700	10104	dutyCounterColumns	Analytics / Duty Counters	Label	Alt task (part days)
+T0701	10170	renderDutyCounters	Analytics / Duty Counters	Text	No days have been recorded in this period yet. Days are recorded as you advance the schedule.
+T0702	10171	renderDutyCounters	Analytics / Duty Counters	Text	Showing [number] recorded work day(s): [date] to [date].
+T0703	10192	renderDutyCounters	Analytics / Duty Counters	Text	[name] now
+T0704	10192	renderDutyCounters	Analytics / Duty Counters	Label or tag	(week of [week dates][changes])
+T0705	10192	renderDutyCounters	Analytics / Duty Counters	Wording used inside a nearby sentence	, not rotated
+T0706	10193	renderDutyCounters	Analytics / Duty Counters	Label or tag	nobody
+T0707	10194	renderDutyCounters	Analytics / Duty Counters	Text	Has been on [name]
+T0708	10194	renderDutyCounters	Analytics / Duty Counters	Label or tag	(in the days shown, most recent first)
+T0709	10195	renderDutyCounters	Analytics / Duty Counters	Label or tag	nobody yet
+T0710	10195	renderDutyCounters	Analytics / Duty Counters	Label or tag	[name] · [number] day(s) · last [date]
+T0711	10216	renderDutyCounters	Analytics / Duty Counters	Text	Employee
+T0712	10226	renderDutyCounters	Analytics / Duty Counters	Hover tip	Not ticked for this duty
+T0713	10229	renderDutyCounters	Analytics / Duty Counters	Hover tip on “now”	Carries it this week
+T0714	10229	renderDutyCounters	Analytics / Duty Counters	Label or tag	now
+T0715	10240	renderDutyCounters	Analytics / Duty Counters	Table text	Average (qualified staff)
+T0716	10301	listener@10300	Analytics / Duty Counters	Yes/No question	Erase the whole duty record for all employees? This also erases everyone's Work History (where they worked each day). Rest periods and the schedule are not affected. Save a backup first if you may need it.
+T0717	3159	markup	Analytics / Work History	Main heading	Work History
+T0718	3160	markup	Analytics / Work History	Intro line under the heading	Where a person worked on each day, for any dates. Days are recorded as the schedule is advanced.
+T0719	3168	markup	Analytics / Work History	Field label	Employee
+T0720	3169	markup	Analytics / Work History	Field label	From
+T0721	3170	markup	Analytics / Work History	Field label	To
+T0722	3172	markup	Analytics / Work History	Button	Last 7 days
+T0723	3173	markup	Analytics / Work History	Button	Last 30 days
+T0724	3174	markup	Analytics / Work History	Button	Last 90 days
+T0725	3175	markup	Analytics / Work History	Button	Everything
+T0726	3180	markup	Analytics / Work History	Column heading	Date
+T0727	3180	markup	Analytics / Work History	Column heading	Worked as
+T0728	3180	markup	Analytics / Work History	Column heading	Station
+T0729	3180	markup	Analytics / Work History	Column heading	Swaps
+T0730	3180	markup	Analytics / Work History	Column heading	Also
+T0731	10030,10036,10041,10078	workHistoryDay	Analytics / Work History	Text	Time off
+T0732	10030,10036	workHistoryDay	Analytics / Work History	Text	Typing
+T0733	10030,10036	workHistoryDay	Analytics / Work History	Text	Unassigned
+T0734	10032	workHistoryDay	Analytics / Work History	Text	Counter [number]
+T0735	10036	workHistoryDay	Analytics / Work History	Text	Alt task
+T0736	10061	renderWorkHistory	Analytics / Work History	Table text	Pick a person and dates.
+T0737	10071	renderWorkHistory	Analytics / Work History	Label or tag	Inactive
+T0738	10071	renderWorkHistory	Analytics / Work History	Label or tag	Active
+T0739	10072	renderWorkHistory	Analytics / Work History	Label or tag	[date] to [date] · [number] recorded day(s)
+T0740	10075	renderWorkHistory	Analytics / Work History	Table text	No days are recorded for this person in these dates. Days are recorded as the schedule is advanced.
+T0741	10013	openWorkHistory	Analytics / Work History	Wording used inside a nearby sentence	(inactive)
+T0742	3755	markup	Analytics / Appointments to Publish: page	Intro line under the heading	How many appointments to post, from who the schedule has on each position. Breaks, lunches, time off and the after-lunch swap are taken out. Today onward is a forecast.
+T0743	3758	markup	Analytics / Appointments to Publish: page	Hover tip	Which week to show
+T0744	9186	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Closed
+T0745	9188	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[number] staff ·
+T0746	9191	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	The office is closed on this day.
+T0747	9193	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	This day is past the end of the forecast.
+T0748	9195	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	No appointment hours are set for this day.
+T0749	9206	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[number] staff
+T0750	9222	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Staffed by [positions]
+T0751	9223	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[number]% of the group above
+T0752	9225	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[number] min each
+T0753	9225	buildAppointmentTable	Analytics / Appointments to Publish: page	Wording used inside a nearby sentence	no time set
+T0754	9225	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[number]% of this group
+T0755	9226	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[number]% no-shows
+T0756	9228	buildAppointmentTable	Analytics / Appointments to Publish: page	Wording used inside a nearby sentence	own tapering curve
+T0757	9262	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Totals
+T0758	9264	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	All [name]
+T0759	9265	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	All appointments
+T0760	9267,9290	buildAppointmentTable	Analytics / Appointments to Publish: page	Label	Expected to show up
+T0761	9267	buildAppointmentTable	Analytics / Appointments to Publish: page	Wording used inside a nearby sentence	after the no-show rates
+T0762	9273	buildAppointmentTable	Analytics / Appointments to Publish: page	Label	Tapering weight
+T0763	9273	buildAppointmentTable	Analytics / Appointments to Publish: page	Wording used inside a nearby sentence	for everything without a curve of its own; the day total stays the same
+T0764	9281	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	People away, averaged over each 30 minutes
+T0765	9282	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	On break or lunch
+T0766	9282	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Off or on an alt task, for all or part of the day
+T0767	9282	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Not on shift (yet to start, or gone for the day)
+T0768	9289	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Appointments this day
+T0769	9289	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Appointments this week
+T0770	9294	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	[date], every 30 minutes
+T0771	9294	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Week of [week dates], day by day
+T0772	9296	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Day total
+T0773	9296	buildAppointmentTable	Analytics / Appointments to Publish: page	Text	Week total
+T0774	9309	renderAppointmentsView	Analytics / Appointments to Publish: page	Text	[office name]: Appointments to Publish
+T0775	9316	renderAppointmentsView	Analytics / Appointments to Publish: page	Text	Whole week
+T0776	9328	renderAppointmentsView	Analytics / Appointments to Publish: page	Column heading	Group / appointment type
+T0777	9335	renderAppointmentsView	Analytics / Appointments to Publish: page	Text	No appointment groups are set up yet.
+T0778	8834	appointmentWarnings	Analytics / Appointments to Publish: page	Text	[name] has no transaction time, so none can be posted. Set it under Transaction time limits.
+T0779	8840	appointmentWarnings	Analytics / Appointments to Publish: page	Text	"[name]" uses the [hours name], which are not set for any day.
+T0780	8840	appointmentWarnings	Analytics / Appointments to Publish: page	Text	CDL
+T0781	8843	appointmentWarnings	Analytics / Appointments to Publish: page	Text	"[name]" has no positions ticked, and neither has any group above it, so its appointment types have no staff time.
+T0782	8846	appointmentWarnings	Analytics / Appointments to Publish: page	Text	The weights in "[name]" add up to [number]%. They are scaled down to fit 100%.
+T0783	8853	appointmentWarnings	Analytics / Appointments to Publish: page	Text	[name] is ticked in more than one group ([groups]), so the same staff time is counted [number] times.
+T0784	8410	APPOINTMENT_HOUR_SETS	Analytics / Appointments to Publish: page	Label	Appointment hours
+T0785	8411	APPOINTMENT_HOUR_SETS	Analytics / Appointments to Publish: page	Label	Road test hours
+T0786	8412	APPOINTMENT_HOUR_SETS	Analytics / Appointments to Publish: page	Label	CDL road test hours
+T0787	3774	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Section you can open	Tapering: how the day's appointments are weighted across the day, in 30-minute steps
+T0788	3776	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Label or tag	Curve for
+T0789	3777	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Hover tip	Shape all appointments together, or give one group or one appointment type a curve of its own
+T0790	3778	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Label or tag	on
+T0791	3779	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Hover tip	Shape every day the same way, or give one weekday a curve of its own
+T0792	3781	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Label or tag	Click an hour to add a point, then drag it up or down. Double-click a point to take it off. The day's total stays the same: an hour pulled down passes its appointments to the other hours.
+T0793	3783	markup	Analytics / Appointments to Publish: tapering graph (admin mode)	Screen-reader label	Tapering by 30 minutes
+T0794	9375,9377,9473	taperTargetName	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	All appointments
+T0795	9430	drawTaperChart	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	AM
+T0796	9430	drawTaperChart	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	PM
+T0797	9474,9479	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Wording used inside a nearby sentence	(own curve)
+T0798	9478	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Choice in a list	Every day of the week
+T0799	9479	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Choice in a list	[weekday] only[changes]
+T0800	9486	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	Go back to the week's curve
+T0801	9486	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	Following the week's curve
+T0802	9489	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	Remove this curve
+T0803	9489	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	Following [name]
+T0804	9492	renderTaperPanel	Analytics / Appointments to Publish: tapering graph (admin mode)	Text	Reset to a flat line
+T0805	8068	applySettingsScope	Settings / Page heading	Text	Admin Settings
+T0806	8068	applySettingsScope	Settings / Page heading	Text	Office Settings
+T0807	8070	applySettingsScope	Settings / Page heading	Text	Defaults and rules set by an admin for every office. Changes apply straight away and are saved with the schedule.
+T0808	8071	applySettingsScope	Settings / Page heading	Text	Your office's positions, hours and swaps. Changes apply straight away and are saved with the schedule.
+T0809	3225	markup	Settings / Storage folder	Main heading	Storage folder
+T0810	3226	markup	Settings / Storage folder	Text	The folder this computer uses for SWIFT Sync files. Save writes the schedule there, backups and CSV exports are saved there instead of to Downloads, and Open schedule and Import backup start there.
+T0811	10925	renderStorageFolder	Settings / Storage folder	Button	Change Folder
+T0812	10926	renderStorageFolder	Settings / Storage folder	Button	Stop Using This Folder
+T0813	10928	renderStorageFolder	Settings / Storage folder	Text	No folder chosen. Saves stay in this browser, and exports download to your Downloads folder.
+T0814	10929	renderStorageFolder	Settings / Storage folder	Button	Choose Folder
+T0815	10898	chooseStorageFolder	Settings / Storage folder	Pop-up message	This browser cannot pick a folder. Files will be downloaded instead.
+T0816	10905	chooseStorageFolder	Settings / Storage folder	Brief notice at the bottom	Storage folder set to [name]
+T0817	10912	forgetStorageFolder	Settings / Storage folder	Yes/No question	Stop using this storage folder? Saves will stay in this browser and exports will download instead.
+T0818	3232	markup	Settings / Positions and quotas	Main heading	Positions and quotas
+T0819	3234	markup	Settings / Positions and quotas	Text	Required is staff per day. Max Rotation and Break Rotation are both in days (5 = one work week). Positions are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the rest. Enter -1 for no limit. The list order is the role hierarchy: positions higher up are staffed first when staff are short. Use ▲ ▼ to reorder and the > / = button between two positions to make them equal priority. You can change the quotas on every position. Positions marked
+T0820	3237,5185	markup	Settings / Positions and quotas	Label or tag	default
+T0821	3237	markup	Settings / Positions and quotas	Text	are standard positions; the ones your office adds can be renamed (✎) and removed (✕).
+T0822	3241	markup	Settings / Positions and quotas	Column heading	Order
+T0823	3242	markup	Settings / Positions and quotas	Column heading	Position
+T0824	3243	markup	Settings / Positions and quotas	Column heading	Required
+T0825	3244	markup	Settings / Positions and quotas	Column heading	Max Rotation
+T0826	3245	markup	Settings / Positions and quotas	Column heading	Break Rotation
+T0827	3252	markup	Settings / Positions and quotas	Grey hint inside the box	New position for this office
+T0828	3253	markup	Settings / Positions and quotas	Button	Add Position
+T0829	3254	markup	Settings / Positions and quotas	Hover tip on “Reset Default Quotas”	Put the standard quotas back on every default position
+T0830	3254	markup	Settings / Positions and quotas	Button	Reset Default Quotas
+T0831	5185	renderRoleList	Settings / Positions and quotas	Hover tip on “default”	A standard position: its quotas can be changed, but it cannot be renamed or removed
+T0832	5187	renderRoleList	Settings / Positions and quotas	Hover tip	A default position is set up by an admin; the office can change its quotas but cannot rename or remove it
+T0833	5188	renderRoleList	Settings / Positions and quotas	Tick box label	Default
+T0834	5191	renderRoleList	Settings / Positions and quotas	Hover tip	A secondary role that is off is hidden from the office and nobody carries it
+T0835	5192	renderRoleList	Settings / Positions and quotas	Tick box label	On
+T0836	5194	renderRoleList	Settings / Positions and quotas	Hover tip	Seated only after the typing staff, in a station that is left over. With none free the person works the position without a station, and no warning is shown.
+T0837	5195	renderRoleList	Settings / Positions and quotas	Tick box label	Last
+T0838	5199	renderRoleList	Settings / Positions and quotas	Hover tip	Rename
+T0839	5200	renderRoleList	Settings / Positions and quotas	Hover tip	Remove this position
+T0840	5213	renderRoleList	Settings / Positions and quotas	Hover tip	Click to switch between higher priority (>) and equal priority (=)
+T0841	5214	renderRoleList	Settings / Positions and quotas	Wording used inside a nearby sentence	equal priority
+T0842	5214	renderRoleList	Settings / Positions and quotas	Wording used inside a nearby sentence	higher priority than
+T0843	5223	renderRoleList	Settings / Positions and quotas	Hover tip	Move up (higher priority)
+T0844	5224	renderRoleList	Settings / Positions and quotas	Hover tip	Move down (lower priority)
+T0845	5238	renderRoleList	Settings / Positions and quotas	Hover tip on “Typing”	Everyone not on a role above works a typing station
+T0846	5238,5254	renderRoleList	Settings / Positions and quotas	Field label	Typing
+T0847	5250	renderRoleList	Settings / Positions and quotas	Text	Secondary roles (carried on top of a main position)
+T0848	5258	renderRoleList	Settings / Positions and quotas	Text	[name] is not rotated: everyone ticked for it carries it. Turn rotation on under Settings.
+T0849	5260	renderRoleList	Settings / Positions and quotas	Hover tip	Secondary role
+T0850	5261	renderRoleList	Settings / Positions and quotas	Wording used inside a nearby sentence	no positions yet
+T0851	5261	renderRoleList	Settings / Positions and quotas	Hover tip	[name]: picked from [positions]
+T0852	5304	resetQuotasToDefaults	Settings / Positions and quotas	Yes/No question	Put the standard quotas back on every default position? Positions your office added keep their quotas.
+T0853	5373	validateRoleName	Settings / Adding, renaming and removing positions	Error message	Please enter a role name.
+T0854	5374	validateRoleName	Settings / Adding, renaming and removing positions	Error message	Role names can be up to 40 characters.
+T0855	5375	validateRoleName	Settings / Adding, renaming and removing positions	Error message	Role names cannot start with Out, Unassigned, Counter or Typing.
+T0856	5376	validateRoleName	Settings / Adding, renaming and removing positions	Error message	Role names cannot end with a counter number.
+T0857	5378	validateRoleName	Settings / Adding, renaming and removing positions	Error message	A role named "[name]" already exists.
+T0858	5441	renameRole	Settings / Adding, renaming and removing positions	Question with a box to type in	Rename "[name]" to:
+T0859	5466	deleteRole	Settings / Adding, renaming and removing positions	Text	It is a default position, so Restore Default Positions can bring it back, but not who was ticked for it.
+T0860	5467	deleteRole	Settings / Adding, renaming and removing positions	Yes/No question	Remove the position "[name]"? It will be removed from [number] employee(s) and from every station.[note]
+T0861	3290	markup	Settings / Secondary roles	Main heading	Secondary (ghost) roles
+T0862	3292	markup	Settings / Secondary roles	Text	A secondary role is carried on top of someone's main job, for example CRC for typists who may be pulled to the front. It takes no station, is not part of the hierarchy and does not count toward staffing or appointments. Each week its Required number of people are picked from those whose main job is one of the positions ticked below, on a rotation of its own (Max Rotation and Break Rotation) that leaves the main positions' rotation alone. Set its quotas in the position list.
+T0863	7546	renderSecondarySettings	Settings / Secondary roles	Label	Typing
+T0864	7549	renderSecondarySettings	Settings / Secondary roles	Text	No secondary roles yet.
+T0865	7554	renderSecondarySettings	Settings / Secondary roles	Hover tip on “Make Main Position”	Turn this back into a normal position that takes a station
+T0866	7554	renderSecondarySettings	Settings / Secondary roles	Button	Make Main Position
+T0867	7558	renderSecondarySettings	Settings / Secondary roles	Label or tag	Use the rotation (Required, Max Rotation and Break Rotation pick who has it each week)
+T0868	7560	renderSecondarySettings	Settings / Secondary roles	Text	[changes] people whose main job this week is:
+T0869	7560	renderSecondarySettings	Settings / Secondary roles	Text	Picked from
+T0870	7560	renderSecondarySettings	Settings / Secondary roles	Text	Carried by
+T0871	7567	renderSecondarySettings	Settings / Secondary roles	Tick box label	Only people ticked for [name] on their card
+T0872	7569	renderSecondarySettings	Settings / Secondary roles	Text	Not rotated: everyone ticked for [name] on their card carries it, as an "if needed" role, while their main job is one ticked above. Their days on it are still counted.
+T0873	7606	makeRoleSecondary	Settings / Secondary roles	Yes/No question	Make "[name]" a secondary role? It will stop taking a station, anyone holding it as their position this week goes back to typing, and any overrides or assigned duties for it are removed.
+T0874	3309	markup	Settings / Position swaps	Main heading	Position swaps
+T0875	3313	markup	Settings / Position swaps	Label or tag	After-lunch swap People in the positions on one side of a swap trade places, one for one, with people on the other side. Each side can hold one position or several. Give a swap a time, or leave it blank to swap when each person's lunch ends. Both people must be ticked for the other's position, and anyone left without a partner is told to check with a supervisor. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once a day.
+T0876	3318	markup	Settings / Position swaps	Button	Add Swap
+T0877	6262	lunchSwapSideText	Settings / Position swaps	Wording used inside a nearby sentence	nothing yet
+T0878	6386	renderLunchSwapRules	Settings / Position swaps	Text	No swaps set up. Add one to have people trade places after lunch.
+T0879	6391	renderLunchSwapRules	Settings / Position swaps	Text	These positions
+T0880	6391	renderLunchSwapRules	Settings / Position swaps	Wording used inside a nearby sentence	swap with these
+T0881	6401	renderLunchSwapRules	Settings / Position swaps	Hover tip	When they trade places. Leave blank to swap when each person's lunch ends.
+T0882	6402	renderLunchSwapRules	Settings / Position swaps	Field label	When
+T0883	6403	renderLunchSwapRules	Settings / Position swaps	Wording used inside a nearby sentence	(after lunch)
+T0884	6405	renderLunchSwapRules	Settings / Position swaps	Hover tip	Remove this swap
+T0885	3328	markup	Settings / Road test hours	Main heading	Road test hours
+T0886	3329	markup	Settings / Road test hours	Text	When road tests take place on each day at this office. Appointments are only booked inside the blocks you set. To close part of the day, use two blocks: for example 9:00 AM–3:00 PM and 5:00 PM–9:40 PM means no road tests from 3:00 to 5:00 PM. Leave a day blank if none are given.
+T0887	3331,3341	markup	Settings / Road test hours	Column heading	Day
+T0888	3331,3341	markup	Settings / Road test hours	Column heading	Open hours (appointments only inside these blocks; none in the gaps between them)
+T0889	3334,3344	markup	Settings / Road test hours	Button	Copy Monday to All Days
+T0890	3338	markup	Settings / Road test hours	Main heading	CDL road test hours
+T0891	3339	markup	Settings / Road test hours	Text	When CDL road tests take place on each day, if that differs from the other road tests. As with road test hours, nothing is booked between two blocks. An appointment group uses these when its hours are set to CDL road test hours.
+T0892	7871	hourBlockRows	Settings / Road test hours	Hover tip	Opens
+T0893	7873	hourBlockRows	Settings / Road test hours	Hover tip	Closes
+T0894	7874	hourBlockRows	Settings / Road test hours	Hover tip	Remove this block
+T0895	7876	hourBlockRows	Settings / Road test hours	Hover tip on “+ Block”	Add another stretch of hours on this day
+T0896	7876	hourBlockRows	Settings / Road test hours	Button	+ Block
+T0897	7878	hourBlockRows	Settings / Road test hours	Text	No appointments [hours]
+T0898	7890	updateHourBlock	Settings / Road test hours	Pop-up message	A block must close later than it opens.
+T0899	3260	markup	Settings / Admin: default positions	Main heading	Default positions
+T0900	3262	markup	Settings / Admin: default positions	Text	Tick Default on any position, main or secondary, to make it a default: offices can change its quotas but cannot rename or remove it. The numbers here are the default quotas; changing one also applies it to this office. Switch a secondary role On or off: when it is off it is hidden from the office view and nobody carries it.
+T0901	3266	markup	Settings / Admin: default positions	Column heading	Order
+T0902	3267	markup	Settings / Admin: default positions	Column heading	Position
+T0903	3268	markup	Settings / Admin: default positions	Column heading	Required
+T0904	3269	markup	Settings / Admin: default positions	Column heading	Max Rotation
+T0905	3270	markup	Settings / Admin: default positions	Column heading	Break Rotation
+T0906	3271	markup	Settings / Admin: default positions	Column heading	Default
+T0907	3272	markup	Settings / Admin: default positions	Hover tip on “Seats last / On”	Main positions: seated after the typing staff. Secondary roles: switched on.
+T0908	3272	markup	Settings / Admin: default positions	Column heading	Seats last / On
+T0909	3279	markup	Settings / Admin: default positions	Grey hint inside the box	New default position
+T0910	3280	markup	Settings / Admin: default positions	Button	Add Default Position
+T0911	3281	markup	Settings / Admin: default positions	Hover tip on “Restore Standard Positions”	Put back any of the standard positions that have been removed
+T0912	3281	markup	Settings / Admin: default positions	Button	Restore Standard Positions
+T0913	3285	markup	Settings / Admin: default positions	Button	Make Secondary
+T0914	8364	listener@8361	Settings / Admin: default positions	Pop-up message	All of the default positions are already in the list.
+T0915	3298	markup	Settings / Admin: Fairness Duty Limiter	Main heading	Fairness Duty Limiter
+T0916	3301	markup	Settings / Admin: Fairness Duty Limiter	Field label	Fairness Duty Limiter (days per 2 weeks) Most days one person can work any special duty (everything except Typing) in 10 work days. 5 = no duty two weeks in a row. -1 = no limit.
+T0917	3322	markup	Settings / Admin: rotation groups	Main heading	Rotation groups (shifts, breaks and lunch)
+T0918	3323	markup	Settings / Admin: rotation groups	Text	Each title can have its own rotation groups; a title with none uses the groups for Everyone. A rotating group's people move to the next rotating group of their title each week, in the order listed. A static group keeps its people on the same times every week. Shift start and end are when the group arrives and leaves: outside them its people are not counted for appointments. Leave them blank if they work the whole day.
+T0919	7704,7804	renderRotationGroups	Settings / Admin: rotation groups	Label	Everyone
+T0920	7713	renderRotationGroups	Settings / Admin: rotation groups	Choice in a list	Rotating
+T0921	7714	renderRotationGroups	Settings / Admin: rotation groups	Choice in a list	Static
+T0922	7721	renderRotationGroups	Settings / Admin: rotation groups	Hover tip	Move up
+T0923	7722	renderRotationGroups	Settings / Admin: rotation groups	Hover tip	Move down
+T0924	7723	renderRotationGroups	Settings / Admin: rotation groups	Hover tip	Remove this group
+T0925	7730	renderRotationGroups	Settings / Admin: rotation groups	Wording used inside a nearby sentence	· uses the groups for Everyone
+T0926	7731	renderRotationGroups	Settings / Admin: rotation groups	Hover tip on “Spread people evenly”	Share this title's people out evenly over its groups
+T0927	7731	renderRotationGroups	Settings / Admin: rotation groups	Button	Spread people evenly
+T0928	7732	renderRotationGroups	Settings / Admin: rotation groups	Button	+ Add group
+T0929	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	Name
+T0930	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	Type
+T0931	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	Shift start
+T0932	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	AM break
+T0933	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	Lunch
+T0934	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	PM break
+T0935	7736	renderRotationGroups	Settings / Admin: rotation groups	Column heading	Shift end
+T0936	7765	updateRotationGroup	Settings / Admin: rotation groups	Pop-up message	The shift end must be later than the shift start.
+T0937	7789	removeRotationGroup	Settings / Admin: rotation groups	Pop-up message	There must always be at least one group for Everyone.
+T0938	7793	removeRotationGroup	Settings / Admin: rotation groups	Yes/No question	Remove "[name]"? Its [number] [changes] to another group of the same title.
+T0939	7793	removeRotationGroup	Settings / Admin: rotation groups	Wording used inside a nearby sentence	person moves
+T0940	7793	removeRotationGroup	Settings / Admin: rotation groups	Wording used inside a nearby sentence	people move
+T0941	7804	spreadRotationGroup	Settings / Admin: rotation groups	Yes/No question	Share [number] [changes] out evenly over the [number] groups for [changes]?
+T0942	3348	markup	Settings / Admin: transaction times and appointment hours	Main heading	Transaction time limits
+T0943	3349	markup	Settings / Admin: transaction times and appointment hours	Text	How long each kind of transaction should take, in minutes. The appointment groups below use these to work out how many appointments fit.
+T0944	3351	markup	Settings / Admin: transaction times and appointment hours	Column heading	Transaction
+T0945	3351	markup	Settings / Admin: transaction times and appointment hours	Column heading	Minutes
+T0946	3357	markup	Settings / Admin: transaction times and appointment hours	Main heading	Appointment hours and break lengths
+T0947	3358	markup	Settings / Admin: transaction times and appointment hours	Text	When counter appointments are served on each day, and how long each break takes a person away. Appointments are only booked inside the blocks; nothing is booked in a gap between two blocks. Driving test groups can use the road test hours instead.
+T0948	3360	markup	Settings / Admin: transaction times and appointment hours	Column heading	Day
+T0949	3360	markup	Settings / Admin: transaction times and appointment hours	Column heading	Open hours (appointments only inside these blocks; none in the gaps between them)
+T0950	3363	markup	Settings / Admin: transaction times and appointment hours	Button	Copy Monday to All Days
+T0951	3365	markup	Settings / Admin: transaction times and appointment hours	Column heading	AM break (min)
+T0952	3365	markup	Settings / Admin: transaction times and appointment hours	Column heading	Lunch (min)
+T0953	3365	markup	Settings / Admin: transaction times and appointment hours	Column heading	PM break (min)
+T0954	7690	renderSettingsPage	Settings / Admin: transaction times and appointment hours	Grey hint inside the box	minutes
+T0955	3371	markup	Settings / Admin: appointment groups and weights	Main heading	Appointment groups and weights
+T0956	3373	markup	Settings / Admin: appointment groups and weights	Text	A group shares its staff time among what is inside it, by weight. Click Staffed by on a group to choose its positions; a group inside another can also just take its weight's share of the group above. Groups nest up to 5 levels, one colour per level. A total under 100% holds the rest back, unposted. Each appointment type has a no-show rate: that share of its appointments is expected not to come, so extra are published to fill the time (at 25%, 4 are published for every 3 the staff time can serve).
+T0957	3377	markup	Settings / Admin: appointment groups and weights	Label or tag	Presets
+T0958	3378	markup	Settings / Admin: appointment groups and weights	Hover tip	Saved sets of groups, weights and no-show rates
+T0959	3379	markup	Settings / Admin: appointment groups and weights	Button	Load
+T0960	3380	markup	Settings / Admin: appointment groups and weights	Button	Save as Preset
+T0961	3381	markup	Settings / Admin: appointment groups and weights	Button	Delete
+T0962	3384	markup	Settings / Admin: appointment groups and weights	Label or tag	A weight is a share of
+T0963	3386	markup	Settings / Admin: appointment groups and weights	Choice in a list	the appointments posted (40% = 4 in every 10 appointments)
+T0964	3387	markup	Settings / Admin: appointment groups and weights	Choice in a list	the staff time (40% = 40% of the group's minutes)
+T0965	3392	markup	Settings / Admin: appointment groups and weights	Button	Add Group
+T0966	3393	markup	Settings / Admin: appointment groups and weights	Button	Open Appointments to Publish
+T0967	8868	appointmentWeightSummary	Settings / Admin: appointment groups and weights	Text	Nothing in this group yet
+T0968	8870	appointmentWeightSummary	Settings / Admin: appointment groups and weights	Text	Total [number]% · scaled down to 100%
+T0969	8871	appointmentWeightSummary	Settings / Admin: appointment groups and weights	Text	Total [number]% · [number]% held back
+T0970	8872	appointmentWeightSummary	Settings / Admin: appointment groups and weights	Text	Total 100%
+T0971	8881	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	Weight within its group
+T0972	8887	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	Move up
+T0973	8888	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	Move down
+T0974	8889	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	Remove
+T0975	8900	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Text	[number] min each
+T0976	8900	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Wording used inside a nearby sentence	no time set
+T0977	8901	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip on “No-show”	Share of these appointments expected not to come. Extra are published to make up for them.
+T0978	8901	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Field label	No-show
+T0979	8913	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Wording used inside a nearby sentence	its share of the group above
+T0980	8913	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Wording used inside a nearby sentence	no positions of its own
+T0981	8919	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Text	Unfold
+T0982	8919	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Text	Fold
+T0983	8919	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	[changes] this group
+T0984	8920	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	Group name (click to rename)
+T0985	8921	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip on “Staffed by”	Choose the positions that staff this group
+T0986	8921	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	Staffed by
+T0987	8927	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	Positions that staff this group:
+T0988	8930	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	during
+T0989	8934	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Button	Done
+T0990	8940	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Hover tip	Add an appointment type to this group
+T0991	8941	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Choice in a list	+ Add appointment type…
+T0992	8945	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Button	+ Add sub-group
+T0993	8946	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	Deepest level ([number])
+T0994	8954	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Text	No groups yet. Add one to start.
+T0995	8956	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	Group or appointment type
+T0996	8956	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	Staffed by / time each, no-shows
+T0997	8956	renderAppointmentGroups	Settings / Admin: appointment groups and weights	Label or tag	Weight in its group
+T0998	9007	addAppointmentGroup	Settings / Admin: appointment groups and weights	Text	New group
+T0999	9034	removeAppointmentNode	Settings / Admin: appointment groups and weights	Yes/No question	Remove the group "[name]" and everything inside it?
+T1000	8400	defaultAppointmentGroups	Settings / Admin: appointment groups and weights	Text	Typing
+T1001	8401	defaultAppointmentGroups	Settings / Admin: appointment groups and weights	Text	Driving tests
+T1002	8402	defaultAppointmentGroups	Settings / Admin: appointment groups and weights	Text	Class C road tests
+T1003	8403	defaultAppointmentGroups	Settings / Admin: appointment groups and weights	Text	CDL road tests
+T1004	9086	renderAppointmentPresets	Settings / Admin: presets	Choice in a list	No presets saved yet
+T1005	9094	listener@9092	Settings / Admin: presets	Question with a box to type in	Name for this preset (groups, weights and no-show rates):
+T1006	9097	listener@9092	Settings / Admin: presets	Yes/No question	Replace the preset "[name]" with the groups as they are now?
+T1007	9109	listener@9107	Settings / Admin: presets	Yes/No question	Replace the current appointment groups with the preset "[name]"?
+T1008	9129	listener@9127	Settings / Admin: presets	Yes/No question	Delete the preset "[name]"? The groups in use now are not changed.
+T1009	3115,8339	markup	Settings / Admin: sign-in and password pop-ups	Button	🔑 Admin
+T1010	8257	askAdminPassword	Settings / Admin: sign-in and password pop-ups	Main heading	🔑 Admin mode
+T1011	8258	askAdminPassword	Settings / Admin: sign-in and password pop-ups	Field label	Password
+T1012	8260	askAdminPassword	Settings / Admin: sign-in and password pop-ups	Text	That password is not right.
+T1013	8262,8306	askAdminPassword	Settings / Admin: sign-in and password pop-ups	Button	Cancel
+T1014	8263	askAdminPassword	Settings / Admin: sign-in and password pop-ups	Button	Enter Admin Mode
+T1015	8297,8339	askAdminReset	Settings / Admin: sign-in and password pop-ups	Main heading	🔐 Reset admin password
+T1016	8298	askAdminReset	Settings / Admin: sign-in and password pop-ups	Field label	Superuser password
+T1017	8300	askAdminReset	Settings / Admin: sign-in and password pop-ups	Field label	New admin password
+T1018	8302	askAdminReset	Settings / Admin: sign-in and password pop-ups	Field label	New admin password again
+T1019	8307	askAdminReset	Settings / Admin: sign-in and password pop-ups	Button	Set Password
+T1020	8322	askAdminReset	Settings / Admin: sign-in and password pop-ups	Error message	That superuser password is not right.
+T1021	8324	askAdminReset	Settings / Admin: sign-in and password pop-ups	Error message	Use at least 4 characters for the new password.
+T1022	8325	askAdminReset	Settings / Admin: sign-in and password pop-ups	Error message	The two new passwords do not match.
+T1023	8328	askAdminReset	Settings / Admin: sign-in and password pop-ups	Brief notice at the bottom	Admin password changed
+T1024	8339	listener@8335	Settings / Admin: sign-in and password pop-ups	Text	🔒 Exit admin mode
+T1025	3478	markup	Help page / Introduction	Main heading	How Scheduling Works
+T1026	3479	markup	Help page / Introduction	Intro line under the heading	A plain-language walk through what the scheduler does and why.
+T1027	3482	markup	Help page / Introduction	Button	Print
+T1028	3483	markup	Help page / Introduction	Button	Supervisor View
+T1029	3489	markup	Help page / Introduction	Main heading	The short version
+T1030	3490	markup	Help page / Introduction	Paragraph	Once a week the scheduler hands out the special duties. Each day it only adjusts for who is out. A person normally does the same job, at the same station, with the same breaks, for the whole week.
+T1031	3491	markup	Help page / Introduction	Paragraph	When it has a choice, it picks whoever has waited longest for a turn. When it does not have enough people, it fills the most important roles first and tells you where it had to bend a rule.
+T1032	3495	markup	Help page / Introduction	Main heading	Your current settings
+T1033	10311	renderHelpSettings	Help page / Introduction	Wording used inside a nearby sentence	no limit
+T1034	10314	renderHelpSettings	Help page / Introduction	Paragraph	Role hierarchy: [positions]
+T1035	10316	renderHelpSettings	Help page / Introduction	Column heading	Role
+T1036	10316	renderHelpSettings	Help page / Introduction	Column heading	Required per day
+T1037	10316	renderHelpSettings	Help page / Introduction	Column heading	Max Rotation (days in a row)
+T1038	10316	renderHelpSettings	Help page / Introduction	Column heading	Break Rotation (rest days)
+T1039	10321	renderHelpSettings	Help page / Introduction	Paragraph	Fairness Duty Limiter: [changes]. After-lunch swaps: [changes].
+T1040	10321	renderHelpSettings	Help page / Introduction	Text	[number] special-duty days in any [number] work days
+T1041	10322	renderHelpSettings	Help page / Introduction	Wording used inside a nearby sentence	none set up
+T1042	3500	markup	Help page / 1. What you tell it	Main heading	1. What you tell it
+T1043	3502	markup	Help page / 1. What you tell it	Bullet	Who can do what. The duty checkboxes on each employee card. Typing means they can work a typing station.
+T1044	3503	markup	Help page / 1. What you tell it	Bullet	Who can sit at each station. On each station card, the Typing and Info Desk ticks say who may sit there. The ticks for the other positions mark a preferred station: someone on that duty is seated there when it is free, and otherwise takes any free typing station. Banker, Class C/M and CDL are seated after the typing staff, so they never take a station a typist needs. These ticks do not limit which appointments or transactions a station serves.
+T1045	3504	markup	Help page / 1. What you tell it	Bullet	How many of each role you need. The Required number for each role, per day.
+T1046	3505	markup	Help page / 1. What you tell it	Bullet	Who is out, and when. Staff time off (whole days or part of a day) is added and removed on the Office Calendar. Employee cards show it for the week picked on their calendar button, but it cannot be changed there.
+T1047	3510	markup	Help page / 2. At the start of each week	Main heading	2. At the start of each week
+T1048	3512	markup	Help page / 2. At the start of each week	Bullet	Count the openings. Each role needs its Required number of people, less anyone frozen in that role.
+T1049	3513	markup	Help page / 2. At the start of each week	Bullet	Supervisor overrides come first. Anyone you gave a duty for the week (the pencil button on the schedule, or Assigned Duty on their card) gets it, even if they are resting, over the Fairness Duty Limiter or not ticked for it.
+T1050	3514	markup	Help page / 2. At the start of each week	Bullet	Anyone who owes a week goes next. A person who held a role but was out three or more days of that week is put back on the same role.
+T1051	3515	markup	Help page / 2. At the start of each week	Bullet	Fixed-station staff take a role their station allows, if one is open and they can be picked.
+T1052	3516	markup	Help page / 2. At the start of each week	Bullet	The rest are filled in hierarchy order. Higher roles pick before lower ones. Roles marked equal take turns, one position each.
+T1053	3517	markup	Help page / 2. At the start of each week	Bullet	The fairest person is picked. Among those who can be picked, the one who has gone longest without holding any weekly position goes first. Ties go to whoever has worked the fewest special-duty days overall.
+T1054	3518	markup	Help page / 2. At the start of each week	Bullet	Everyone gets a station. Position holders get a station that allows their role. Everyone else gets a typing station, and those who have been left Unassigned most often get one first.
+T1055	3523	markup	Help page / 3. Who can be picked	Main heading	3. Who can be picked
+T1056	3524	markup	Help page / 3. Who can be picked	Paragraph	For a role in a given week, a person must:
+T1057	3526	markup	Help page / 3. Who can be picked	Bullet	be ticked for that duty,
+T1058	3527	markup	Help page / 3. Who can be picked	Bullet	not be resting from that role,
+T1059	3528	markup	Help page / 3. Who can be picked	Bullet	be under the Fairness Duty Limiter,
+T1060	3529	markup	Help page / 3. Who can be picked	Bullet	be out no more than two days that week,
+T1061	3530	markup	Help page / 3. Who can be picked	Bullet	not be frozen, and not be marked "No special duty" for the week.
+T1062	3532	markup	Help page / 3. Who can be picked	Paragraph	If nobody meets all of these, the scheduler does not leave the role empty. It takes the person closest to finishing their rest, then someone over the Fairness Duty Limiter, and shows a warning naming them.
+T1063	3536	markup	Help page / 4. Each day	Main heading	4. Each day
+T1064	3538	markup	Help page / 4. Each day	Bullet	Anyone marked out shows as Out.
+T1065	3539	markup	Help page / 4. Each day	Bullet	Frozen employees keep their position.
+T1066	3540	markup	Help page / 4. Each day	Bullet	One-day overrides are applied. A person you overrode for that day takes the duty you chose; whoever loses the position works a typing station for the day.
+T1067	3541	markup	Help page / 4. Each day	Bullet	Position holders work their role at their own station.
+T1068	3542	markup	Help page / 4. Each day	Bullet	If a holder is out, a stand-in covers for that day only. The stand-in comes from the holder's rotation group when possible, is chosen by the same fairness order, uses the holder's station, and goes back to their own job the next day.
+T1069	3543	markup	Help page / 4. Each day	Bullet	Everyone else works their typing station. A person without one takes a station that is free that day, or shows as Unassigned.
+T1070	3548	markup	Help page / 5. Rest, limits and rotation	Main heading	5. Rest, limits and rotation
+T1071	3550	markup	Help page / 5. Rest, limits and rotation	Bullet	Max Rotation is the most days in a row on one role. With 5, a person does one week and rotates off. With 10, they may stay a second week.
+T1072	3551	markup	Help page / 5. Rest, limits and rotation	Bullet	Break Rotation is how many days a person rests from that role afterwards. Only days they are present count, so a day out does not shorten the rest.
+T1073	3552	markup	Help page / 5. Rest, limits and rotation	Bullet	The Fairness Duty Limiter caps special-duty days across all roles, so nobody goes from one duty straight into another week after week.
+T1074	3553	markup	Help page / 5. Rest, limits and rotation	Bullet	The call-out rule. A holder who is out three or more days of their week earns no rest and gets the same role again the next week.
+T1075	3554	markup	Help page / 5. Rest, limits and rotation	Bullet	Rest that cannot be sustained is shortened. If a rest period is longer than the number of qualified people can cover, it is cut for that day and a warning says by how much.
+T1076	3559	markup	Help page / 6. Rotation groups	Main heading	6. Rotation groups (breaks and lunch)
+T1077	3560	markup	Help page / 6. Rotation groups	Paragraph	Every employee belongs to a rotation group. Each group has a name, its own shift start and end, AM break, lunch and PM break. A title (Supervisor, Lead, Hearing Officer, LPS) can have groups of its own; a title without any uses the groups for Everyone. People in a rotating group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a static group keep the same times every week.
+T1078	3564	markup	Help page / 7. Position swaps	Main heading	7. Position swaps (after lunch or at a set time)
+T1079	3565	markup	Help page / 7. Position swaps	Paragraph	Swaps are set up under Settings. Each swap has two sides, each holding one or more positions (for example Information Desk on one side, Class C/M + CDL on the other), and its own time; a blank time means when each person's lunch ends. People on one side trade places at that time, one for one, with people on the other. A pair must each be ticked for the other's position, partners in the same break group are matched first, and as many pairs as possible are made. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once. Anyone left without a partner is told to check with a supervisor. There are no swaps on a blocked day, no after-lunch swaps on a half day, and no timed swap whose time is blocked.
+T1080	3569	markup	Help page / 8. The office calendar	Main heading	8. The office calendar
+T1081	3571	markup	Help page / 8. The office calendar	Bullet	A blocked day is nobody's work day. It counts toward no one's duty, rest or days out.
+T1082	3572	markup	Help page / 8. The office calendar	Bullet	Half days and blocked hours close that part of the day for appointments. They are noted on the schedules but do not change who works where.
+T1083	3577	markup	Help page / 9. The forecast	Main heading	9. The forecast
+T1084	3578	markup	Help page / 9. The forecast	Paragraph	The Next Duty column, the 🔜 icon, the 4-Week View and the Employee View are all worked out the same way: the scheduler plays the schedule forward 30 work days on a copy of the roster, using the days off, assigned duties and calendar entries already planned. It updates the moment any of those change.
+T1085	3582	markup	Help page / 10. What the warnings mean	Main heading	10. What the warnings mean
+T1086	3584	markup	Help page / 10. What the warnings mean	Column heading	Warning
+T1087	3584	markup	Help page / 10. What the warnings mean	Column heading	Meaning
+T1088	3586	markup	Help page / 10. What the warnings mean	Table text	Staff Shortage
+T1089	3586	markup	Help page / 10. What the warnings mean	Table text	Fewer qualified people are present than the role requires.
+T1090	3587	markup	Help page / 10. What the warnings mean	Table text	Rotation Delay
+T1091	3587	markup	Help page / 10. What the warnings mean	Table text	Enough people are qualified, but too many are resting.
+T1092	3588	markup	Help page / 10. What the warnings mean	Table text	Station Error / Bottleneck
+T1093	3588	markup	Help page / 10. What the warnings mean	Table text	No station, or too few stations, allow this role.
+T1094	3589	markup	Help page / 10. What the warnings mean	Table text	Intra-Group Shortage
+T1095	3589	markup	Help page / 10. What the warnings mean	Table text	Someone qualified is out and nobody else in their rotation group can cover.
+T1096	3590	markup	Help page / 10. What the warnings mean	Table text	Rest Shortened
+T1097	3590	markup	Help page / 10. What the warnings mean	Table text	The Break Rotation was cut for the day because the pool is too small to sustain it.
+T1098	3591	markup	Help page / 10. What the warnings mean	Table text	Rest Waived / Fairness Duty Limiter Waived
+T1099	3591	markup	Help page / 10. What the warnings mean	Table text	A named person was used early or over the limit because no one else was available.
+T1100	3592	markup	Help page / 10. What the warnings mean	Table text	Assigned Duty Not Applied
+T1101	3592	markup	Help page / 10. What the warnings mean	Table text	More people were assigned to a role than it requires.
+T1102	3598	markup	Help page / 11. Appointments: what the office sees	Main heading	11. Appointments to publish
+T1103	3599	markup	Help page / 11. Appointments: what the office sees	Paragraph	Appointments to Publish shows how many appointments of each type to post for each day and each 30 minutes. The numbers come from who the schedule has in each position, 30 minutes at a time, after breaks, lunches, time off and swaps. Nothing there changes who works where.
+T1104	3603	markup	Help page / 11. Appointments: what an admin sees	Main heading	11. Appointments to publish
+T1105	3604	markup	Help page / 11. Appointments: what an admin sees	Paragraph	The appointment groups in Settings turn the staff schedule into a number of appointments to post for each day. Nothing here changes who works where.
+T1106	3606	markup	Help page / 11. Appointments: what an admin sees	Bullet	Place the staff, minute by minute. For each group, the people the schedule puts in its ticked positions that day. Typing means anyone at a typing counter. A person is left out while on their break or lunch, on a day out, during any part-day time off set on their card, and before their break group's shift starts or after it ends. A paired Information Desk or Class C/M person counts in their partner's position once their own lunch is over.
+T1107	3607	markup	Help page / 11. Appointments: what an admin sees	Bullet	Add up each hour. Only the group's hours for the day count (appointment hours or road test hours). A blocked day gives nothing; the blocked half of a half day and any blocked hours are taken out.
+T1108	3608	markup	Help page / 11. Appointments: what an admin sees	Bullet	Share each hour by weight. Each appointment type or sub-group takes its weight's share. A sub-group adds the minutes of its own ticked positions, if it has any, and shares the total out again.
+T1109	3609	markup	Help page / 11. Appointments: what an admin sees	Bullet	Divide by the transaction time. An appointment is counted in the hour its minutes are complete, and whatever is left of an hour carries into the next. A day's total is its minutes divided by the time limit, rounded down.
+T1110	3611	markup	Help page / 11. Appointments: what an admin sees	Paragraph	The page shows a whole week by day, or any one day in 30-minute steps. The day table also lists how many people are on break or lunch, off, or not on shift in each 30 minutes.
+T1111	3612	markup	Help page / 11. Appointments: what an admin sees	Paragraph	Tapering. The graph on the page weights each 30 minutes of the day against the others; a point can be set on the hour or the half hour. A day's appointments are spread over its hours by staff time multiplied by the hour's weight, so the number for the day does not change: an hour dragged down gets fewer and the others share what it gave up. With a flat line every hour simply gets what its staff can do. Click an hour to add a point and drag it; double-click a point to remove it. The curve can be the same every day, or a weekday can have its own. A group or a single appointment type can also be given a curve of its own: an appointment type uses its own curve if it has one, otherwise the nearest group above it that has one, otherwise the curve for all appointments.
+T1112	3613	markup	Help page / 11. Appointments: what an admin sees	Paragraph	Weights can be read two ways, chosen in Settings. As a share of appointments, 40% Long and 60% Short posts 4 Long for every 6 Short. As a share of staff time, Long gets 40% of the minutes, which is fewer appointments because each one takes longer.
+T1113	3614	markup	Help page / 11. Appointments: what an admin sees	Paragraph	Weights in a group that add up to less than 100 leave the rest of its time unposted, for walk-ins or catching up. Weights over 100 are scaled down to fit.
+T1114	10844	writeToStorageFolder	Messages and exports / Saving and opening files	Brief notice at the bottom	Saved [file name] to [name]
+T1115	11079	storeStateInBrowser	Messages and exports / Saving and opening files	Pop-up message	This schedule is too big to keep in the browser. Save it to a file with Save or Export backup.
+T1116	11112	saveAppState	Messages and exports / Saving and opening files	Pop-up message	Please select your 'storage' folder. You will only need to do this once!
+T1117	11119	saveAppState	Messages and exports / Saving and opening files	Text	Folder permission denied.
+T1118	11128	saveAppState	Messages and exports / Saving and opening files	Pop-up message	Schedule successfully saved as '[file name]' in your storage folder!
+T1119	11131	saveAppState	Messages and exports / Saving and opening files	Pop-up message	Schedule saved to browser memory. To save files to a folder, choose one under Settings → Office Settings → Storage folder.
+T1120	11485	previousShift	Messages and exports / Saving and opening files	Pop-up message	No previous shift history available to go back to.
+T1121	11595	parseAndApplyJSONState	Messages and exports / Saving and opening files	Pop-up message	Schedule state successfully loaded!
+T1122	11599	parseAndApplyJSONState	Messages and exports / Saving and opening files	Pop-up message	Invalid JSON file. Please ensure this is a valid schedule save file.
+T1123	11612	openScheduleFile	Messages and exports / Saving and opening files	Text	SWIFT Sync schedules
+T1124	10947	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	DAILY SCHEDULE REPORT - [office name] - [weekday] (WEEK [week number])
+T1125	10948	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Generated: [date and time]
+T1126	10949	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Schedule date: [date]
+T1127	10950	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Calendar: [entry]
+T1128	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Employee Name
+T1129	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Assigned Position
+T1130	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Swaps
+T1131	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	AM Break
+T1132	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Lunch
+T1133	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	PM Break
+T1134	10952	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Notes
+T1135	10960	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	Unassigned
+T1136	10977	listener@10936	Messages and exports / Daily schedule spreadsheet	Text	[position] (swap with [person])
+T1137	11000	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	WEEKLY MASTER SCHEDULE REPORT - [office name] (MON - FRI) - WEEK [week number]
+T1138	11001	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	Generated: [date and time]
+T1139	11002	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	Schedule week: [week dates]
+T1140	11003	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	Calendar: [date] - [entry]
+T1141	11006	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	Employee Name
+T1142	11008	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	[weekday] Position
+T1143	11009	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	[weekday] Break Grp
+T1144	11011	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	Notes
+T1145	11019	listener@10989	Messages and exports / Weekly schedule spreadsheet	Text	Unassigned
+T1146	10286	listener@10276	Messages and exports / Other spreadsheets	Text	DUTY COUNTERS - [office name]
+T1147	10289	listener@10276	Messages and exports / Other spreadsheets	Text	Employee
+T1148	10289,10289	listener@10276	Messages and exports / Other spreadsheets	Text	[name] (days)
+T1149	10289	listener@10276	Messages and exports / Other spreadsheets	Text	[name] (times)
+T1150	10292	listener@10276	Messages and exports / Other spreadsheets	Wording used inside a nearby sentence	(inactive)
+T1151	10089	listener@10085	Messages and exports / Other spreadsheets	Text	WORK HISTORY - [name]
+T1152	10089	listener@10085	Messages and exports / Other spreadsheets	Text	[date] to [date]
+T1153	10089	listener@10085	Messages and exports / Other spreadsheets	Text	Date
+T1154	10089	listener@10085	Messages and exports / Other spreadsheets	Text	Worked as
+T1155	10089	listener@10085	Messages and exports / Other spreadsheets	Text	Station
+T1156	10089	listener@10085	Messages and exports / Other spreadsheets	Text	Swaps
+T1157	10089	listener@10085	Messages and exports / Other spreadsheets	Text	Also
+T1158	9603	listener@9601	Messages and exports / Other spreadsheets	Text	Group / appointment type
+T1159	9603	listener@9601	Messages and exports / Other spreadsheets	Text	Details
+T1160	11894	listener@11658	Messages and exports / Test Mode messages	Pop-up message	Test Mode Activated: - 64 employees added - 6 information desks, 50 typing stations, 9 duty desks created - Daily staffing set to 6 Info, 4 Class C/M, 2 CDL, 1 Banker, 2 Training - Varied days off, part-day time off, assigned duties and calendar entries planned for the coming weeks - Appointments 7 AM to 6 PM, road tests 9 AM to 3 PM, CDL road tests 9 AM to 1 PM - Shifts: Group A 7 AM to 4 PM, Group B 8 AM to 5 PM, Group C 9 AM to 6 PM - Short 20 min, Long 20 min, Class C road test 30 min, CDL road test 60 min - Typing appointments posted 35% Short, 65% Long
+T1161	11933	listener@11658	Messages and exports / Test Mode messages	Pop-up message	Test Mode Deactivated.
