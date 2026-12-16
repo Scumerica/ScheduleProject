@@ -1559,6 +1559,29 @@
         .ev-controls input {
             width: 220px;
         }
+        /* The name search is the first thing staff need, so it stands out */
+        .ev-controls #ev-search {
+            width: 260px;
+            border: 2px solid var(--text);
+            font-weight: 600;
+            padding: 9px 12px;
+        }
+        .ev-controls #ev-search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+        }
+        /* Yes/no slider, e.g. Supervisory on an employee card */
+        .switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+        .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .switch-track { position: relative; width: 38px; height: 20px; border-radius: 10px; background: #94a3b8; transition: background 0.15s; flex: none; }
+        .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+        .switch input:checked + .switch-track { background: var(--primary); }
+        .switch input:checked + .switch-track::after { left: 20px; }
+        .switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .emp-name-edit input, .counter-name-edit input { width: 170px; padding: 4px 8px; font-size: 0.8rem; }
+        .badge.supervisory { background: #ede9fe; color: #5b21b6; }
+        [data-theme="dark"] .badge.supervisory { background: #3b2f63; color: #ddd6fe; }
         .ev-days {
             display: flex;
             gap: 6px;
@@ -3063,9 +3086,9 @@
         <!-- The four categories, always in view. Each opens its own pages as tabs below the bar. -->
         <nav class="main-nav" aria-label="Main">
             <button class="nav-cat" data-cat="home" title="Today at a glance">🏠 Home</button>
-            <button class="nav-cat" data-cat="schedules" title="Supervisor View, 4-Week View, Employee View, Hourly Positions">📅 Schedules</button>
+            <button class="nav-cat" data-cat="schedules" title="Supervisor View, 4-Week View, Employee View, Hourly Assignments">📅 Schedules</button>
             <button class="nav-cat" data-cat="rosters" title="Employees, Stations, Time Off &amp; Office Calendar">👥 Rosters/Counters</button>
-            <button class="nav-cat" data-cat="analytics" title="Duty Counters, Appointments to Publish">📊 Analytics</button>
+            <button class="nav-cat" data-cat="analytics" title="Assignment Counters, Appointments to Publish">📊 Analytics</button>
             <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings and How Scheduling Works">⚙️ Settings</button>
         </nav>
 
@@ -3078,7 +3101,7 @@
                     <button id="btn-update" title="Recalculate the schedule and redraw the screen you are on with every change made so far">🔄 Update</button>
                     <button id="btn-print" title="Print the page on screen">🖨️ Print this page</button>
                     <button id="btn-page-export" title="Download the page on screen as a spreadsheet" hidden>📄 Export this page (CSV)</button>
-                    <button id="btn-page-reset-counters" title="Start the duty counters again from zero" hidden>↺ Reset duty counters</button>
+                    <button id="btn-page-reset-counters" title="Start the assignment counters again from zero" hidden>↺ Reset assignment counters</button>
                     <div class="menu-divider"></div>
                     <button id="btn-open-schedule" title="Load a saved schedule file">📂 Open schedule…</button>
                     <button id="btn-trigger-import-json" title="Load a backup file (.swiftsync, or an older .json)">Import backup…</button>
@@ -3098,9 +3121,9 @@
         <div id="page-openers" hidden>
             <button id="btn-fourweek-view">4-Week View</button>
             <button id="btn-employee-view">Employee View</button>
-            <button id="btn-hourly">Hourly Positions</button>
+            <button id="btn-hourly">Hourly Assignments</button>
             <button id="btn-office-calendar">Time Off &amp; Office Calendar</button>
-            <button id="btn-duty-counters">Duty Counters</button>
+            <button id="btn-duty-counters">Assignment Counters</button>
             <button id="btn-appointments">Appointments to Publish</button>
             <button id="btn-settings">Settings</button>
             <button id="btn-help">How Scheduling Works</button>
@@ -3140,7 +3163,7 @@
         <div id="home-cards" class="home-cards"></div>
         <div class="home-columns">
             <div class="oc-panel">
-                <div class="oc-heading">Positions today</div>
+                <div class="oc-heading">Assignments today</div>
                 <div id="home-positions"></div>
             </div>
             <div class="oc-panel">
@@ -3229,17 +3252,17 @@
 
 
             <div class="help-card settings-wide" data-scope="office">
-                <h2>Positions and quotas</h2>
+                <h2>Assignments and quotas</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    Required is staff per <strong>day</strong>. Max Rotation and Break Rotation are both in <strong>days</strong> (5 = one work week). Positions are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the rest. Enter <strong>-1</strong> for no limit.
+                    Required is staff per <strong>day</strong>. Max Rotation and Break Rotation are both in <strong>days</strong> (5 = one work week). Assignments are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the rest. Enter <strong>-1</strong> for no limit.
                 </small>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    The list order is the role hierarchy: positions higher up are staffed first when staff are short. Use ▲ ▼ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two positions to make them equal priority. You can change the quotas on every position. Positions marked <span class="role-default-tag">default</span> are standard positions; the ones your office adds can be renamed (✎) and removed (✕).
+                    The list order is the role hierarchy: assignments higher up are staffed first when staff are short. Use ▲ ▼ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two assignments to make them equal priority. You can change the quotas on every assignment. Assignments marked <span class="role-default-tag">default</span> are standard assignments; the ones your office adds can be renamed (✎) and removed (✕).
                 </small>
                 <div id="office-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                 <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
                     <header>Order</header>
-                    <header>Position</header>
+                    <header>Assignment</header>
                     <header>Required</header>
                     <header>Max Rotation</header>
                     <header>Break Rotation</header>
@@ -3249,36 +3272,36 @@
                 <div id="office-role-list"></div>
 
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <input type="text" id="office-new-role-name" placeholder="New position for this office" maxlength="40" style="flex: 1; min-width: 160px;">
-                    <button onclick="addRoleFromInput('office-new-role-name')">Add Position</button>
-                    <button style="background-color: #64748b;" onclick="resetQuotasToDefaults()" title="Put the standard quotas back on every default position">Reset Default Quotas</button>
+                    <input type="text" id="office-new-role-name" placeholder="New assignment for this office" maxlength="40" style="flex: 1; min-width: 160px;">
+                    <button onclick="addRoleFromInput('office-new-role-name')">Add Assignment</button>
+                    <button style="background-color: #64748b;" onclick="resetQuotasToDefaults()" title="Put the standard quotas back on every default assignment">Reset Default Quotas</button>
                 </div>
             </div>
 
             <!-- ===== Admin settings ===== -->
             <div class="help-card settings-wide" data-scope="admin">
-                <h2>Default positions</h2>
+                <h2>Default assignments</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    Tick <strong>Default</strong> on any position, main or secondary, to make it a default: offices can change its quotas but cannot rename or remove it. The numbers here are the default quotas; changing one also applies it to this office. Switch a secondary role <strong>On</strong> or off: when it is off it is hidden from the office view and nobody carries it.
+                    Tick <strong>Default</strong> on any assignment, main or secondary, to make it a default: offices can change its quotas but cannot rename or remove it. The numbers here are the default quotas; changing one also applies it to this office. Switch a secondary role <strong>On</strong> or off: when it is off it is hidden from the office view and nobody carries it.
                 </small>
                 <div id="settings-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                 <div class="role-row role-row-admin" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
                     <header>Order</header>
-                    <header>Position</header>
+                    <header>Assignment</header>
                     <header>Required</header>
                     <header>Max Rotation</header>
                     <header>Break Rotation</header>
                     <header>Default</header>
-                    <header title="Main positions: seated after the typing staff. Secondary roles: switched on.">Seats last / On</header>
+                    <header title="Main assignments: seated after the typing staff. Secondary roles: switched on.">Seats last / On</header>
                     <span></span>
                 </div>
 
                 <div id="settings-role-list"></div>
 
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <input type="text" id="settings-new-role-name" placeholder="New default position" maxlength="40" style="flex: 1; min-width: 160px;">
-                    <button id="btn-settings-add-role">Add Default Position</button>
-                    <button id="btn-restore-roles" style="background-color: #64748b;" title="Put back any of the standard positions that have been removed">Restore Standard Positions</button>
+                    <input type="text" id="settings-new-role-name" placeholder="New default assignment" maxlength="40" style="flex: 1; min-width: 160px;">
+                    <button id="btn-settings-add-role">Add Default Assignment</button>
+                    <button id="btn-restore-roles" style="background-color: #64748b;" title="Put back any of the standard assignments that have been removed">Restore Standard Assignments</button>
                 </div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
                     <select id="secondary-make-select" style="flex: 1; min-width: 160px;"></select>
@@ -3289,29 +3312,29 @@
             <div class="help-card" data-scope="office" data-requires="secondary">
                 <h2>Secondary (ghost) roles</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    A secondary role is carried on top of someone's main job, for example CRC for typists who may be pulled to the front. It takes no station, is not part of the hierarchy and does not count toward staffing or appointments. Each week its Required number of people are picked from those whose main job is one of the positions ticked below, on a rotation of its own (Max Rotation and Break Rotation) that leaves the main positions' rotation alone. Set its quotas in the position list.
+                    A secondary role is carried on top of someone's main job, for example CRC for typists who may be pulled to the front. It takes no station, is not part of the hierarchy and does not count toward staffing or appointments. Each week its Required number of people are picked from those whose main job is one of the assignments ticked below, on a rotation of its own (Max Rotation and Break Rotation) that leaves the main assignments' rotation alone. Set its quotas in the assignment list.
                 </small>
                 <div id="settings-secondary"></div>
             </div>
 
             <div class="help-card" data-scope="admin">
-                <h2>Fairness Duty Limiter</h2>
+                <h2>Fairness Assignment Limiter</h2>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <label for="cfg-max-aux-week" style="flex: 1; margin-bottom: 0;">
-                        <strong>Fairness Duty Limiter</strong> (days per 2 weeks)
-                        <small style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: normal;">Most days one person can work any special duty (everything except Typing) in 10 work days. 5 = no duty two weeks in a row. -1 = no limit.</small>
+                        <strong>Fairness Assignment Limiter</strong> (days per 2 weeks)
+                        <small style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: normal;">Most days one person can work any special assignment (everything except Typing) in 10 work days. 5 = no assignment two weeks in a row. -1 = no limit.</small>
                     </label>
                     <input type="number" id="cfg-max-aux-week" value="5" min="-1" style="width: 80px;">
                 </div>
             </div>
 
             <div class="help-card" data-scope="office">
-                <h2>Position swaps</h2>
+                <h2>Assignment swaps</h2>
                 <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                     <input type="checkbox" id="cfg-lunch-swap" checked style="margin-top: 4px;">
                     <span>
                         <strong>After-lunch swap</strong>
-                        <small style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: normal;">People in the positions on one side of a swap trade places, one for one, with people on the other side. Each side can hold one position or several. Give a swap a time, or leave it blank to swap when each person's lunch ends. Both people must be ticked for the other's position, and anyone left without a partner is told to check with a supervisor. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once a day.</small>
+                        <small style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: normal;">People in the assignments on one side of a swap trade places, one for one, with people on the other side. Each side can hold one assignment or several. Give a swap a time, or leave it blank to swap when each person's lunch ends. Both people must be ticked for the other's assignment, and anyone left without a partner is told to check with a supervisor. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once a day.</small>
                     </span>
                 </label>
                 <div id="settings-lunch-swaps" style="margin-top: 8px;"></div>
@@ -3370,7 +3393,7 @@
             <div class="help-card settings-wide" data-scope="admin">
                 <h2>Appointment groups and weights</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 10px; font-size: 0.8rem;">
-                    A group shares its staff time among what is inside it, by weight. Click <strong>Staffed by</strong> on a group to choose its positions; a group inside another can also just take its weight's share of the group above. Groups nest up to 5 levels, one colour per level. A total under 100% holds the rest back, unposted.
+                    A group shares its staff time among what is inside it, by weight. Click <strong>Staffed by</strong> on a group to choose its assignments; a group inside another can also just take its weight's share of the group above. Groups nest up to 5 levels, one colour per level. A total under 100% holds the rest back, unposted.
                     Each appointment type has a <strong>no-show</strong> rate: that share of its appointments is expected not to come, so extra are published to fill the time (at 25%, 4 are published for every 3 the staff time can serve).
                 </small>
                 <div class="ag-row ag-presets">
@@ -3396,14 +3419,14 @@
         </div>
     </div>
 
-    <!-- Override dialog: set one person's duty for a day or a week -->
+    <!-- Override dialog: set one person's assignment for a day or a week -->
     <div id="override-dialog" class="modal-backdrop" hidden>
         <div class="modal-box">
             <div id="ov-title" class="oc-heading" style="font-size: 1.1rem;"></div>
             <div id="ov-current" class="oc-none" style="margin-bottom: 12px;"></div>
 
             <div class="form-group">
-                <label for="ov-duty">Duty</label>
+                <label for="ov-duty">Assignment</label>
                 <select id="ov-duty"></select>
             </div>
             <div class="form-group">
@@ -3423,16 +3446,16 @@
             <div class="oc-heading">Overrides set for this person</div>
             <div id="ov-list"></div>
 
-            <small style="display: block; margin-top: 10px; color: var(--text-muted); font-size: 0.75rem;">An override is applied ahead of the scheduler's own pick, even if the person is resting, over the Fairness Duty Limiter or not ticked for the duty. Whoever loses the position works a typing station instead.</small>
+            <small style="display: block; margin-top: 10px; color: var(--text-muted); font-size: 0.75rem;">An override is applied ahead of the scheduler's own pick, even if the person is resting, over the Fairness Assignment Limiter or not ticked for the assignment. Whoever loses the assignment works a typing station instead.</small>
         </div>
     </div>
 
-    <!-- Duty Counters: days and times each person has worked each duty -->
+    <!-- Assignment Counters: days and times each person has worked each assignment -->
     <div id="counters-view" class="full-view" hidden>
         <div class="ev-header">
             <div>
-                <div class="ev-title">Duty Counters</div>
-                <div class="ev-subtitle">Days each person has worked each duty, with the number of separate times beside it (for example 10 2× is ten days over two stints). Darker cells are higher than others in the same column.</div>
+                <div class="ev-title">Assignment Counters</div>
+                <div class="ev-subtitle">Days each person has worked each assignment, with the number of separate times beside it (for example 10 2× is ten days over two stints). Darker cells are higher than others in the same column.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <input type="text" id="dc-search" placeholder="Find a name...">
@@ -3487,7 +3510,7 @@
         <div class="help-body">
             <div class="help-card">
                 <h2>The short version</h2>
-                <p>Once a week the scheduler hands out the special duties. Each day it only adjusts for who is out. A person normally does the same job, at the same station, with the same breaks, for the whole week.</p>
+                <p>Once a week the scheduler hands out the special assignments. Each day it only adjusts for who is out. A person normally does the same job, at the same station, with the same breaks, for the whole week.</p>
                 <p>When it has a choice, it picks whoever has waited longest for a turn. When it does not have enough people, it fills the most important roles first and tells you where it had to bend a rule.</p>
             </div>
 
@@ -3499,8 +3522,8 @@
             <div class="help-card">
                 <h2>1. What you tell it</h2>
                 <ul>
-                    <li><strong>Who can do what.</strong> The duty checkboxes on each employee card. Typing means they can work a typing station.</li>
-                    <li><strong>Who can sit at each station.</strong> On each station card, the Typing and Info Desk ticks say who may sit there. The ticks for the other positions mark a <strong>preferred station</strong>: someone on that duty is seated there when it is free, and otherwise takes any free typing station. Banker, Class C/M and CDL are seated after the typing staff, so they never take a station a typist needs. These ticks do not limit which appointments or transactions a station serves.</li>
+                    <li><strong>Who can do what.</strong> The assignment checkboxes on each employee card. Typing means they can work a typing station.</li>
+                    <li><strong>Who can sit at each station.</strong> On each station card, the Typing and Info Desk ticks say who may sit there. The ticks for the other assignments mark a <strong>preferred station</strong>: someone on that assignment is seated there when it is free, and otherwise takes any free typing station. Banker, Class C/M and CDL are seated after the typing staff, so they never take a station a typist needs. These ticks do not limit which appointments or transactions a station serves.</li>
                     <li><strong>How many of each role you need.</strong> The Required number for each role, per day.</li>
                     <li><strong>Who is out, and when.</strong> Staff time off (whole days or part of a day) is added and removed on the Office Calendar. Employee cards show it for the week picked on their calendar button, but it cannot be changed there.</li>
                 </ul>
@@ -3510,12 +3533,12 @@
                 <h2>2. At the start of each week</h2>
                 <ol>
                     <li><strong>Count the openings.</strong> Each role needs its Required number of people, less anyone frozen in that role.</li>
-                    <li><strong>Supervisor overrides come first.</strong> Anyone you gave a duty for the week (the pencil button on the schedule, or Assigned Duty on their card) gets it, even if they are resting, over the Fairness Duty Limiter or not ticked for it.</li>
+                    <li><strong>Supervisor overrides come first.</strong> Anyone you gave an assignment for the week (the pencil button on the schedule, or Assignment on their card) gets it, even if they are resting, over the Fairness Assignment Limiter or not ticked for it.</li>
                     <li><strong>Anyone who owes a week goes next.</strong> A person who held a role but was out three or more days of that week is put back on the same role.</li>
                     <li><strong>Fixed-station staff take a role their station allows</strong>, if one is open and they can be picked.</li>
-                    <li><strong>The rest are filled in hierarchy order.</strong> Higher roles pick before lower ones. Roles marked equal take turns, one position each.</li>
-                    <li><strong>The fairest person is picked.</strong> Among those who can be picked, the one who has gone longest without holding any weekly position goes first. Ties go to whoever has worked the fewest special-duty days overall.</li>
-                    <li><strong>Everyone gets a station.</strong> Position holders get a station that allows their role. Everyone else gets a typing station, and those who have been left Unassigned most often get one first.</li>
+                    <li><strong>The rest are filled in hierarchy order.</strong> Higher roles pick before lower ones. Roles marked equal take turns, one assignment each.</li>
+                    <li><strong>The fairest person is picked.</strong> Among those who can be picked, the one who has gone longest without holding any weekly assignment goes first. Ties go to whoever has worked the fewest special-assignment days overall.</li>
+                    <li><strong>Everyone gets a station.</strong> Assignment holders get a station that allows their role. Everyone else gets a typing station, and those who have been left Unassigned most often get one first.</li>
                 </ol>
             </div>
 
@@ -3523,22 +3546,22 @@
                 <h2>3. Who can be picked</h2>
                 <p>For a role in a given week, a person must:</p>
                 <ul>
-                    <li>be ticked for that duty,</li>
+                    <li>be ticked for that assignment,</li>
                     <li>not be resting from that role,</li>
-                    <li>be under the Fairness Duty Limiter,</li>
+                    <li>be under the Fairness Assignment Limiter,</li>
                     <li>be out no more than two days that week,</li>
-                    <li>not be frozen, and not be marked "No special duty" for the week.</li>
+                    <li>not be frozen, and not be marked "No special assignment" for the week.</li>
                 </ul>
-                <p>If nobody meets all of these, the scheduler does not leave the role empty. It takes the person closest to finishing their rest, then someone over the Fairness Duty Limiter, and shows a warning naming them.</p>
+                <p>If nobody meets all of these, the scheduler does not leave the role empty. It takes the person closest to finishing their rest, then someone over the Fairness Assignment Limiter, and shows a warning naming them.</p>
             </div>
 
             <div class="help-card">
                 <h2>4. Each day</h2>
                 <ol>
                     <li>Anyone marked out shows as Out.</li>
-                    <li>Frozen employees keep their position.</li>
-                    <li><strong>One-day overrides are applied.</strong> A person you overrode for that day takes the duty you chose; whoever loses the position works a typing station for the day.</li>
-                    <li>Position holders work their role at their own station.</li>
+                    <li>Frozen employees keep their assignment.</li>
+                    <li><strong>One-day overrides are applied.</strong> A person you overrode for that day takes the assignment you chose; whoever loses the assignment works a typing station for the day.</li>
+                    <li>Assignment holders work their role at their own station.</li>
                     <li>If a holder is out, a stand-in covers for that day only. The stand-in comes from the holder's rotation group when possible, is chosen by the same fairness order, uses the holder's station, and goes back to their own job the next day.</li>
                     <li>Everyone else works their typing station. A person without one takes a station that is free that day, or shows as Unassigned.</li>
                 </ol>
@@ -3549,7 +3572,7 @@
                 <ul>
                     <li><strong>Max Rotation</strong> is the most days in a row on one role. With 5, a person does one week and rotates off. With 10, they may stay a second week.</li>
                     <li><strong>Break Rotation</strong> is how many days a person rests from that role afterwards. Only days they are present count, so a day out does not shorten the rest.</li>
-                    <li><strong>The Fairness Duty Limiter</strong> caps special-duty days across all roles, so nobody goes from one duty straight into another week after week.</li>
+                    <li><strong>The Fairness Assignment Limiter</strong> caps special-assignment days across all roles, so nobody goes from one assignment straight into another week after week.</li>
                     <li><strong>The call-out rule.</strong> A holder who is out three or more days of their week earns no rest and gets the same role again the next week.</li>
                     <li><strong>Rest that cannot be sustained is shortened.</strong> If a rest period is longer than the number of qualified people can cover, it is cut for that day and a warning says by how much.</li>
                 </ul>
@@ -3561,21 +3584,21 @@
             </div>
 
             <div class="help-card">
-                <h2>7. Position swaps (after lunch or at a set time)</h2>
-                <p>Swaps are set up under Settings. Each swap has two sides, each holding one or more positions (for example Information Desk on one side, Class C/M + CDL on the other), and its own time; a blank time means when each person's lunch ends. People on one side trade places at that time, one for one, with people on the other. A pair must each be ticked for the other's position, partners in the same break group are matched first, and as many pairs as possible are made. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once. Anyone left without a partner is told to check with a supervisor. There are no swaps on a blocked day, no after-lunch swaps on a half day, and no timed swap whose time is blocked.</p>
+                <h2>7. Assignment swaps (after lunch or at a set time)</h2>
+                <p>Swaps are set up under Settings. Each swap has two sides, each holding one or more assignments (for example Information Desk on one side, Class C/M + CDL on the other), and its own time; a blank time means when each person's lunch ends. People on one side trade places at that time, one for one, with people on the other. A pair must each be ticked for the other's assignment, partners in the same break group are matched first, and as many pairs as possible are made. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once. Anyone left without a partner is told to check with a supervisor. There are no swaps on a blocked day, no after-lunch swaps on a half day, and no timed swap whose time is blocked.</p>
             </div>
 
             <div class="help-card">
                 <h2>8. The office calendar</h2>
                 <ul>
-                    <li><strong>A blocked day</strong> is nobody's work day. It counts toward no one's duty, rest or days out.</li>
+                    <li><strong>A blocked day</strong> is nobody's work day. It counts toward no one's assignment, rest or days out.</li>
                     <li><strong>Half days and blocked hours</strong> close that part of the day for appointments. They are noted on the schedules but do not change who works where.</li>
                 </ul>
             </div>
 
             <div class="help-card">
                 <h2>9. The forecast</h2>
-                <p>The Next Duty column, the 🔜 icon, the 4-Week View and the Employee View are all worked out the same way: the scheduler plays the schedule forward 30 work days on a copy of the roster, using the days off, assigned duties and calendar entries already planned. It updates the moment any of those change.</p>
+                <p>The Next Assignment column, the 🔜 icon, the 4-Week View and the Employee View are all worked out the same way: the scheduler plays the schedule forward 30 work days on a copy of the roster, using the days off, assignments and calendar entries already planned. It updates the moment any of those change.</p>
             </div>
 
             <div class="help-card">
@@ -3588,24 +3611,24 @@
                         <tr><td>Station Error / Bottleneck</td><td>No station, or too few stations, allow this role.</td></tr>
                         <tr><td>Intra-Group Shortage</td><td>Someone qualified is out and nobody else in their rotation group can cover.</td></tr>
                         <tr><td>Rest Shortened</td><td>The Break Rotation was cut for the day because the pool is too small to sustain it.</td></tr>
-                        <tr><td>Rest Waived / Fairness Duty Limiter Waived</td><td>A named person was used early or over the limit because no one else was available.</td></tr>
-                        <tr><td>Assigned Duty Not Applied</td><td>More people were assigned to a role than it requires.</td></tr>
+                        <tr><td>Rest Waived / Fairness Assignment Limiter Waived</td><td>A named person was used early or over the limit because no one else was available.</td></tr>
+                        <tr><td>Assignment Not Applied</td><td>More people were assigned to a role than it requires.</td></tr>
                     </tbody>
                 </table>
             </div>
 
             <div class="help-card admin-hide">
                 <h2>11. Appointments to publish</h2>
-                <p>Appointments to Publish shows how many appointments of each type to post for each day and each 30 minutes. The numbers come from who the schedule has in each position, 30 minutes at a time, after breaks, lunches, time off and swaps. Nothing there changes who works where.</p>
+                <p>Appointments to Publish shows how many appointments of each type to post for each day and each 30 minutes. The numbers come from who the schedule has in each assignment, 30 minutes at a time, after breaks, lunches, time off and swaps. Nothing there changes who works where.</p>
             </div>
 
             <div class="help-card admin-only">
                 <h2>11. Appointments to publish</h2>
                 <p>The appointment groups in Settings turn the staff schedule into a number of appointments to post for each day. Nothing here changes who works where.</p>
                 <ol>
-                    <li><strong>Place the staff, minute by minute.</strong> For each group, the people the schedule puts in its ticked positions that day. Typing means anyone at a typing counter. A person is left out while on their break or lunch, on a day out, during any part-day time off set on their card, and before their break group's shift starts or after it ends. A paired Information Desk or Class C/M person counts in their partner's position once their own lunch is over.</li>
+                    <li><strong>Place the staff, minute by minute.</strong> For each group, the people the schedule puts in its ticked assignments that day. Typing means anyone at a typing counter. A person is left out while on their break or lunch, on a day out, during any part-day time off set on their card, and before their break group's shift starts or after it ends. A paired Information Desk or Class C/M person counts in their partner's assignment once their own lunch is over.</li>
                     <li><strong>Add up each hour.</strong> Only the group's hours for the day count (appointment hours or road test hours). A blocked day gives nothing; the blocked half of a half day and any blocked hours are taken out.</li>
-                    <li><strong>Share each hour by weight.</strong> Each appointment type or sub-group takes its weight's share. A sub-group adds the minutes of its own ticked positions, if it has any, and shares the total out again.</li>
+                    <li><strong>Share each hour by weight.</strong> Each appointment type or sub-group takes its weight's share. A sub-group adds the minutes of its own ticked assignments, if it has any, and shares the total out again.</li>
                     <li><strong>Divide by the transaction time.</strong> An appointment is counted in the hour its minutes are complete, and whatever is left of an hour carries into the next. A day's total is its minutes divided by the time limit, rounded down.</li>
                 </ol>
                 <p>The page shows a whole week by day, or any one day in 30-minute steps. The day table also lists how many people are on break or lunch, off, or not on shift in each 30 minutes.</p>
@@ -3621,11 +3644,11 @@
         <div class="ev-header">
             <div>
                 <div class="ev-title">Office Calendar</div>
-                <div class="ev-subtitle">Office closures, and staff time off and alt tasks. Everything here is noted on the schedule, the 4-Week View and the Employee View.</div>
+                <div class="ev-subtitle">Office closures, and staff time off and secondary assignments. Everything here is noted on the schedule, the 4-Week View and the Employee View.</div>
             </div>
             <div class="ev-controls">
                 <button id="oc-close" style="background-color: #475569;">Supervisor View</button>
-                <button id="oc-add-open" class="oc-add-open" title="Add office closures, staff time off or an alt task">＋ Add to Calendar</button>
+                <button id="oc-add-open" class="oc-add-open" title="Add office closures, staff time off or a secondary assignment">＋ Add to Calendar</button>
             </div>
         </div>
 
@@ -3680,7 +3703,6 @@
         <div class="ev-header">
             <div>
                 <div id="fw-title" class="ev-title"></div>
-                <div class="ev-subtitle">Today onward is a forecast from the planned days off and assigned duties. It updates whenever the plan changes.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <input type="text" id="fw-search" placeholder="Find a name...">
@@ -3690,7 +3712,7 @@
         </div>
 
         <div class="fw-legend">
-            <span class="fw-chip fw-duty">Special duty · station</span>
+            <span class="fw-chip fw-duty">Special assignment · station</span>
             <span class="fw-chip fw-typing">Typing counter</span>
             <span class="fw-chip fw-out">Out</span>
             <span class="fw-chip fw-un">Unassigned</span>
@@ -3705,16 +3727,16 @@
         <div id="fw-empty" class="ev-empty" hidden>No one matches that name.</div>
     </div>
 
-    <!-- Hourly Positions: where each person is in every hour of one day -->
+    <!-- Hourly Assignments: where each person is in every hour of one day -->
     <div id="hourly-view" class="full-view" hidden>
         <div class="ev-header">
             <div>
                 <div id="hp-title" class="ev-title"></div>
-                <div class="ev-subtitle">Shows where each person is assigned every hour of the day. The main label in each cell is where they spend most of that hour, and any split duties appear below it with exact times.</div>
+                <div class="ev-subtitle">Shows where each person is assigned every hour of the day. The main label in each cell is where they spend most of that hour, and any split assignments appear below it with exact times.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <select id="hp-week" style="width: auto;" title="Select week view"></select>
-                <select id="hp-filter" style="width: auto;" title="Sort by position"></select>
+                <select id="hp-filter" style="width: auto;" title="Sort by assignment"></select>
                 <input type="text" id="hp-search" placeholder="Search...">
                 <button id="hp-export" style="background-color: #059669;">Export CSV</button>
                 <button id="hp-print" style="background-color: #059669;">Print</button>
@@ -3727,7 +3749,7 @@
         <div id="hp-notes" class="fw-legend"></div>
 
         <div class="fw-legend">
-            <span class="fw-chip fw-duty">Special duty · station</span>
+            <span class="fw-chip fw-duty">Special assignment · station</span>
             <span class="fw-chip fw-typing">Typing counter</span>
             <span class="fw-chip hp-break">Break or lunch</span>
             <span class="fw-chip fw-out">Out or off</span>
@@ -3735,7 +3757,7 @@
             <span class="fw-chip fw-un">Unassigned</span>
         </div>
 
-        <div class="ap-period" style="font-size: 0.95rem;">Average number of staff at each position in 30 minute intervals</div>
+        <div class="ap-period" style="font-size: 0.95rem;">Average number of staff at each assignment in 30 minute intervals</div>
         <div class="ap-wrap" style="margin-bottom: 18px;">
             <table class="fw-table" id="hp-counts"></table>
         </div>
@@ -3752,7 +3774,7 @@
         <div class="ev-header">
             <div>
                 <div id="ap-title" class="ev-title"></div>
-                <div class="ev-subtitle">How many appointments to post, from who the schedule has on each position. Breaks, lunches, time off and the after-lunch swap are taken out. Today onward is a forecast.</div>
+                <div class="ev-subtitle">How many appointments to post, from who the schedule has on each assignment. Breaks, lunches, time off and the after-lunch swap are taken out. Today onward is a forecast.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <select id="ap-week" style="width: auto;" title="Which week to show"></select>
@@ -3832,23 +3854,23 @@
     <!-- Window 2: Configuration & Counter Assignment Rules -->
     <div id="win-config" class="window">
         <div class="window-header">
-            <span>Station Roster Manager</span>
+            <span>Counter Roster Manager</span>
         </div>
         <div class="window-body">
             <div class="sticky-rules">
                 <details open style="margin-bottom: 0;">
-                    <summary>Position Quotas & Break Rules</summary>
+                    <summary>Assignment Quotas & Break Rules</summary>
                     <div class="collapsible-content">
                         <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.75rem;">
-                            💡 Tip: Required is staff per <strong>day</strong>. Max Rotation and Break Rotation cooldown are both in <strong>days</strong> (5 = one work week). Positions are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the cooldown. Enter <strong>-1</strong> for unlimited/zero cooldown.
+                            💡 Tip: Required is staff per <strong>day</strong>. Max Rotation and Break Rotation cooldown are both in <strong>days</strong> (5 = one work week). Assignments are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the cooldown. Enter <strong>-1</strong> for unlimited/zero cooldown.
                         </small>
                         <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.75rem;">
-                            ↕ The list order is the role hierarchy: roles higher up are staffed first when staff are short, and are listed first in the schedule. Use ▲ ▼ to reorder, and click the <strong>&gt;</strong> / <strong>=</strong> button between two roles to make them equal priority. Use ✎ to rename any position. A position you added can also be removed (✕) here; the default positions can only be removed on the Settings page.
+                            ↕ The list order is the role hierarchy: roles higher up are staffed first when staff are short, and are listed first in the schedule. Use ▲ ▼ to reorder, and click the <strong>&gt;</strong> / <strong>=</strong> button between two roles to make them equal priority. Use ✎ to rename any assignment. An assignment you added can also be removed (✕) here; the default assignments can only be removed on the Settings page.
                         </small>
                         <div id="role-hierarchy-summary" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                         <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
                             <header>Order</header>
-                            <header>Position</header>
+                            <header>Assignment</header>
                             <header>Required</header>
                             <header>Max Rotation</header>
                             <header>Break Rotation</header>
@@ -3866,19 +3888,19 @@
             </div>
 
             <details open>
-                <summary>Add Counter/Station</summary>
+                <summary>Add Counters</summary>
                 <div class="collapsible-content">
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label for="new-counter-num">Station Numbers (one per line)</label>
+                        <label for="new-counter-num">Counter Numbers (one per line)</label>
                         <textarea id="new-counter-num" placeholder="1&#10;2&#10;3"></textarea>
-                        <button id="btn-add-counter" style="margin-top: 6px; width: 100%;">Add Stations</button>
+                        <button id="btn-add-counter" style="margin-top: 6px; width: 100%;">Add Counters</button>
                         <button onclick="addUnnumberedInfoDesk()" style="margin-top: 6px; width: 100%; background-color: #64748b;" title="An information desk with no counter number, shown as Info Desk 1, 2 and so on">Add an Unnumbered Info Desk</button>
                     </div>
                 </div>
             </details>
 
             <details open>
-                <summary id="summary-counter-config">Station Seating (who can sit where): 0</summary>
+                <summary id="summary-counter-config">Counter Seating (who can sit where): 0</summary>
                 <div class="collapsible-content">
                     <div id="counter-list"></div>
                 </div>
@@ -3924,20 +3946,22 @@
             <div class="shift-summary-bar" id="group-summary-bar"></div>
 
             <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 8px;">
-                🔜 marks who is next up for a special duty (by the next weekly rotation). <strong>Next Duty</strong> counts work days until each person's next special duty. It is a forecast based on the days off and assigned duties planned for the coming weeks.
+                🔜 marks who is next up for a special assignment (by the next weekly rotation). <strong>Next Assignment</strong> counts work days until each person's next special assignment. It is a forecast based on the days off and assignments planned for the coming weeks.
             </small>
 
             <table>
                 <thead>
                     <tr>
-                        <th><button class="sort-btn" data-sort="name" title="Sort by employee name">Employee / Station <span class="sort-arrow"></span></button></th>
-                        <th><button class="sort-btn" data-sort="position" title="Sort by assigned position">Assigned Position <span class="sort-arrow"></span></button></th>
-                        <th title="Where the person moves to in a position swap, and when">Swaps</th>
-                        <th><button class="sort-btn" data-sort="next" title="Sort by days until the next special duty">Next Duty <span class="sort-arrow"></span></button></th>
+                        <th><button class="sort-btn" data-sort="name" title="Sort by employee name">Employee <span class="sort-arrow"></span></button></th>
+                        <th><button class="sort-btn" data-sort="station" title="Sort by station">Station <span class="sort-arrow"></span></button></th>
+                        <th><button class="sort-btn" data-sort="position" title="Sort by assignment">Assignment <span class="sort-arrow"></span></button></th>
+                        <th title="Where the person moves to in an assignment swap, and when">Swaps</th>
+                        <th><button class="sort-btn" data-sort="next" title="Sort by days until the next special assignment">Next Assignment <span class="sort-arrow"></span></button></th>
                         <th><button class="sort-btn" data-sort="am" title="Sort by AM break time">AM Break <span class="sort-arrow"></span></button></th>
                         <th><button class="sort-btn" data-sort="lunch" title="Sort by lunch time">Lunch <span class="sort-arrow"></span></button></th>
                         <th><button class="sort-btn" data-sort="pm" title="Sort by PM break time">PM Break <span class="sort-arrow"></span></button></th>
-                        <th>Notes</th>
+                        <th title="Shown on exports and the Employee View">Public Notes</th>
+                        <th title="For supervisors only: not exported">Private Notes</th>
                     </tr>
                 </thead>
                 <tbody id="schedule-tbody"></tbody>
@@ -4351,6 +4375,14 @@
             return emp && EMPLOYEE_TITLES.includes(emp.title) ? emp.title : '';
         }
 
+        // Leads and supervisors can be marked Supervisory: the scheduler gives them no assignment or station,
+        // and they are left out of the appointment figures. Anyone else ignores the flag.
+        const SUPERVISORY_TITLES = ['Supervisor', 'Lead'];
+        const SUPERVISORY_POSITION = 'Supervisory';
+        function isSupervisory(emp) {
+            return !!(emp && emp.supervisory && SUPERVISORY_TITLES.includes(titleOf(emp)));
+        }
+
         // A heading row before the first person of each title group, in a list already in title order.
         // Nothing is added while nobody has a title.
         function titleHeadingRow(emp, previousEmp, columns) {
@@ -4572,7 +4604,6 @@
                 ${weeksHTML}
                 <div class="cal-foot">
                     <button class="role-btn" onclick="pickPlanWeek(currentWeekStart)">Current week</button>
-                    <span>Click any day to pick its week. ● = days off or an assigned duty are set. Outlined = the week the schedule is on.</span>
                 </div>
             `;
         }
@@ -4691,7 +4722,7 @@
                 const firstOffIdx = DAYS_MAP.findIndex((d, i) => planOut[d.key] || partialOutOf(emp, addDaysISO(planWeekStart, i)).length > 0);
                 const timeOffPillDate = addDaysISO(planWeekStart, Math.max(0, firstOffIdx));
                 // A duty set through the Override dialog can be one the person is not ticked for
-                const dutyOptions = [['', 'Auto (scheduler decides)'], ['none', 'No special duty']]
+                const dutyOptions = [['', 'Auto (scheduler decides)'], ['none', 'No special assignment']]
                     .concat(primaryRoles().filter(r => emp[r.prop] || r.name === planDuty).map(r => [r.name, emp[r.prop] ? r.label : `${r.label} (not ticked)`]))
                     .map(([value, label]) => `<option value="${escapeHTML(value)}" ${value === planDuty ? 'selected' : ''}>${escapeHTML(label)}</option>`)
                     .join('');
@@ -4712,6 +4743,14 @@
                     <div class="card-body">
                         <div class="roster-history" style="margin-bottom: 8px;">🟢 Active · ${escapeHTML(rosterHistoryText(emp))} · <a href="#" onclick="openWorkHistory('${emp.id}'); return false;">Work history</a></div>
                         <div class="toggle-group-row">
+                            <span class="toggle-group-label">Name:</span>
+                            <div class="toggle-group-items emp-name-edit">
+                                <input type="text" maxlength="40" placeholder="Last name" title="Last name" value="${escapeHTML(parseNameParts(emp.name).last)}" onchange="renameEmployee('${emp.id}', 'last', this.value)">
+                                <input type="text" maxlength="40" placeholder="First name" title="First name" value="${escapeHTML(parseNameParts(emp.name).first)}" onchange="renameEmployee('${emp.id}', 'first', this.value)">
+                            </div>
+                        </div>
+
+                        <div class="toggle-group-row">
                             <span class="toggle-group-label">Title:</span>
                             <div class="toggle-group-items">
                                 <select onchange="updateEmployeeTitle('${emp.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;" title="Select a title">
@@ -4720,6 +4759,18 @@
                                 </select>
                             </div>
                         </div>
+
+                        ${SUPERVISORY_TITLES.includes(titleOf(emp)) ? `
+                        <div class="toggle-group-row">
+                            <span class="toggle-group-label" title="Yes: no assignment or station from the scheduler, and left out of the appointment figures">Supervisory:</span>
+                            <div class="toggle-group-items">
+                                <label class="switch">
+                                    <input type="checkbox" ${emp.supervisory ? 'checked' : ''} onchange="updateSupervisory('${emp.id}', this.checked)">
+                                    <span class="switch-track"></span>
+                                    <span>${emp.supervisory ? 'Yes' : 'No'}</span>
+                                </label>
+                            </div>
+                        </div>` : ''}
 
                         <div class="toggle-group-row">
                             <span class="toggle-group-label" title="The rotation group this person is in this week">Rotation Group (active week):</span>
@@ -4937,6 +4988,32 @@
             generateSchedule();
         }
 
+        // Renames a person from their card. The name is kept as "First Last" when it has no comma, so it is rebuilt as "Last, First"
+        function renameEmployee(id, part, value) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            const parts = parseNameParts(emp.name);
+            parts[part] = String(value).trim().replace(/,/g, '');
+            if (!parts.last && !parts.first) {
+                alert('A name cannot be blank.');
+                sortAndRenderEmployees();
+                return;
+            }
+            emp.name = parts.last ? (parts.first ? `${parts.last}, ${parts.first}` : parts.last) : parts.first;
+            sortAndRenderEmployees();
+            generateSchedule();
+        }
+
+        function updateSupervisory(id, on) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            emp.supervisory = !!on;
+            // A supervisory person gives up any assignment the scheduler gave them this week
+            if (on && emp.weekRole) releaseWeekRole(emp);
+            sortAndRenderEmployees();
+            generateSchedule();
+        }
+
         function updatePrivateNotes(id, val) {
             const emp = employees.find(e => e.id === id);
             if (emp) emp.privateNotes = val;
@@ -4979,8 +5056,19 @@
         // and a label ("Info Desk 1") that is shown wherever the number would be.
         const UNNUMBERED_BASE = 9001;
 
+        // A counter's own name if the office gave it one, else an unnumbered desk's label, else "Counter 3"
+        function counterName(cntr) {
+            return String(cntr.name || '').trim() || cntr.label || `Counter ${cntr.number}`;
+        }
+
         function stationLabel(cntr) {
-            return cntr.label || `Counter ${cntr.number}`;
+            return counterName(cntr);
+        }
+
+        // The name to show for station number n when it differs from "Counter n"; null when it does not
+        function customCounterName(number) {
+            const cntr = counterStations.find(c => c.number === number);
+            return cntr && (String(cntr.name || '').trim() || cntr.label) ? counterName(cntr) : null;
         }
 
         function unnumberedStation(number) {
@@ -4990,8 +5078,7 @@
         // "Information Desk (Counter 9001)" -> "Information Desk (Info Desk 1)", for anything shown to people
         function displayPosition(pos) {
             return String(pos || '').replace(/Counter\s+(\d+)/g, (text, n) => {
-                const station = unnumberedStation(parseInt(n));
-                return station ? station.label : text;
+                return customCounterName(parseInt(n)) || text;
             });
         }
 
@@ -5044,7 +5131,7 @@
             });
 
             if (invalid.length > 0) {
-                alert(`These entries were skipped because they are not station numbers: ${invalid.join(', ')}`);
+                alert(`These entries were skipped because they are not counter numbers: ${invalid.join(', ')}`);
             }
 
             input.value = '';
@@ -5056,7 +5143,7 @@
             // Unnumbered desks first, then the counters by number
             counterStations.sort((a, b) => ((a.label ? 0 : 1) - (b.label ? 0 : 1)) || (a.number - b.number));
             
-            document.getElementById('summary-counter-config').textContent = `Station Seating (who can sit where): ${counterStations.length}`;
+            document.getElementById('summary-counter-config').textContent = `Counter Seating (who can sit where): ${counterStations.length}`;
 
             // Redrawing must not collapse the station cards that are open or move the list
             const listEl = document.getElementById('counter-list');
@@ -5082,20 +5169,24 @@
                 const tick = s => `<label><input type="checkbox" ${cntr.allowed[s.prop] ? 'checked' : ''} onchange="updateCounterType('${cntr.id}', '${s.prop}', this.checked)"> ${escapeHTML(s.label)}</label>`;
                 card.innerHTML = `
                     <summary class="card-header">
-                        <span>${cntr.label ? escapeHTML(cntr.label) + ' <span class="counter-seats">(no number)</span>' : `Counter #${cntr.number}`} <span class="counter-seats">Primary assignment: ${escapeHTML(seatsText)}</span></span>
+                        <span>${escapeHTML(counterName(cntr))}${cntr.label ? ' <span class="counter-seats">(no number)</span>' : (String(cntr.name || '').trim() ? ` <span class="counter-seats">(#${cntr.number})</span>` : '')} <span class="counter-seats">Primary assignment: ${escapeHTML(seatsText)}</span></span>
                         <div style="display: flex; gap: 4px;" onclick="event.stopPropagation();">
-                            <button class="btn-warning" title="Remove everything from this station" onclick="clearCounterTypes('${cntr.id}')">Clear</button>
+                            <button class="btn-warning" title="Remove everything from this counter" onclick="clearCounterTypes('${cntr.id}')">Clear</button>
                             <button class="btn-danger" onclick="removeCounter('${cntr.id}')">Remove</button>
                         </div>
                     </summary>
                     <div class="card-body">
+                        <div class="counter-seats-group counter-name-edit">
+                            <div class="counter-seats-title">Name:</div>
+                            <input type="text" maxlength="40" placeholder="${escapeHTML(cntr.label || `Counter ${cntr.number}`)}" title="The name shown on every schedule. Leave blank for the standard name." value="${escapeHTML(cntr.name || '')}" onchange="updateCounterName('${cntr.id}', this.value)">
+                        </div>
                         <div class="counter-seats-group">
                             <div class="counter-seats-title">Primary assignment:</div>
                             <div class="toggles-grid">${mustTicks.map(tick).join('')}</div>
                         </div>
                         <div class="counter-seats-group">
-                            <div class="counter-seats-title">Prioritize station for</div>
-                            <div class="counter-seats-note">When available, the selected roles below prioritize this station.</div>
+                            <div class="counter-seats-title">Prioritize counter for</div>
+                            <div class="counter-seats-note">When available, the selected roles below prioritize this counter.</div>
                             <div class="toggles-grid">${preferTicks.map(tick).join('')}</div>
                         </div>
                     </div>
@@ -5113,6 +5204,21 @@
                 sortAndRenderCounters();
                 generateSchedule();
             }
+        }
+
+        // A blank name goes back to the standard one ("Counter 3", or the desk's label)
+        function updateCounterName(id, value) {
+            const cntr = counterStations.find(c => c.id === id);
+            if (!cntr) return;
+            const name = String(value).trim();
+            if (name && counterStations.some(c => c !== cntr && counterName(c).toLowerCase() === name.toLowerCase())) {
+                alert(`Another counter is already called "${name}".`);
+                sortAndRenderCounters();
+                return;
+            }
+            if (name) cntr.name = name; else delete cntr.name;
+            sortAndRenderCounters();
+            generateSchedule();
         }
 
         function removeCounter(id) {
@@ -5182,22 +5288,22 @@
                 }).join('');
             };
             const canEdit = role => admin || !isDefaultRole(role);
-            const defaultMark = role => isDefaultRole(role) ? '<span class="role-default-tag" title="A standard position: its quotas can be changed, but it cannot be renamed or removed">default</span>' : '';
+            const defaultMark = role => isDefaultRole(role) ? '<span class="role-default-tag" title="A standard assignment: its quotas can be changed, but it cannot be renamed or removed">default</span>' : '';
             const adminCells = role => !admin ? '' : `
-                    <label class="role-flag" title="A default position is set up by an admin; the office can change its quotas but cannot rename or remove it">
+                    <label class="role-flag" title="A default assignment is set up by an admin; the office can change its quotas but cannot rename or remove it">
                         <input type="checkbox" ${isDefaultRole(role) ? 'checked' : ''} onchange="setRoleDefault('${role.id}', this.checked)"> Default
                     </label>
                     ${role.secondary ? `
                     <label class="role-flag" title="A secondary role that is off is hidden from the office and nobody carries it">
                         <input type="checkbox" ${role.enabled !== false ? 'checked' : ''} onchange="setSecondaryEnabled('${role.id}', this.checked)"> On
                     </label>` : `
-                    <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the position without a station, and no warning is shown.">
+                    <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the assignment without a station, and no warning is shown.">
                         <input type="checkbox" ${role.seatsLast ? 'checked' : ''} onchange="setRoleSeatsLast('${role.id}', this.checked)"> Last
                     </label>`}`;
             const actions = role => `
                     <div class="role-actions">
                         ${canEdit(role) ? `<button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>` : ''}
-                        ${canEdit(role) ? `<button class="role-btn btn-danger" title="Remove this position" onclick="deleteRole('${role.id}')">✕</button>` : ''}
+                        ${canEdit(role) ? `<button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>` : ''}
                     </div>`;
 
             const tiers = getRoleTierMap();
@@ -5247,7 +5353,7 @@
             if (secondaries.length > 0) {
                 const heading = document.createElement('div');
                 heading.className = 'role-sub-heading';
-                heading.textContent = 'Secondary roles (carried on top of a main position)';
+                heading.textContent = 'Secondary roles (carried on top of a main assignment)';
                 listEl.appendChild(heading);
             }
             secondaries.forEach(role => {
@@ -5258,7 +5364,7 @@
                 const offTitle = `${role.label} is not rotated: everyone ticked for it carries it. Turn rotation on under Settings.`;
                 row.innerHTML = `
                     <span class="role-secondary-mark" title="Secondary role">+</span>
-                    <label title="${escapeHTML(role.name)}: picked from ${escapeHTML(drawn.join(', ') || 'no positions yet')}">${escapeHTML(role.label)} ${admin ? '' : defaultMark(role)}</label>
+                    <label title="${escapeHTML(role.name)}: picked from ${escapeHTML(drawn.join(', ') || 'no assignments yet')}">${escapeHTML(role.label)} ${admin ? '' : defaultMark(role)}</label>
                     ${secondaryRotates(role) ? settingInputs(role.id, role) : ['cap', 'rot', 'brk'].map(f => `<input type="number" id="${idPrefix}-${f}-${role.id}" placeholder="–" disabled title="${escapeHTML(offTitle)}">`).join('')}
                     ${adminCells(role)}
                     ${actions(role)}
@@ -5301,7 +5407,7 @@
 
         // The office puts the admin's quota values back on every default position
         function resetQuotasToDefaults() {
-            if (!confirm('Put the standard quotas back on every default position? Positions your office added keep their quotas.')) return;
+            if (!confirm('Put the standard quotas back on every default assignment? Assignments your office added keep their quotas.')) return;
             roles.filter(isDefaultRole).forEach(role => Object.assign(role, roleDefaults(role)));
             refreshAfterRoleChange();
         }
@@ -5463,8 +5569,8 @@
             if (!role) return;
 
             const holders = employees.filter(e => e[role.prop]).length;
-            const restoreNote = isBuiltInRole(id) ? ' It is a default position, so Restore Default Positions can bring it back, but not who was ticked for it.' : '';
-            if (!confirm(`Remove the position "${role.name}"? It will be removed from ${holders} employee(s) and from every station.${restoreNote}`)) return;
+            const restoreNote = isBuiltInRole(id) ? ' It is a default assignment, so Restore Default Assignments can bring it back, but not who was ticked for it.' : '';
+            if (!confirm(`Remove the assignment "${role.name}"? It will be removed from ${holders} employee(s) and from every station.${restoreNote}`)) return;
 
             employees.forEach(emp => {
                 delete emp[role.prop];
@@ -5704,7 +5810,7 @@
                 if (rules.seatsLast) return;
                 const matchingCounters = activeCounters.filter(cntr => seatAllowed(cntr, rules.toggleProp));
                 if (matchingCounters.length === 0) {
-                    diagnosticPanel.appendChild(createAlertBox('error', `⚠️ Station Error: Required ${rules.req} ${role}(s), but NO active Counter Station allows this position.`));
+                    diagnosticPanel.appendChild(createAlertBox('error', `⚠️ Station Error: Required ${rules.req} ${role}(s), but NO active Counter Station allows this assignment.`));
                 } else if (matchingCounters.length < rules.req) {
                     diagnosticPanel.appendChild(createAlertBox('warning', `⚠️ Station Bottleneck: Required ${rules.req} ${role}(s), but only ${matchingCounters.length} station(s) permit this role.`));
                 }
@@ -5753,7 +5859,7 @@
         let planNotices = [];
 
         function ensureWeekPlan() {
-            const daysOutCount = emp => DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
+            const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
             const stationByNumber = num => counterStations.find(c => c.number === num);
             const QUOTA_ROLES = getRoleNames();
 
@@ -5828,9 +5934,9 @@
 
                 const vacancy = vacancies.find(v => !v.filled && v.role === emp.weekDuty);
                 if (vacancy) {
-                    appoint(emp, vacancy, emp[rules.toggleProp] ? '' : `⚠️ Override: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week but is not ticked for that duty.`);
+                    appoint(emp, vacancy, emp[rules.toggleProp] ? '' : `⚠️ Override: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week but is not ticked for that assignment.`);
                 } else {
-                    planNotices.push(`⚠️ Assigned Duty Not Applied: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week, but every ${emp.weekDuty} position is already taken. Raise Required or change an assignment.`);
+                    planNotices.push(`⚠️ Assignment Not Applied: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week, but every ${emp.weekDuty} assignment is already taken. Raise Required or change an assignment.`);
                 }
             });
 
@@ -5892,7 +5998,7 @@
                     waiver.push(`⚠️ Rest Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${restLeft(emp, vacancy)} rest day(s) remaining. No rested staff were available.`);
                 }
                 if (!isUnderDutyLimit(emp)) {
-                    waiver.push(`⚠️ Fairness Duty Limiter Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${getRecentAuxCount(emp)} duty day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
+                    waiver.push(`⚠️ Fairness Assignment Limiter Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${getRecentAuxCount(emp)} assignment day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
                 }
                 appoint(emp, vacancy, waiver.join(' '));
             });
@@ -5990,6 +6096,10 @@
                     assignments[emp.id] = getFormattedOutPosition(emp);
                     return false;
                 }
+                if (isSupervisory(emp)) {
+                    assignments[emp.id] = SUPERVISORY_POSITION;
+                    return false;
+                }
                 return true;
             });
 
@@ -6002,7 +6112,7 @@
                 const presentQualified = availableEmps.filter(e => e[rules.toggleProp]).length;
                 restThresholds[role] = getRestWaiveThreshold(rules, presentQualified);
                 if (rules.req > 0 && restThresholds[role] > 0) {
-                    notices.push(`⚠️ Rest Shortened: ${role} rest reduced from ${rules.breakRot} to ${rules.breakRot - restThresholds[role]} day(s). Only ${presentQualified} qualified staff are present for ${rules.req} position(s).`);
+                    notices.push(`⚠️ Rest Shortened: ${role} rest reduced from ${rules.breakRot} to ${rules.breakRot - restThresholds[role]} day(s). Only ${presentQualified} qualified staff are present for ${rules.req} assignment(s).`);
                 }
             });
 
@@ -6131,7 +6241,7 @@
                 overridden.forEach((emp, i) => {
                     if (openSlots[i]) openSlots[i].filled = true;
                     placeAtStation(emp, role, rules, emp.weekRole === role ? emp.weekStation : (stations[i] || null));
-                    notices.push(`✎ Override: ${formatDisplayName(emp.name)} is on ${role} today${emp[rules.toggleProp] ? '' : ', though not ticked for that duty'}.`);
+                    notices.push(`✎ Override: ${formatDisplayName(emp.name)} is on ${role} today${emp[rules.toggleProp] ? '' : ', though not ticked for that assignment'}.`);
                 });
             });
 
@@ -6175,7 +6285,7 @@
                     notices.push(`⚠️ Rest Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${restLeft} rest day(s) remaining. No rested staff were available.`);
                 }
                 if (!isUnderDutyLimit(emp)) {
-                    notices.push(`⚠️ Fairness Duty Limiter Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${getRecentAuxCount(emp)} duty day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
+                    notices.push(`⚠️ Fairness Assignment Limiter Waived: ${formatDisplayName(emp.name)} covers ${slot.role} today with ${getRecentAuxCount(emp)} assignment day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
                 }
                 placeAtStation(emp, slot.role, slot.rules, slot.outHolder ? slot.outHolder.weekStation : null);
             });
@@ -6388,7 +6498,7 @@
                     const sides = lunchSwapSides(rule);
                     const sideHTML = s => `
                         <div class="swap-side">
-                            <div class="ag-caption">${s === 0 ? 'These positions' : 'swap with these'}</div>
+                            <div class="ag-caption">${s === 0 ? 'These assignments' : 'swap with these'}</div>
                             ${choices.map(c => {
                                 const onOther = sides[1 - s].includes(c.id);
                                 return `<label class="ag-chip${onOther ? ' swap-chip-off' : ''}" ${onOther ? 'title="Already on the other side"' : ''}><input type="checkbox" ${sides[s].includes(c.id) ? 'checked' : ''} ${onOther ? 'disabled' : ''} onchange="toggleLunchSwapPosition('${rule.id}', ${s}, '${c.id}', this.checked)"> ${escapeHTML(c.label)}</label>`;
@@ -6507,6 +6617,7 @@
                 let badgeClass = "badge";
                 if (pos.startsWith("Out")) badgeClass += " out";
                 if (pos === "Unassigned" || pos.includes("Shortage")) badgeClass += " unassigned";
+                if (pos === SUPERVISORY_POSITION) badgeClass += " supervisory";
 
                 const grp = breakGroups[emp.id];
                 const breakInfo = grp ? BREAK_SCHEDULES[grp] : null;
@@ -6521,7 +6632,8 @@
                     lunchText: breakInfo ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
                     pmText: breakInfo ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
                     breakTimes: breakInfo ? { am: timeToMinutes(breakInfo.am), lunch: timeToMinutes(breakInfo.lunch), pm: timeToMinutes(breakInfo.pm) } : null,
-                    publicNotes: emp.publicNotes || ''
+                    publicNotes: emp.publicNotes || '',
+                    privateNotes: emp.privateNotes || ''
                 };
             });
         }
@@ -6556,6 +6668,16 @@
                     const stationB = getStationNumber(b.pos);
                     if (stationA !== stationB) return dir * (stationA - stationB);
                     return byName(a, b);
+                });
+            } else if (sort.key === 'station') {
+                // By station number; anyone without a station goes last
+                rows.sort((a, b) => {
+                    const stationA = getStationNumber(a.pos);
+                    const stationB = getStationNumber(b.pos);
+                    if (stationA === stationB) return byName(a, b);
+                    if (stationA === Infinity) return 1;
+                    if (stationB === Infinity) return -1;
+                    return dir * (stationA - stationB);
                 });
             } else if (sort.key === 'next') {
                 // Soonest special duty first: on duty now, then fewest days to wait
@@ -6717,7 +6839,7 @@
             const isAlt = off => off.allDay ? (off.day && off.day.type === 'alt') : off.parts.every(p => absenceSpec(p).type === 'alt');
             const chip = (list, cls, word) => list.length === 0 ? '' :
                 `<span class="oc-chip ${cls}" title="${escapeHTML(list.map(off => `${formatDisplayName(off.emp.name)}: ${describeStaffOff(off)}`).join('\n'))}">${list.length} ${word}</span>`;
-            return chip(staffOff.filter(off => !isAlt(off)), 'oc-staff', 'off') + chip(staffOff.filter(isAlt), 'oc-alt', 'alt task' + (staffOff.filter(isAlt).length === 1 ? '' : 's'));
+            return chip(staffOff.filter(off => !isAlt(off)), 'oc-staff', 'off') + chip(staffOff.filter(isAlt), 'oc-alt', 'secondary assignment' + (staffOff.filter(isAlt).length === 1 ? '' : 's'));
         }
 
         function selectOfficeCalendarDay(iso) {
@@ -6791,7 +6913,7 @@
         function absenceLabel(spec) {
             const s = absenceSpec(spec);
             if (s.type !== 'alt') return 'Time off';
-            return `Alt task${s.task ? ': ' + s.task : ''}${s.where ? ' · ' + s.where : ''}`;
+            return `Secondary Assignment${s.task ? ': ' + s.task : ''}${s.where ? ' · ' + s.where : ''}`;
         }
 
         // Everyone with time off or an alt task on a weekday:
@@ -7098,10 +7220,10 @@
             return `
                 <div class="setup-emoji">🗓️</div>
                 <h1 id="cw-title">Is this for the office or an employee?</h1>
-                <p class="setup-lead">Close the office or part of a day, or put time off or an alt task on someone's schedule.</p>
+                <p class="setup-lead">Close the office or part of a day, or put time off or a secondary assignment on someone's schedule.</p>
                 <div class="setup-choices">
                     ${cwChoice(false, "cwPick('mode', 'office')", '🏢', 'The office', 'A closed day, half day or blocked hours, for everyone.')}
-                    ${cwChoice(false, "cwPick('mode', 'employee')", '🧑‍💼', 'An employee', 'Time off or an alt task for one person or several.')}
+                    ${cwChoice(false, "cwPick('mode', 'employee')", '🧑‍💼', 'An employee', 'Time off or a secondary assignment for one person or several.')}
                 </div>`;
         }
 
@@ -7129,11 +7251,11 @@
                 <h1 id="cw-title">What type of time is this?</h1>
                 <div class="setup-choices">
                     ${cwChoice(cw.type === 'off', "cwPick('type', 'off')", '🌴', 'Time off', 'The employee is away, using their own accrued paid time off.')}
-                    ${cwChoice(cw.type === 'alt', "cwPick('type', 'alt')", '📋', 'Alt task', 'Anything that takes them away from their normal assigned duty during the work day, such as Homebound, Hearing Officer, Meetings, etc.')}
+                    ${cwChoice(cw.type === 'alt', "cwPick('type', 'alt')", '📋', 'Secondary Assignment', 'Anything that takes them away from their normal assignment during the work day, such as Homebound, Hearing Officer, Meetings, etc.')}
                 </div>
                 ${cw.type === 'alt' ? `
                     <div class="setup-field" style="margin-top: 18px;">
-                        <label for="cw-task">What is the alt task?</label>
+                        <label for="cw-task">What is the secondary assignment?</label>
                         <input type="text" id="cw-task" maxlength="60" placeholder="e.g. Homebound, Hearing Officer, Meetings, etc." value="${escapeHTML(cw.task)}" oninput="cw.task = this.value">
                     </div>` : ''}`;
         }
@@ -7143,7 +7265,7 @@
             return `
                 <div class="setup-emoji">📍</div>
                 <h1 id="cw-title">Where will they be?</h1>
-                <p class="setup-lead">Where the employee is stationed for the alt task. This is optional.</p>
+                <p class="setup-lead">Where the employee is stationed for the secondary assignment. This is optional.</p>
                 <div class="setup-field">
                     <label for="cw-where">Place</label>
                     <select id="cw-where" onchange="cw.where = this.value; renderCalendarWizard()">
@@ -7269,7 +7391,7 @@
             } else {
                 const names = employees.filter(e => cw.empIds.includes(e.id)).map(e => formatDisplayName(e.name));
                 rows.push(['Who', names.join('; ')],
-                    ['What', cw.type === 'alt' ? `Alt task${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : 'Time off']);
+                    ['What', cw.type === 'alt' ? `Secondary Assignment${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : 'Time off']);
                 if (cw.type === 'alt') rows.push(['Where', cwWhereText() || 'Not set']);
                 // A repeat has one time; one day or a range lists each day with its own
                 const when = cw.dateMode === 'repeat'
@@ -7335,8 +7457,8 @@
         function cwValidate() {
             const key = cwSteps()[cw.step];
             if (key === 'who' && cw.empIds.length === 0) return 'Pick at least one person.';
-            if (key === 'what' && !cw.type) return 'Choose Time off or Alt task.';
-            if (key === 'what' && cw.type === 'alt' && !cw.task.trim()) return 'Say what the alt task is, for example Training.';
+            if (key === 'what' && !cw.type) return 'Choose Time off or Secondary Assignment.';
+            if (key === 'what' && cw.type === 'alt' && !cw.task.trim()) return 'Say what the secondary assignment is, for example Training.';
             if (key === 'where' && cw.where === '__other' && !cw.whereOther.trim()) return 'Say where they will be, or pick another option.';
             if (key === 'when') {
                 if (!cw.from) return 'Pick a date.';
@@ -7480,7 +7602,7 @@
         }
 
         function ensureSecondaryPicks() {
-            const daysOutCount = emp => DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
+            const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
             const valid = new Set(secondaryRoles().map(r => r.name));
             employees.forEach(emp => {
                 emp.secondaryRoles = (emp.secondaryRoles || []).filter(name => valid.has(name));
@@ -7535,7 +7657,7 @@
             const pos = activeAssignments[emp.id] || '';
             if (pos.startsWith('Out')) return '';
             return secondaryLabelsFor(emp.secondaryRoles).map(label =>
-                `<span class="badge secondary-badge" title="Secondary role this week: it does not change their position or station">+ ${escapeHTML(label)}</span>`
+                `<span class="badge secondary-badge" title="Secondary role this week: it does not change their assignment or station">+ ${escapeHTML(label)}</span>`
             ).join('');
         }
 
@@ -7551,7 +7673,7 @@
                     <div class="secondary-setting">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                             <strong style="flex: 1;">${escapeHTML(role.name)}</strong>
-                            <button class="role-btn admin-only" style="padding: 4px 8px;" onclick="makeRolePrimary('${role.id}')" title="Turn this back into a normal position that takes a station">Make Main Position</button>
+                            <button class="role-btn admin-only" style="padding: 4px 8px;" onclick="makeRolePrimary('${role.id}')" title="Turn this back into a normal assignment that takes a station">Make Main Assignment</button>
                         </div>
                         <label style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 0.8rem;">
                             <input type="checkbox" ${secondaryRotates(role) ? 'checked' : ''} onchange="setSecondaryRotate('${role.id}', this.checked)">
@@ -7603,7 +7725,7 @@
         function makeRoleSecondary(roleId) {
             const role = roles.find(r => r.id === roleId);
             if (!role || role.secondary) return;
-            if (!confirm(`Make "${role.name}" a secondary role? It will stop taking a station, anyone holding it as their position this week goes back to typing, and any overrides or assigned duties for it are removed.`)) return;
+            if (!confirm(`Make "${role.name}" a secondary role? It will stop taking a station, anyone holding it as their assignment this week goes back to typing, and any overrides or assignments for it are removed.`)) return;
 
             employees.forEach(emp => {
                 if (emp.weekRole === role.name) releaseWeekRole(emp);
@@ -7998,7 +8120,7 @@
                 { key: 'supervisor', label: 'Supervisor View', open: () => showPage('win-schedule') },
                 { key: 'fourweek', label: '4-Week View', open: clickOpener('btn-fourweek-view') },
                 { key: 'employeeview', label: 'Employee View', open: clickOpener('btn-employee-view') },
-                { key: 'hourly', label: 'Hourly Positions', open: clickOpener('btn-hourly') }
+                { key: 'hourly', label: 'Hourly Assignments', open: clickOpener('btn-hourly') }
             ] },
             rosters: { tabs: [
                 { key: 'employees', label: 'Employees', open: () => showPage('win-employees') },
@@ -8006,7 +8128,7 @@
                 { key: 'calendar', label: 'Time Off & Office Calendar', open: clickOpener('btn-office-calendar') }
             ] },
             analytics: { tabs: [
-                { key: 'counters', label: 'Duty Counters', open: clickOpener('btn-duty-counters') },
+                { key: 'counters', label: 'Assignment Counters', open: clickOpener('btn-duty-counters') },
                 { key: 'appointments', label: 'Appointments to Publish', open: clickOpener('btn-appointments') },
                 { key: 'history', label: 'Work History', open: () => openWorkHistory() }
             ] },
@@ -8068,7 +8190,7 @@
             document.querySelector('#settings-view .ev-title').textContent = settingsScope === 'admin' ? 'Admin Settings' : 'Office Settings';
             document.querySelector('#settings-view .ev-subtitle').textContent = settingsScope === 'admin'
                 ? 'Defaults and rules set by an admin for every office. Changes apply straight away and are saved with the schedule.'
-                : 'Your office\'s positions, hours and swaps. Changes apply straight away and are saved with the schedule.';
+                : 'Your office\'s assignments, hours and swaps. Changes apply straight away and are saved with the schedule.';
         }
 
         // The tabs follow whatever is on screen, however it was opened
@@ -8144,12 +8266,12 @@
                 card(out, 'out today', out > 0 ? 'muted' : ''),
                 card(partOff, 'off part of the day', partOff > 0 ? 'muted' : ''),
                 card(unassigned, 'without a station', unassigned > 0 ? 'warn' : ''),
-                card(short === 0 ? '✓' : short, short === 0 ? 'every position filled' : `position${short === 1 ? '' : 's'} short`, short > 0 ? 'warn' : 'good'),
+                card(short === 0 ? '✓' : short, short === 0 ? 'every assignment filled' : `assignment${short === 1 ? '' : 's'} short`, short > 0 ? 'warn' : 'good'),
                 card(warnings, `notice${warnings === 1 ? '' : 's'} on the schedule`, warnings > 0 ? 'warn' : '')
             ].join('') + (calendarToday.length > 0 ? `<div class="home-today-note">📅 ${calendarToday.map(escapeHTML).join(' · ')}</div>` : '');
 
             document.getElementById('home-positions').innerHTML = roleRows.length === 0
-                ? '<div class="oc-none">No positions are needed today.</div>'
+                ? '<div class="oc-none">No assignments are needed today.</div>'
                 : roleRows.map(row => `
                     <div class="home-role">
                         <div class="home-role-head"><strong>${escapeHTML(row.role.label)}</strong>
@@ -8170,17 +8292,17 @@
             document.getElementById('home-upcoming').innerHTML = items.length === 0 ? '<div class="oc-none">Nothing booked in the next two weeks.</div>' : items.join('');
 
             const links = [
-                ['📅', 'Supervisor View', 'Today\'s positions, breaks and swaps', 'schedules', 'supervisor'],
+                ['📅', 'Supervisor View', 'Today\'s assignments, breaks and swaps', 'schedules', 'supervisor'],
                 ['🗓️', '4-Week View', 'This week and the next three', 'schedules', 'fourweek'],
                 ['🧾', 'Employee View', 'The staff schedule to print and post', 'schedules', 'employeeview'],
-                ['⏱️', 'Hourly Positions', 'Where everyone is, 30 minutes at a time', 'schedules', 'hourly'],
-                ['👥', 'Employees', 'Titles, duties and notes', 'rosters', 'employees'],
+                ['⏱️', 'Hourly Assignments', 'Where everyone is, 30 minutes at a time', 'schedules', 'hourly'],
+                ['👥', 'Employees', 'Titles, assignments and notes', 'rosters', 'employees'],
                 ['🪑', 'Stations', 'Who sits where', 'rosters', 'stations'],
                 ['🌴', 'Time Off & Calendar', 'Staff time off and office closures', 'rosters', 'calendar'],
-                ['📊', 'Duty Counters', 'How often everyone has had each duty', 'analytics', 'counters'],
+                ['📊', 'Assignment Counters', 'How often everyone has had each assignment', 'analytics', 'counters'],
                 ['📈', 'Appointments to Publish', 'How many appointments to post', 'analytics', 'appointments'],
                 ['📜', 'Work History', 'Where someone worked, day by day', 'analytics', 'history'],
-                ['⚙️', 'Settings', 'Positions, swaps and hours', 'settings', 'office']
+                ['⚙️', 'Settings', 'Assignments, swaps and hours', 'settings', 'office']
             ];
             document.getElementById('home-links').innerHTML = links.map(([icon, title, text, cat, tab]) => `
                 <button type="button" class="home-link" onclick="openNavTab('${cat}', '${tab}')">
@@ -8361,7 +8483,7 @@
         document.getElementById('btn-restore-roles').addEventListener('click', () => {
             const missing = DEFAULT_ROLES.filter(def => !roles.some(r => r.id === def.id));
             if (missing.length === 0) {
-                alert('All of the default positions are already in the list.');
+                alert('All of the default assignments are already in the list.');
                 return;
             }
             missing.forEach(def => {
@@ -8840,7 +8962,7 @@
                     warnings.push(`"${node.name}" uses the ${appointmentHourSet(node.hours).label.toLowerCase().replace('cdl', 'CDL')}, which are not set for any day.`);
                 }
                 if (!staffed && node.children.some(child => !isAppointmentGroup(child))) {
-                    warnings.push(`"${node.name}" has no positions ticked, and neither has any group above it, so its appointment types have no staff time.`);
+                    warnings.push(`"${node.name}" has no assignments ticked, and neither has any group above it, so its appointment types have no staff time.`);
                 }
                 const weightSum = node.children.reduce((sum, child) => sum + child.weight, 0);
                 if (weightSum > 100) warnings.push(`The weights in "${node.name}" add up to ${weightSum}%. They are scaled down to fit 100%.`);
@@ -8910,7 +9032,7 @@
                 const staffedBy = choices.filter(c => node.positions.includes(c.id)).map(c => c.label);
                 const staffText = staffedBy.length > 0
                     ? `${staffedBy.join(', ')} · ${appointmentHourSet(node.hours).label}`
-                    : (depth > 1 ? 'its share of the group above' : 'no positions of its own');
+                    : (depth > 1 ? 'its share of the group above' : 'no assignments of its own');
                 const summary = appointmentWeightSummary(node);
 
                 return `
@@ -8918,13 +9040,13 @@
                         <div class="ag-line ag-group-line">
                             <button class="ag-icon" title="${folded ? 'Unfold' : 'Fold'} this group" onclick="toggleAppointmentFold('${node.id}')">${folded ? '▸' : '▾'}</button>
                             <input type="text" class="ag-name" maxlength="40" value="${escapeHTML(node.name)}" title="Group name (click to rename)" onchange="updateAppointmentNode('${node.id}', 'name', this.value)">
-                            <button class="ag-staff-btn${staffOpen ? ' open' : ''}" title="Choose the positions that staff this group" onclick="toggleAppointmentStaff('${node.id}')"><span class="ag-caption">Staffed by</span> ${escapeHTML(staffText)}</button>
+                            <button class="ag-staff-btn${staffOpen ? ' open' : ''}" title="Choose the assignments that staff this group" onclick="toggleAppointmentStaff('${node.id}')"><span class="ag-caption">Staffed by</span> ${escapeHTML(staffText)}</button>
                             ${weightCell(node, depth > 1)}
                             ${actions(node, index, count)}
                         </div>
                         ${staffOpen ? `
                             <div class="ag-staff-panel">
-                                <span class="ag-caption">Positions that staff this group:</span>
+                                <span class="ag-caption">Assignments that staff this group:</span>
                                 ${choices.map(c => `<label class="ag-chip"><input type="checkbox" ${node.positions.includes(c.id) ? 'checked' : ''} onchange="toggleAppointmentPosition('${node.id}', '${c.id}', this.checked)"> ${escapeHTML(c.label)}</label>`).join('')}
                                 ${node.positions.length > 0 ? `
                                     <span class="ag-caption">during</span>
@@ -9279,7 +9401,7 @@
             // By the hour, the staff time that breaks, time off and shift ends take out of each hour is listed too
             if (day && columns.length > 0) {
                 sectionRow('People away, averaged over each 30 minutes');
-                [['On break or lunch', day.away.break], ['Off or on an alt task, for all or part of the day', day.away.off], ['Not on shift (yet to start, or gone for the day)', day.away.shift]].forEach(([label, minutes]) => rows.push({
+                [['On break or lunch', day.away.break], ['Off or on a secondary assignment, for all or part of the day', day.away.off], ['Not on shift (yet to start, or gone for the day)', day.away.shift]].forEach(([label, minutes]) => rows.push({
                     kind: 'info', label: label, notes: '', depth: 0, level: 0,
                     cells: columns.map(col => ({ text: slotStaff(minutes[col.hour]), detail: '', faint: minutes[col.hour] === 0 })),
                     total: ''
@@ -9662,8 +9784,9 @@
                 const station = (pos.match(/Counter\s+(\d+)/i) || [])[1];
                 const role = roles.find(r => r.name === getPositionRole(pos));
                 const desk = station ? unnumberedStation(parseInt(station)) : null;
-                if (role) named[pos] = { label: desk ? desk.label : role.label + (station ? ` · ${station}` : ''), kind: 'duty', key: role.id };
-                else if (pos.startsWith('Counter')) named[pos] = { label: desk ? desk.label : `Counter ${station}`, kind: 'typing', key: TYPING_POSITION };
+                if (role) named[pos] = { label: desk ? counterName(desk) : role.label + (station ? ` · ${customCounterName(parseInt(station)) || station}` : ''), kind: 'duty', key: role.id };
+                else if (pos.startsWith('Counter')) named[pos] = { label: customCounterName(parseInt(station)) || `Counter ${station}`, kind: 'typing', key: TYPING_POSITION };
+                else if (pos === SUPERVISORY_POSITION) named[pos] = { label: 'Supervisory', kind: 'un', key: 'supervisory' };
                 else named[pos] = { label: 'Unassigned', kind: 'un', key: 'unassigned' };
                 return named[pos];
             };
@@ -9694,6 +9817,7 @@
             countRows[AWAY_ALT] = { label: 'On secondary assignment', kind: 'alt', minutes: {} };
             countRows[AWAY_SHIFT] = { label: 'Not on shift', kind: 'shift', minutes: {} };
             countRows.unassigned = { label: 'Unassigned', kind: 'un', minutes: {} };
+            countRows.supervisory = { label: 'Supervisory', kind: 'un', minutes: {} };
 
             result.people = employees.map(emp => {
                 const worked = new Set();
@@ -9732,7 +9856,7 @@
             // Staff minutes in 30 minutes as a number of people
             const tenths = minutes => (minutes / SLOT_MINUTES).toFixed(1).replace(/\.0$/, '');
 
-            document.getElementById('hp-title').textContent = `${document.getElementById('office-select').value}: Hourly Positions`;
+            document.getElementById('hp-title').textContent = `${document.getElementById('office-select').value}: Hourly Assignments`;
             document.getElementById('hp-period').textContent = formatLongDate(day.iso);
             document.getElementById('hp-notes').innerHTML = calendarNotesHTML(day.iso, 1);
             document.getElementById('hp-days').innerHTML = DAYS_MAP.map((d, i) =>
@@ -9741,7 +9865,7 @@
             // Only the people who work the chosen position at some point in the day
             const filter = document.getElementById('hp-filter');
             const chosen = filter.value;
-            filter.innerHTML = '<option value="">Every position</option>' + appointmentPositionChoices().map(c => `<option value="${c.id}">${escapeHTML(c.label)} only</option>`).join('')
+            filter.innerHTML = '<option value="">Every assignment</option>' + appointmentPositionChoices().map(c => `<option value="${c.id}">${escapeHTML(c.label)} only</option>`).join('')
                 + secondaryRoles().map(r => `<option value="sec:${escapeHTML(r.name)}">On ${escapeHTML(r.label)} (secondary)</option>`).join('');
             filter.value = [...filter.options].some(o => o.value === chosen) ? chosen : '';
 
@@ -9755,7 +9879,7 @@
 
             const headHTML = first => `<thead><tr><th class="fw-name">${first}</th>${day.hours.map(h => `<th>${hourLabel(h)}</th>`).join('')}</tr></thead>`;
 
-            document.getElementById('hp-counts').innerHTML = headHTML('Position') + '<tbody>' + day.counts.map(row => `
+            document.getElementById('hp-counts').innerHTML = headHTML('Assignment') + '<tbody>' + day.counts.map(row => `
                 <tr>
                     <td class="fw-name ${HOURLY_KIND_CLASS[row.kind]}"><strong>${escapeHTML(row.label)}</strong></td>
                     ${day.hours.map(h => `<td class="${row.minutes[h] ? '' : 'hp-zero'}">${tenths(row.minutes[h] || 0)}</td>`).join('')}
@@ -9826,7 +9950,7 @@
         let overrideEmpId = null;
 
         function describeOverrideDuty(duty) {
-            return duty === 'none' ? 'No special duty' : duty;
+            return duty === 'none' ? 'No special assignment' : duty;
         }
 
         // The one-day or weekly override in force for a person on a date, as text ('' when there is none)
@@ -9841,12 +9965,12 @@
             const emp = employees.find(e => e.id === overrideEmpId);
             if (!emp) return;
 
-            document.getElementById('ov-title').textContent = `Override duty: ${formatDisplayName(emp.name)}`;
+            document.getElementById('ov-title').textContent = `Override assignment: ${formatDisplayName(emp.name)}`;
             document.getElementById('ov-current').textContent = `Scheduled for the day shown: ${activeAssignments[emp.id] || 'Unassigned'}`;
 
             const picked = document.getElementById('ov-duty').value;
             document.getElementById('ov-duty').innerHTML =
-                '<option value="">Auto (remove the override)</option><option value="none">No special duty</option>' +
+                '<option value="">Auto (remove the override)</option><option value="none">No special assignment</option>' +
                 primaryRoles().map(r => `<option value="${escapeHTML(r.name)}">${escapeHTML(r.name)}${emp[r.prop] ? '' : ' (not ticked for this person)'}</option>`).join('');
             document.getElementById('ov-duty').value = picked;
 
@@ -9947,8 +10071,8 @@
                 if (!assigned) return;
                 const roleName = getPositionRole(assigned);
                 const role = roleName ? roles.find(r => r.name === roleName) : null;
-                // A whole day out is 'A' when it is an alt task, 'O' when it is time off
-                day[emp.id] = role ? role.id : (assigned.startsWith('Out') ? (isAltTaskAllDay(emp, iso) ? 'A' : 'O') : (assigned.startsWith('Counter') ? 'T' : 'U'));
+                // A whole day out is 'A' when it is an alt task, 'O' when it is time off; 'S' is a supervisory day
+                day[emp.id] = role ? role.id : (assigned.startsWith('Out') ? (isAltTaskAllDay(emp, iso) ? 'A' : 'O') : (assigned.startsWith('Counter') ? 'T' : (assigned === SUPERVISORY_POSITION ? 'S' : 'U')));
             });
 
             // Secondary roles carried that day, kept apart from the main position: { empId: [role ids] }
@@ -10027,13 +10151,13 @@
                 const roleName = getPositionRole(position);
                 const role = roleName ? roles.find(r => r.name === roleName) : null;
                 const whole = (day.__away || {})[emp.id];
-                worked = position.startsWith('Out') ? (whole ? absenceLabel(whole) : 'Time off') : (role ? role.name : (position.startsWith('Counter') ? 'Typing' : 'Unassigned'));
+                worked = position.startsWith('Out') ? (whole ? absenceLabel(whole) : 'Time off') : (role ? role.name : (position.startsWith('Counter') ? 'Typing' : (position === SUPERVISORY_POSITION ? 'Supervisory' : 'Unassigned')));
                 const number = (position.match(/Counter\s+(\d+)/i) || [])[1];
                 if (number) station = displayPosition(`Counter ${number}`);
             } else {
                 // Days recorded before stations were kept only say which duty it was
                 const role = roles.find(r => r.id === key);
-                worked = role ? role.name : ({ T: 'Typing', U: 'Unassigned', O: 'Time off', A: 'Alt task' }[key] || key);
+                worked = role ? role.name : ({ T: 'Typing', U: 'Unassigned', S: 'Supervisory', O: 'Time off', A: 'Secondary Assignment' }[key] || key);
             }
             const also = secondaryLabelsFor(((day.__secondary || {})[emp.id] || []).map(id => (roles.find(r => r.id === id) || {}).name).filter(Boolean));
             // Part-day time off and alt tasks as recorded that day (or as planned, for days recorded before these were kept)
@@ -10075,7 +10199,7 @@
                 ? '<tr><td colspan="5" class="oc-none">No days are recorded for this person in these dates. Days are recorded as the schedule is advanced.</td></tr>'
                 : rows.map(r => r.event
                     ? `<tr class="wh-event"><td>${formatShortDate(r.date)}</td><td colspan="4">📋 ${escapeHTML(r.event)}</td></tr>`
-                    : `<tr${r.entry.worked === 'Time off' ? ' class="wh-out"' : (r.entry.worked.startsWith('Alt task') ? ' class="wh-alt"' : '')}><td>${formatShortDate(r.date)}</td><td>${escapeHTML(r.entry.worked)}</td><td>${escapeHTML(r.entry.station || '—')}</td><td>${escapeHTML(r.entry.swaps)}</td><td>${escapeHTML(r.entry.also)}</td></tr>`).join('');
+                    : `<tr${r.entry.worked === 'Time off' ? ' class="wh-out"' : (r.entry.worked.startsWith('Secondary Assignment') ? ' class="wh-alt"' : '')}><td>${formatShortDate(r.date)}</td><td>${escapeHTML(r.entry.worked)}</td><td>${escapeHTML(r.entry.station || '—')}</td><td>${escapeHTML(r.entry.swaps)}</td><td>${escapeHTML(r.entry.also)}</td></tr>`).join('');
         }
 
         document.getElementById('wh-emp').addEventListener('change', renderWorkHistory);
@@ -10095,13 +10219,13 @@
             return primaryRoles().map(r => ({ key: r.id, label: r.label, prop: r.prop }))
                 .concat(secondaryRoles().map(r => ({ key: r.id, label: `${r.label} (secondary)`, prop: r.prop, secondary: true, tickedOnly: !!r.tickedOnly || !secondaryRotates(r), name: r.name })))
                 .concat([
-                    { key: '__total', label: 'All special duties' },
+                    { key: '__total', label: 'All special assignments' },
                     { key: 'T', label: 'Typing' },
                     { key: 'U', label: 'Unassigned' },
                     { key: 'O', label: 'Time off (whole days)' },
                     { key: 'PO', label: 'Time off (part days)' },
-                    { key: 'A', label: 'Alt task (whole days)' },
-                    { key: 'PA', label: 'Alt task (part days)' }
+                    { key: 'A', label: 'Secondary Assignment (whole days)' },
+                    { key: 'PA', label: 'Secondary Assignment (part days)' }
                 ]);
         }
 
@@ -10223,7 +10347,7 @@
                 const days = valueOf(emp, col.key);
                 // A secondary role open to anyone has no "not ticked" state
                 const needsTick = col.prop && (!col.secondary || col.tickedOnly);
-                if (needsTick && !emp[col.prop] && days === 0 && !carriesNow(emp, col)) return '<td class="dc-na" title="Not ticked for this duty">–</td>';
+                if (needsTick && !emp[col.prop] && days === 0 && !carriesNow(emp, col)) return '<td class="dc-na" title="Not ticked for this assignment">–</td>';
                 const times = col.prop ? timesOf(emp, col.key) : 0;
                 const shade = days === 0 ? 0 : 0.08 + 0.37 * (days / maxOf[col.key]);
                 return `<td style="background-color: rgba(37, 99, 235, ${shade.toFixed(2)});">${days}${times > 0 ? ` <span class="dc-times">${times}×</span>` : ''}${carriesNow(emp, col) ? ' <span class="badge secondary-badge" title="Carries it this week">now</span>' : ''}</td>`;
@@ -10283,7 +10407,7 @@
             };
 
             const rows = [
-                [`DUTY COUNTERS - ${document.getElementById('office-select').value.toUpperCase()}`],
+                [`ASSIGNMENT COUNTERS - ${document.getElementById('office-select').value.toUpperCase()}`],
                 [document.getElementById('dc-range-text').textContent],
                 [],
                 ['Employee'].concat(columns.flatMap(c => c.prop ? [`${c.label} (days)`, `${c.label} (times)`] : [`${c.label} (days)`]))
@@ -10298,7 +10422,7 @@
         });
 
         document.getElementById('dc-reset').addEventListener('click', () => {
-            if (!confirm("Erase the whole duty record for all employees?\n\nThis also erases everyone's Work History (where they worked each day). Rest periods and the schedule are not affected. Save a backup first if you may need it.")) return;
+            if (!confirm("Erase the whole assignment record for all employees?\n\nThis also erases everyone's Work History (where they worked each day). Rest periods and the schedule are not affected. Save a backup first if you may need it.")) return;
             dutyLog = {};
             renderDutyCounters();
         });
@@ -10318,7 +10442,7 @@
                         ${visibleRoles().map(r => { const rules = getRoleRules(r.name); return `<tr><td>${escapeHTML(r.name)}</td><td>${rules.req}</td><td>${show(rules.maxRot)}</td><td>${show(rules.breakRot)}</td></tr>`; }).join('')}
                     </tbody>
                 </table>
-                <p><strong>Fairness Duty Limiter:</strong> ${dutyLimit === -1 ? 'off' : `${dutyLimit} special-duty days in any ${DUTY_WINDOW_DAYS} work days`}.
+                <p><strong>Fairness Assignment Limiter:</strong> ${dutyLimit === -1 ? 'off' : `${dutyLimit} special-assignment days in any ${DUTY_WINDOW_DAYS} work days`}.
                    <strong>After-lunch swaps:</strong> ${!document.getElementById('cfg-lunch-swap').checked ? 'off' : (lunchSwapRules.length === 0 ? 'none set up' : lunchSwapRules.map(rule => { const sides = lunchSwapSides(rule); return `${escapeHTML(lunchSwapSideText(sides[0]))} ⇄ ${escapeHTML(lunchSwapSideText(sides[1]))}`; }).join('; '))}.</p>
             `;
         }
@@ -10372,10 +10496,10 @@
             if (!pos) return '';
             if (pos.startsWith('Out')) return 'Out';
             if (pos.startsWith('Unassigned')) return 'Unassigned';
+            if (pos === SUPERVISORY_POSITION) return 'Supervisory';
 
             const station = (pos.match(/Counter\s+(\d+)/i) || [])[1];
-            const named = station ? unnumberedStation(parseInt(station)) : null;
-            const where = named ? named.label : `Counter ${station}`;
+            const where = customCounterName(parseInt(station)) || `Counter ${station}`;
             const roleName = getPositionRole(pos);
             if (roleName) return roleName + (station ? ` · ${where}` : '');
             return `Typing · ${where}`;
@@ -10578,15 +10702,16 @@
                 if (!pos) return { text: '', cls: '' };
                 if (pos.startsWith('Out')) return { text: 'Out', cls: 'fw-out' };
                 if (pos.startsWith('Unassigned')) return { text: 'Unassigned', cls: 'fw-un' };
+                if (pos === SUPERVISORY_POSITION) return { text: 'Supervisory', cls: 'fw-un' };
                 const roleName = getPositionRole(pos);
                 const station = (pos.match(/Counter\s+(\d+)/i) || [])[1];
                 const desk = station ? unnumberedStation(parseInt(station)) : null;
                 if (roleName) {
                     const label = (roles.find(r => r.name === roleName) || { label: roleName }).label;
-                    if (desk) return { text: desk.label, cls: 'fw-duty' };
-                    return { text: label + (station ? ` · ${station}` : ''), cls: 'fw-duty' };
+                    if (desk) return { text: counterName(desk), cls: 'fw-duty' };
+                    return { text: label + (station ? ` · ${customCounterName(parseInt(station)) || station}` : ''), cls: 'fw-duty' };
                 }
-                return { text: desk ? desk.label : `Counter ${station}`, cls: 'fw-typing' };
+                return { text: customCounterName(parseInt(station)) || `Counter ${station}`, cls: 'fw-typing' };
             };
 
             document.getElementById('fw-title').textContent = `${document.getElementById('office-select').value}: Four-Week Schedule`;
@@ -10618,7 +10743,7 @@
                 const dayISO = addDaysISO(currentWeekStart, 7 * w + i);
                 if (cell.text === 'Out' && isAltTaskAllDay(emp, dayISO)) {
                     const alt = allDayAbsence(emp, dayISO);
-                    return { text: alt.task ? `Alt: ${alt.task}` : 'Alt task', cls: 'fw-alt' };
+                    return { text: alt.task ? `Secondary: ${alt.task}` : 'Secondary Assignment', cls: 'fw-alt' };
                 }
                 // A secondary role carried that day is added after the position, e.g. "Counter 12 + CRC"
                 const carried = ((grid.secondary[w] || [])[i] || {})[emp.id];
@@ -10727,9 +10852,12 @@
                     : `${escapeHTML(displayPosition(step.position))} <span class="next-duty-role">⇄ ${escapeHTML(step.partnerName)}</span>`}</div>`).join('');
 
                 row.nextUp = false;
-                if (getPositionRole(row.pos)) {
+                if (row.pos === SUPERVISORY_POSITION) {
+                    row.nextSort = FORECAST_DAYS + 3;
+                    row.nextHTML = '<span class="next-duty-role" title="Supervisory: the scheduler gives them no assignment">-</span>';
+                } else if (getPositionRole(row.pos)) {
                     row.nextSort = 0;
-                    row.nextHTML = '<span class="next-duty on">On duty</span>';
+                    row.nextHTML = '<span class="next-duty on">On assignment</span>';
                 } else if (next) {
                     row.nextSort = next.days;
                     row.nextHTML = `<span class="next-duty">${dayWords(next.days)}</span> <span class="next-duty-role">${labelOf(next.role)}</span>`;
@@ -10740,25 +10868,32 @@
                     row.nextHTML = `<span class="next-duty-role">${FORECAST_DAYS}+ days</span>`;
                 } else {
                     row.nextSort = FORECAST_DAYS + 2;
-                    row.nextHTML = '<span class="next-duty-role" title="No special duties ticked for this person">-</span>';
+                    row.nextHTML = '<span class="next-duty-role" title="No special assignments ticked for this person">-</span>';
                 }
             });
 
             sortScheduleRows(empRows, scheduleSort);
 
             empRows.forEach((row, i) => {
-                const heading = titleHeadingRow(employees.find(e => e.id === row.id), i > 0 ? employees.find(e => e.id === empRows[i - 1].id) : null, 8);
+                const heading = titleHeadingRow(employees.find(e => e.id === row.id), i > 0 ? employees.find(e => e.id === empRows[i - 1].id) : null, 10);
+                // The station has a column of its own, so the assignment shows only what the person is doing
+                const stationNumber = parseInt((row.pos.match(/Counter\s+(\d+)/i) || [])[1]);
+                const stationText = stationNumber ? (customCounterName(stationNumber) || `Counter ${stationNumber}`) : '';
+                const roleName = getPositionRole(row.pos);
+                const doing = row.altLabel || (roleName ? roleName : (row.pos.startsWith('Counter') ? 'Typing' : displayPosition(row.pos)));
                 if (heading) tbody.insertAdjacentHTML('beforeend', heading);
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
-                    <td style="white-space: nowrap;"><span class="${row.altLabel ? 'badge alt-task' : row.badgeClass}">${escapeHTML(row.altLabel || displayPosition(row.pos))}</span><button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button>${secondaryTagHTML(employees.find(e => e.id === row.id))}</td>
+                    <td style="white-space: nowrap; font-size: 0.85rem;">${stationText ? escapeHTML(stationText) : '<span style="color: var(--border);">-</span>'}</td>
+                    <td style="white-space: nowrap;"><span class="${row.altLabel ? 'badge alt-task' : row.badgeClass}">${escapeHTML(doing)}</span><button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button>${secondaryTagHTML(employees.find(e => e.id === row.id))}</td>
                     <td style="font-size: 0.8rem;">${row.swapHTML}</td>
                     <td style="font-size: 0.8rem; white-space: nowrap;">${row.nextHTML}</td>
                     <td style="color: var(--text-muted); font-size: 0.8rem;">${row.amText}</td>
                     <td style="color: var(--text-muted); font-size: 0.8rem;"><strong>${row.lunchText}</strong></td>
                     <td style="color: var(--text-muted); font-size: 0.8rem;">${row.pmText}</td>
-                    <td style="color: var(--text-muted); font-size: 0.85rem;">${row.partialHTML}${row.publicNotes}</td>
+                    <td style="color: var(--text-muted); font-size: 0.85rem;">${row.partialHTML}${escapeHTML(row.publicNotes)}</td>
+                    <td style="color: #b45309; font-size: 0.85rem;">${escapeHTML(row.privateNotes)}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -10770,6 +10905,7 @@
                     
                     if (!isStationConfigured) {
                         tr.innerHTML = `
+                            <td></td>
                             <td><strong style="color: var(--text-muted);">${escapeHTML(stationLabel(cntr))}</strong></td>
                             <td><span class="badge out">Out of Service</span></td>
                             <td></td>
@@ -10778,9 +10914,11 @@
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--text-muted); font-size: 0.85rem;">Station Offline</td>
+                            <td></td>
                         `;
                     } else {
                         tr.innerHTML = `
+                            <td></td>
                             <td><strong style="color: var(--text-muted);">${escapeHTML(stationLabel(cntr))}</strong></td>
                             <td><span class="badge empty">Empty</span></td>
                             <td></td>
@@ -10789,6 +10927,7 @@
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--text-muted); font-size: 0.85rem;">Unstaffed Station</td>
+                            <td></td>
                         `;
                     }
                     tbody.appendChild(tr);
@@ -10949,7 +11088,7 @@
             rows.push([`Schedule date: ${formatLongDate(scheduleDateOf(dayKey))}`]);
             getCalendarEntries(scheduleDateOf(dayKey)).forEach(entry => rows.push([`Calendar: ${describeCalendarEntry(entry)}`]));
             rows.push([]);
-            rows.push(['Employee Name', 'Assigned Position', 'Swaps', 'AM Break', 'Lunch', 'PM Break', 'Notes']);
+            rows.push(['Employee Name', 'Assignment', 'Swaps', 'AM Break', 'Lunch', 'PM Break', 'Notes']);
             const lunchSwaps = computeLunchSwaps(assignments, currentWeekNum, scheduleDateOf(dayKey));
             const titlesInUse = employees.some(e => titleOf(e));
 
@@ -11005,7 +11144,7 @@
 
             let headers = ['Employee Name'];
             DAYS_MAP.forEach(day => {
-                headers.push(`${day.full} Position`);
+                headers.push(`${day.full} Assignment`);
                 headers.push(`${day.full} Break Grp`);
             });
             headers.push('Notes');
@@ -11253,7 +11392,7 @@
                     return;
                 }
 
-                if (emp.frozen) return;
+                if (emp.frozen || assigned === SUPERVISORY_POSITION) return;
 
                 if (!emp.shiftsSinceLastAux) emp.shiftsSinceLastAux = {};
 
@@ -11891,7 +12030,7 @@
                 });
                 renderRoleConfig();
 
-                alert("Test Mode Activated:\n- 64 employees added\n- 6 information desks, 50 typing stations, 9 duty desks created\n- Daily staffing set to 6 Info, 4 Class C/M, 2 CDL, 1 Banker, 2 Training\n- Varied days off, part-day time off, assigned duties and calendar entries planned for the coming weeks\n- Appointments 7 AM to 6 PM, road tests 9 AM to 3 PM, CDL road tests 9 AM to 1 PM\n- Shifts: Group A 7 AM to 4 PM, Group B 8 AM to 5 PM, Group C 9 AM to 6 PM\n- Short 20 min, Long 20 min, Class C road test 30 min, CDL road test 60 min\n- Typing appointments posted 35% Short, 65% Long");
+                alert("Test Mode Activated:\n- 64 employees added\n- 6 information desks, 50 typing stations, 9 assignment desks created\n- Daily staffing set to 6 Info, 4 Class C/M, 2 CDL, 1 Banker, 2 Training\n- Varied days off, part-day time off, assignments and calendar entries planned for the coming weeks\n- Appointments 7 AM to 6 PM, road tests 9 AM to 3 PM, CDL road tests 9 AM to 1 PM\n- Shifts: Group A 7 AM to 4 PM, Group B 8 AM to 5 PM, Group C 9 AM to 6 PM\n- Short 20 min, Long 20 min, Class C road test 30 min, CDL road test 60 min\n- Typing appointments posted 35% Short, 65% Long");
             } else {
                 employees = [];
                 counterStations = [];
@@ -12079,7 +12218,7 @@
             return `
                 <div class="setup-emoji">👋</div>
                 <h1 id="setup-title">Welcome to SWIFT Sync</h1>
-                <p class="setup-lead">Build fair, balanced staff schedules for your office! Easily organize positions, breaks, rotations, and appointments. How would you like to start?</p>
+                <p class="setup-lead">Build fair, balanced staff schedules for your office! Easily organize assignments, breaks, rotations, and appointments. How would you like to start?</p>
                 <div class="setup-choices">
                     ${hasSaved ? `
                         <button class="setup-choice" onclick="setupContinue()">
@@ -12192,11 +12331,11 @@
             const cell = (r, field) => `<input type="number" min="-1" value="${setupDraft.quotas[r.id][field]}" onchange="setupDraft.quotas['${r.id}'].${field} = parseInt(this.value)">`;
             return `
                 <div class="setup-emoji">🎯</div>
-                <h1 id="setup-title">How many staff members does each position require?</h1>
-                <p class="setup-lead">Set the daily headcount needed per role, along with your rotation limits: how many consecutive days someone can work a position and the rest days required before they rotate back.</p>
+                <h1 id="setup-title">How many staff members does each assignment require?</h1>
+                <p class="setup-lead">Set the daily headcount needed per role, along with your rotation limits: how many consecutive days someone can work an assignment and the rest days required before they rotate back.</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table">
-                        <thead><tr><th>Position</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th></tr></thead>
+                        <thead><tr><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th></tr></thead>
                         <tbody>
                             ${visibleRoles().map(r => `
                                 <tr>
@@ -12206,7 +12345,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="setup-hint" style="margin-top: 12px;">Example: Positions are assigned by the week. If you set <strong>Max Rotation</strong> = 5 and <strong>Break Rotation</strong> = 5, an employee works that position for a full week (5 days) and gets 1 full week off from it before rotating back. (Enter <strong>-1</strong> for no limit.) Anyone not assigned to a specialized position works a typing counter.</div>`;
+                <div class="setup-hint" style="margin-top: 12px;">Example: Assignments are set by the week. If you set <strong>Max Rotation</strong> = 5 and <strong>Break Rotation</strong> = 5, an employee works that assignment for a full week (5 days) and gets 1 full week off from it before rotating back. (Enter <strong>-1</strong> for no limit.) Anyone not assigned to a specialized assignment works a typing counter.</div>`;
         }
 
         // Two big answer buttons; the chosen one is highlighted
@@ -12286,7 +12425,7 @@
             return `
                 <div class="setup-emoji">🧭</div>
                 <h1 id="setup-title">What type of role can sit at each counter?</h1>
-                <p class="setup-lead"><strong>Typing and Info Desk:</strong> Select which counters can be used for general typing or info desk coverage.<br><strong>Other duty columns:</strong> Assign a designated counter for specific duties. Staff working that duty sit there when it's open or at any available typing counter otherwise.<br>None of these selections limit which appointment types a counter can serve.</p>
+                <p class="setup-lead"><strong>Typing and Info Desk:</strong> Select which counters can be used for general typing or info desk coverage.<br><strong>Other assignment columns:</strong> Assign a designated counter for specific assignments. Staff working that assignment sit there when it's open or at any available typing counter otherwise.<br>None of these selections limit which appointment types a counter can serve.</p>
                 <div class="setup-hint" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
                     ⚡ Quick fill:
                     <select id="setup-fill-prop" style="width: auto;">${options}</select>
@@ -12324,7 +12463,7 @@
                 <p class="setup-lead">Here's <strong>${escapeHTML(d.office)}</strong>! Open the schedule to get started with SWIFT Sync!</p>
                 <div class="setup-summary">
                     <div><strong>${d.people.length}</strong>employees</div>
-                    <div><strong>${needed}</strong>positions filled each day</div>
+                    <div><strong>${needed}</strong>assignments filled each day</div>
                     <div><strong>${d.counters.length}</strong>counters</div>
                 </div>
                 ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster and counters you have now. Your rotation groups, hours and appointment settings stay as they are.</div>` : ''}
@@ -12401,7 +12540,7 @@
                 if (clash.length > 0) return `The info desks and the other counters both use #${[...new Set(clash)].join(', #')}. Change where the counters are numbered from.`;
             }
             if (key === 'counters' && !setupDraft.counters.some(c => c.allowed.counter)) {
-                return 'No counter allows Typing staff. Tick Typing on at least one counter, or everyone not on a position will be Unassigned.';
+                return 'No counter allows Typing staff. Tick Typing on at least one counter, or everyone not on an assignment will be Unassigned.';
             }
             return '';
         }
