@@ -1579,6 +1579,18 @@
         .switch input:checked + .switch-track { background: var(--primary); }
         .switch input:checked + .switch-track::after { left: 20px; }
         .switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .role-row:not(.role-row-admin) { grid-template-columns: 46px 1.3fr 0.8fr 0.8fr 0.8fr 76px; }
+        .role-blocks { margin: -2px 0 12px 52px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg); font-size: 0.8rem; }
+        .rb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .rb-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        .rb-table th { text-align: left; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; padding: 2px 4px; }
+        .rb-table td { padding: 2px 4px; }
+        .rb-table input[type="time"] { width: 110px; padding: 4px 6px; }
+        .rb-table input[type="number"] { width: 60px; padding: 4px 6px; }
+        .rb-fit { display: inline-block; padding: 1px 6px; margin: 1px 4px 1px 0; border-radius: 4px; background: rgba(5, 150, 105, 0.18); font-weight: 600; }
+        .rb-fit.none { background: rgba(220, 38, 38, 0.18); }
+        .rb-hint { margin-top: 6px; color: var(--text-muted); }
+        .rb-hint.bad { color: #dc2626; font-weight: 600; }
         .emp-name-edit input, .counter-name-edit input { width: 170px; padding: 4px 8px; font-size: 0.8rem; }
         .badge.supervisory { background: #ede9fe; color: #5b21b6; }
         [data-theme="dark"] .badge.supervisory { background: #3b2f63; color: #ddd6fe; }
@@ -2541,6 +2553,12 @@
         }
         .oc-alt {
             background-color: rgba(139, 92, 246, 0.22);
+        }
+        .oc-assign {
+            background-color: rgba(13, 148, 136, 0.24);
+        }
+        .cal-assign-note {
+            color: #0d9488;
         }
         .oc-note {
             font-weight: normal;
@@ -5245,14 +5263,133 @@
             const rotVal = parseInt(role.rot);
             const brkVal = parseInt(role.brk);
 
+            const blocks = roleBlocks(role);
             return {
-                req: isNaN(reqVal) ? 0 : reqVal,
+                req: blocks ? blocks.reduce((sum, b) => sum + b.need, 0) : (isNaN(reqVal) ? 0 : reqVal),
+                // Staffed by time of day: each person picked must be on a shift that covers their whole block
+                blocks: blocks,
                 maxRot: isNaN(rotVal) ? 1 : rotVal,
                 breakRot: isNaN(brkVal) ? -1 : brkVal,
                 toggleProp: role.prop,
                 // Seated only after the typing staff, in whatever station is left
                 seatsLast: !!role.seatsLast
             };
+        }
+
+        // ---- Staffing by time of day ----
+        // role.useBlocks with role.blocks = [{ start, end, need }] ('HH:MM'): the assignment's Required is the sum
+        // of the blocks, and each person picked for it must be in a rotation group whose shift covers the whole of
+        // their block that week. They still hold the assignment all day. The blocks are the office's own setting.
+        function roleBlocks(role) {
+            if (!role || !role.useBlocks || !Array.isArray(role.blocks)) return null;
+            const list = role.blocks.filter(b => b && b.start && b.end && b.start < b.end && b.need > 0);
+            return list.length > 0 ? list : null;
+        }
+
+        // A blank shift start or end means the group works the whole day
+        function groupCoversBlock(groupId, block) {
+            const group = shiftHours[groupId];
+            if (!group) return true;
+            return (group.start || '00:00') <= block.start && (group.end || '23:59') >= block.end;
+        }
+
+        function shiftCoversBlock(emp, weekNum, block) {
+            return !block || groupCoversBlock(getEmployeeActiveGroup(emp, weekNum), block);
+        }
+
+        function blockText(block) {
+            return `${formatClock(block.start)}–${formatClock(block.end)}`;
+        }
+
+        const openBlockPanels = new Set();
+
+        function toggleRoleBlocksPanel(id) {
+            if (openBlockPanels.has(id)) openBlockPanels.delete(id); else openBlockPanels.add(id);
+            renderRoleConfig();
+        }
+
+        // The editor under an assignment's quota row: a switch, then one line per block
+        function roleBlocksHTML(role) {
+            const on = !!role.useBlocks;
+            const blocks = role.blocks || [];
+            const fitNames = b => b.start && b.end && b.start < b.end ? rotationGroups.filter(g => groupCoversBlock(g.id, b)).map(g => g.name) : [];
+            const problems = [];
+            const rows = blocks.map((b, i) => {
+                const fits = fitNames(b);
+                if (!(b.start && b.end && b.start < b.end)) problems.push(`Block ${i + 1}: the end must be later than the start.`);
+                else if (fits.length === 0) problems.push(`${blockText(b)}: no group's shift covers the whole block, so nobody can be picked for it.`);
+                return `
+                    <tr>
+                        <td><input type="time" value="${b.start}" aria-label="Block ${i + 1} start" onchange="updateRoleBlock('${role.id}', ${i}, 'start', this.value)"></td>
+                        <td><input type="time" value="${b.end}" aria-label="Block ${i + 1} end" onchange="updateRoleBlock('${role.id}', ${i}, 'end', this.value)"></td>
+                        <td><input type="number" min="0" value="${b.need}" aria-label="Block ${i + 1} people needed" onchange="updateRoleBlock('${role.id}', ${i}, 'need', this.value)"></td>
+                        <td>${fits.length > 0 ? fits.map(name => `<span class="rb-fit">${escapeHTML(name)}</span>`).join('') : '<span class="rb-fit none">Nobody</span>'}</td>
+                        <td><button class="role-btn btn-danger" title="Remove this block" onclick="removeRoleBlock('${role.id}', ${i})">✕</button></td>
+                    </tr>`;
+            }).join('');
+            const total = (roleBlocks(role) || []).reduce((sum, b) => sum + b.need, 0);
+            return `
+                <div class="role-blocks">
+                    <div class="rb-head">
+                        <label class="switch">
+                            <input type="checkbox" ${on ? 'checked' : ''} onchange="setRoleUseBlocks('${role.id}', this.checked)">
+                            <span class="switch-track"></span>
+                            <span>Staff ${escapeHTML(role.label)} by time of day</span>
+                        </label>
+                        ${on ? '' : `<button class="role-btn" title="Close" onclick="toggleRoleBlocksPanel('${role.id}')">✕</button>`}
+                    </div>
+                    ${!on ? '<div class="rb-hint">Off: Required per day applies all day, and anyone qualified can be picked.</div>' : `
+                    <table class="rb-table">
+                        <thead><tr><th>From</th><th>To</th><th>Needed</th><th>Who can fill it</th><th></th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                    <button class="role-btn" style="margin-top: 6px;" onclick="addRoleBlock('${role.id}')">＋ Add time block</button>
+                    <div class="rb-hint${problems.length > 0 ? ' bad' : ''}">${problems.length > 0 ? escapeHTML(problems.join(' ')) : `${total} ${total === 1 ? 'person' : 'people'} a day. Each is picked only from groups whose shift covers their whole block, and stays on ${escapeHTML(role.label)} all day.`}</div>`}
+                </div>`;
+        }
+
+        // Turning it on for the first time starts with one block over the office's working day
+        function setRoleUseBlocks(id, on) {
+            const role = roles.find(r => r.id === id);
+            if (!role) return;
+            role.useBlocks = !!on;
+            if (on && !(role.blocks || []).length) {
+                const starts = rotationGroups.map(g => g.start).filter(Boolean).sort();
+                const ends = rotationGroups.map(g => g.end).filter(Boolean).sort();
+                role.blocks = [{ start: starts[0] || '08:00', end: ends[ends.length - 1] || '17:00', need: Math.max(1, parseInt(role.req) || 1) }];
+            }
+            if (!on) openBlockPanels.add(id);
+            refreshAfterRoleChange();
+        }
+
+        function updateRoleBlock(id, index, field, value) {
+            const role = roles.find(r => r.id === id);
+            const block = role && (role.blocks || [])[index];
+            if (!block) return;
+            if (field === 'need') block.need = Math.max(0, parseInt(value) || 0);
+            else if (value) block[field] = value;
+            refreshAfterRoleChange();
+        }
+
+        // A new block starts where the last one ends
+        function addRoleBlock(id) {
+            const role = roles.find(r => r.id === id);
+            if (!role) return;
+            if (!role.blocks) role.blocks = [];
+            const last = role.blocks[role.blocks.length - 1];
+            const ends = rotationGroups.map(g => g.end).filter(Boolean).sort();
+            const end = ends[ends.length - 1] || '17:00';
+            const start = last && last.end < end ? last.end : (last ? last.start : '08:00');
+            role.blocks.push({ start: start, end: end, need: 1 });
+            refreshAfterRoleChange();
+        }
+
+        function removeRoleBlock(id, index) {
+            const role = roles.find(r => r.id === id);
+            if (!role || !role.blocks) return;
+            role.blocks.splice(index, 1);
+            if (role.blocks.length === 0) role.useBlocks = false;
+            refreshAfterRoleChange();
         }
 
         // ==========================================
@@ -5283,8 +5420,9 @@
                 const values = admin && id !== 'typing' ? roleDefaults(cfg) : cfg;
                 const handler = admin && id !== 'typing' ? 'updateRoleDefault' : 'updateRoleSetting';
                 return ['req', 'rot', 'brk'].map(field => {
-                    const value = parseInt(values[field]);
-                    return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" oninput="${handler}('${id}', '${field}', this.value)">`;
+                    const byBlocks = !admin && field === 'req' && id !== 'typing' && roleBlocks(cfg);
+                    const value = byBlocks ? getRoleRules(cfg.name).req : parseInt(values[field]);
+                    return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="Set by the time blocks below"' : ''} oninput="${handler}('${id}', '${field}', this.value)">`;
                 }).join('');
             };
             const canEdit = role => admin || !isDefaultRole(role);
@@ -5302,6 +5440,7 @@
                     </label>`}`;
             const actions = role => `
                     <div class="role-actions">
+                        ${admin || role.secondary ? '' : `<button class="role-btn ${role.useBlocks ? 'tied' : ''}" title="Staff by time of day" onclick="toggleRoleBlocksPanel('${role.id}')">⏱</button>`}
                         ${canEdit(role) ? `<button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>` : ''}
                         ${canEdit(role) ? `<button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>` : ''}
                     </div>`;
@@ -5335,6 +5474,7 @@
                     ${actions(role)}
                 `;
                 listEl.appendChild(row);
+                if (!admin && (role.useBlocks || openBlockPanels.has(role.id))) listEl.insertAdjacentHTML('beforeend', roleBlocksHTML(role));
             });
 
             const typingRow = document.createElement('div');
@@ -5644,7 +5784,9 @@
                         id: r.id, prop: r.prop, name: r.name, label: r.label || r.name, req: r.req, rot: r.rot, brk: r.brk, tieWithPrev: !!r.tieWithPrev,
                         secondary: !!r.secondary, drawFrom: Array.isArray(r.drawFrom) ? r.drawFrom : ['typing'], tickedOnly: !!r.tickedOnly, rotate: r.rotate !== false,
                         isDefault: r.isDefault, defaults: r.defaults, enabled: r.enabled !== false,
-                        seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast
+                        seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast,
+                        useBlocks: !!r.useBlocks,
+                        blocks: Array.isArray(r.blocks) ? r.blocks.filter(b => b).map(b => ({ start: String(b.start || ''), end: String(b.end || ''), need: Math.max(0, parseInt(b.need) || 0) })) : []
                     }));
                 normalizeRoleOrder();
             } else if (data.config) {
@@ -5849,6 +5991,7 @@
 
         function releaseWeekRole(emp) {
             emp.weekRole = '';
+            emp.weekBlock = null;
             emp.weekStation = '';
             emp.weekWaiver = '';
             emp.weekDaysOut = 0;
@@ -5858,7 +6001,7 @@
         // and gives everyone a station for the week; anything already settled is left alone.
         let planNotices = [];
 
-        function ensureWeekPlan() {
+        function ensureWeekPlan(weekNum = currentWeekNum) {
             const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
             const stationByNumber = num => counterStations.find(c => c.number === num);
             const QUOTA_ROLES = getRoleNames();
@@ -5890,8 +6033,28 @@
 
                 const poolSize = employees.filter(e => e[rules.toggleProp] && daysOutCount(e) < 5).length;
                 const restThreshold = getRestWaiveThreshold(rules, poolSize);
-                for (let i = Math.min(holders.length, needed); i < needed; i++) {
-                    vacancies.push({ role: role, rules: rules, restThreshold: restThreshold });
+                if (rules.blocks) {
+                    // Each place belongs to a block. Holders the supervisor assigned keep theirs, in a block their
+                    // shift covers if one is open; holders the scheduler picked must fit one or give it up.
+                    const open = rules.blocks.flatMap(b => Array.from({ length: b.need }, () => b)).slice(0, needed);
+                    const take = (emp, mustCover) => {
+                        if (open.length === 0) return false;
+                        let i = open.findIndex(b => shiftCoversBlock(emp, weekNum, b));
+                        if (i < 0 && !mustCover) i = 0;
+                        if (i < 0) return false;
+                        emp.weekBlock = { start: open[i].start, end: open[i].end };
+                        open.splice(i, 1);
+                        return true;
+                    };
+                    const kept = employees.filter(e => e.weekRole === role);
+                    kept.filter(e => e.weekDuty === role).forEach(e => take(e, false));
+                    kept.filter(e => e.weekDuty !== role).forEach(e => { if (!take(e, true)) releaseWeekRole(e); });
+                    open.forEach(b => vacancies.push({ role: role, rules: rules, restThreshold: restThreshold, block: b }));
+                } else {
+                    holders.forEach(e => e.weekBlock = null);
+                    for (let i = Math.min(holders.length, needed); i < needed; i++) {
+                        vacancies.push({ role: role, rules: rules, restThreshold: restThreshold });
+                    }
                 }
             });
             employees.forEach(e => {
@@ -5901,7 +6064,7 @@
             // Free for the scheduler to place: anyone with a duty assigned for the week (or "No special duty") is not
             const isFree = e => !e.weekRole && !e.frozen && daysOutCount(e) < 5 && !e.weekDuty;
             const restLeft = (e, v) => getRestRemaining(e, v.role, v.rules, v.restThreshold);
-            const isReady = (e, v) => isFree(e) && e[v.rules.toggleProp] && daysOutCount(e) <= 2 && restLeft(e, v) <= 0 && isUnderDutyLimit(e);
+            const isReady = (e, v) => isFree(e) && e[v.rules.toggleProp] && daysOutCount(e) <= 2 && restLeft(e, v) <= 0 && isUnderDutyLimit(e) && shiftCoversBlock(e, weekNum, v.block);
 
             // Fairness order: longest since holding a weekly position, then fewest duty days overall, then longest since this role
             const byFairness = role => (a, b) => {
@@ -5918,6 +6081,7 @@
 
             const appoint = (emp, vacancy, waiver = '') => {
                 emp.weekRole = vacancy.role;
+                emp.weekBlock = vacancy.block ? { start: vacancy.block.start, end: vacancy.block.end } : null;
                 emp.weekStation = '';
                 emp.weekWaiver = waiver;
                 emp.weekDaysOut = 0;
@@ -5932,7 +6096,8 @@
                 const rules = getRoleRules(emp.weekDuty);
                 if (!rules) return;
 
-                const vacancy = vacancies.find(v => !v.filled && v.role === emp.weekDuty);
+                const vacancy = vacancies.find(v => !v.filled && v.role === emp.weekDuty && shiftCoversBlock(emp, weekNum, v.block))
+                    || vacancies.find(v => !v.filled && v.role === emp.weekDuty);
                 if (vacancy) {
                     appoint(emp, vacancy, emp[rules.toggleProp] ? '' : `⚠️ Override: ${formatDisplayName(emp.name)} is assigned to ${emp.weekDuty} this week but is not ticked for that assignment.`);
                 } else {
@@ -5943,7 +6108,7 @@
             // Anyone who was out 3+ days of their duty week goes back on the same position first
             employees.forEach(emp => {
                 if (!emp.owedRole || !isFree(emp)) return;
-                const vacancy = vacancies.find(v => !v.filled && v.role === emp.owedRole);
+                const vacancy = vacancies.find(v => !v.filled && v.role === emp.owedRole && shiftCoversBlock(emp, weekNum, v.block));
                 if (vacancy && emp[vacancy.rules.toggleProp]) appoint(emp, vacancy);
             });
 
@@ -5987,7 +6152,7 @@
             // then the duty limit. Higher roles get first call here too.
             openVacancies.filter(v => !v.filled).forEach(vacancy => {
                 const byRestLeft = (a, b) => restLeft(a, vacancy) - restLeft(b, vacancy);
-                const qualified = employees.filter(e => isFree(e) && e[vacancy.rules.toggleProp]).sort(byFairness(vacancy.role));
+                const qualified = employees.filter(e => isFree(e) && e[vacancy.rules.toggleProp] && shiftCoversBlock(e, weekNum, vacancy.block)).sort(byFairness(vacancy.role));
 
                 let emp = qualified.filter(isUnderDutyLimit).sort(byRestLeft)[0];
                 if (!emp) emp = [...qualified].sort((a, b) => byRestLeft(a, b) || getRecentAuxCount(a) - getRecentAuxCount(b))[0];
@@ -6223,7 +6388,7 @@
             // (the holder who loses it works a typing station today), or works it as an extra if all
             // positions were already overridden. 'none' keeps them off special duties for the day.
             const todayISO = scheduleDateOf(dayKey, weekStart);
-            const overrideOf = emp => (emp.dayOverrides || {})[todayISO] || '';
+            const overrideOf = emp => (emp.dayOverrides || {})[todayISO] || calAssignWholeDay(emp, todayISO) || '';
 
             QUOTA_ROLES.forEach(role => {
                 const overridden = availableEmps.filter(emp => overrideOf(emp) === role && !auxAssignments[emp.id]);
@@ -6270,7 +6435,8 @@
             const canCover = e => !auxAssignments[e.id] && !e.weekRole && e.weekDuty !== 'none' && !overrideOf(e);
 
             slotsToFill.forEach(slot => {
-                const qualified = getPrioritizedCandidates(slot.role).filter(e => canCover(e) && e[slot.rules.toggleProp]);
+                const block = slot.outHolder ? slot.outHolder.weekBlock : null;
+                const qualified = getPrioritizedCandidates(slot.role).filter(e => canCover(e) && e[slot.rules.toggleProp] && shiftCoversBlock(e, weekNum, block));
                 const ready = qualified.filter(e => isEligible(e, slot.role, slot.rules));
                 const coverGroup = slot.outHolder ? getEmployeeActiveGroup(slot.outHolder, weekNum) : null;
                 const byRestLeft = (a, b) => restRemaining(a, slot.role, slot.rules) - restRemaining(b, slot.role, slot.rules);
@@ -6806,7 +6972,7 @@
                     const staffOff = i > 4 ? [] : staffOffOn(dayISO);
                     const chips = getCalendarEntries(dayISO)
                         .map(entry => `<span class="oc-chip oc-${entry.type}" title="${escapeHTML(describeCalendarEntry(entry))}">${escapeHTML(shortCalendarEntry(entry))}</span>`)
-                        .join('') + staffChips(staffOff);
+                        .join('') + staffChips(staffOff) + (i > 4 ? '' : assignChip(dayISO));
                     gridHTML += `<div class="${classes}" onclick="selectOfficeCalendarDay('${dayISO}')"><span class="oc-num">${day.getDate()}</span>${chips}</div>`;
                 }
                 iso = addDaysISO(iso, 7);
@@ -6840,6 +7006,13 @@
             const chip = (list, cls, word) => list.length === 0 ? '' :
                 `<span class="oc-chip ${cls}" title="${escapeHTML(list.map(off => `${formatDisplayName(off.emp.name)}: ${describeStaffOff(off)}`).join('\n'))}">${list.length} ${word}</span>`;
             return chip(staffOff.filter(off => !isAlt(off)), 'oc-staff', 'off') + chip(staffOff.filter(isAlt), 'oc-alt', 'secondary assignment' + (staffOff.filter(isAlt).length === 1 ? '' : 's'));
+        }
+
+        // A day's chip for staff put on an assignment from the calendar, naming who on hover
+        function assignChip(iso) {
+            if (!canEditStaffOff(iso)) return '';
+            const list = employees.flatMap(emp => calAssignOn(emp, iso).map(a => `${formatDisplayName(emp.name)}: ${calAssignText(a)}`));
+            return list.length === 0 ? '' : `<span class="oc-chip oc-assign" title="${escapeHTML(list.join('\n'))}">${list.length} on assignment</span>`;
         }
 
         function selectOfficeCalendarDay(iso) {
@@ -6916,6 +7089,53 @@
             return `Secondary Assignment${s.task ? ': ' + s.task : ''}${s.where ? ' · ' + s.where : ''}`;
         }
 
+        // ---- Assignments put on the calendar ----
+        // emp.calAssign[date] = [{ id, role (assignment name), start, end, note, series }]; a blank start and end is the
+        // whole day. A whole day works like a one-day override: the person takes one of that assignment's places for
+        // the day (a holder steps aside). Part of a day keeps the person's own assignment and moves them to this one
+        // for those hours, on the Hourly view and in the appointment figures; it does not change who is picked.
+        function calAssignOn(emp, iso) {
+            return ((emp.calAssign || {})[iso] || []).filter(a => primaryRoles().some(r => r.name === a.role));
+        }
+
+        function calAssignWholeDay(emp, iso) {
+            const whole = calAssignOn(emp, iso).find(a => !a.start && !a.end);
+            return whole ? whole.role : '';
+        }
+
+        function calAssignParts(emp, iso) {
+            return calAssignOn(emp, iso).filter(a => a.start && a.end && a.start < a.end).sort((a, b) => a.start.localeCompare(b.start));
+        }
+
+        function roleLabelOf(name) {
+            return (roles.find(r => r.name === name) || { label: name }).label;
+        }
+
+        function calAssignText(a) {
+            return `${roleLabelOf(a.role)} ${a.start ? `${formatClock(a.start)}–${formatClock(a.end)}` : 'all day'}`;
+        }
+
+        function removeCalAssign(empId, iso, id) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp || !emp.calAssign || !emp.calAssign[iso]) return;
+            emp.calAssign[iso] = emp.calAssign[iso].filter(a => a.id !== id);
+            if (emp.calAssign[iso].length === 0) delete emp.calAssign[iso];
+            afterStaffOffChange();
+        }
+
+        // Removes a repeating assignment from the chosen day on; earlier days stay
+        function removeCalAssignSeries(empId, seriesId, fromISO) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp || !emp.calAssign) return;
+            if (!confirm(`Remove this repeating assignment for ${formatDisplayName(emp.name)} from ${formatShortDate(fromISO)} on?`)) return;
+            Object.keys(emp.calAssign).forEach(date => {
+                if (date < fromISO) return;
+                emp.calAssign[date] = emp.calAssign[date].filter(a => a.series !== seriesId);
+                if (emp.calAssign[date].length === 0) delete emp.calAssign[date];
+            });
+            afterStaffOffChange();
+        }
+
         // Everyone with time off or an alt task on a weekday:
         // [{ emp, allDay, day: { type, task, where, note } or null, parts: [{ start, end, type, task, where, note }] }]
         function staffOffOn(iso) {
@@ -6933,10 +7153,12 @@
             const iso = officeCalendar.selected;
             const editable = canEditStaffOff(iso);
             const off = staffOffOn(iso);
+            const assigned = editable ? employees.flatMap(emp => calAssignOn(emp, iso).map(a => ({ emp: emp, a: a }))) : [];
+            const assignedHTML = assigned.map(({ emp, a }) => `<div class="oc-entry"><span class="oc-chip oc-assign">${escapeHTML(formatDisplayName(emp.name))}: ${escapeHTML(calAssignText(a))}${a.series ? ' <span class="oc-repeat">↻ repeats</span>' : ''}${a.note ? ` <span class="oc-note">— ${escapeHTML(a.note)}</span>` : ''}</span><button class="btn-danger" title="Remove this day only" onclick="removeCalAssign('${emp.id}', '${iso}', '${a.id}')">Remove</button>${a.series ? `<button class="btn-warning" title="Remove this and every later repeat" onclick="removeCalAssignSeries('${emp.id}', '${a.series}', '${iso}')">Stop repeating</button>` : ''}</div>`).join('');
 
             document.getElementById('oc-staff-off').innerHTML = !editable
                 ? '<div class="oc-none">Staff time off is kept for weekdays from the schedule\'s current week onward.</div>'
-                : (off.length === 0 ? '<div class="oc-none">Nobody is away on this day.</div>' : off.map(item => {
+                : assignedHTML + (off.length === 0 ? (assigned.length > 0 ? '' : '<div class="oc-none">Nobody is away on this day.</div>') : off.map(item => {
                     const name = escapeHTML(formatDisplayName(item.emp.name));
                     // Time off and alt tasks in their own colours, with what and why
                     const chipClass = spec => absenceSpec(spec).type === 'alt' ? 'oc-chip oc-alt' : 'oc-chip oc-staff';
@@ -7114,7 +7336,7 @@
             const day = officeCalendar.selected || scheduleDateOf(document.getElementById('schedule-day').value);
             cw = {
                 step: 0, mode: preset.empIds ? 'employee' : '', empIds: preset.empIds || [], search: '',
-                type: '', task: '', where: '', whereOther: '',
+                type: '', task: '', where: '', whereOther: '', role: '',
                 dateMode: 'one', from: day, to: day, repeat: 'weekly', until: '',
                 allDay: true, start: '09:00', end: '12:00', dayTimes: {}, note: '',
                 officeType: 'closed', half: 'pm', ostart: '13:00', oend: '15:00', error: ''
@@ -7251,8 +7473,18 @@
                 <h1 id="cw-title">What type of time is this?</h1>
                 <div class="setup-choices">
                     ${cwChoice(cw.type === 'off', "cwPick('type', 'off')", '🌴', 'Time off', 'The employee is away, using their own accrued paid time off.')}
+                    ${cwChoice(cw.type === 'assign', "cwPick('type', 'assign')", '🎯', 'Assignment', 'Put them on a specific assignment, such as Class C/M or CDL, for the days and hours you choose.')}
                     ${cwChoice(cw.type === 'alt', "cwPick('type', 'alt')", '📋', 'Secondary Assignment', 'Anything that takes them away from their normal assignment during the work day, such as Homebound, Hearing Officer, Meetings, etc.')}
                 </div>
+                ${cw.type === 'assign' ? `
+                    <div class="setup-field" style="margin-top: 18px;">
+                        <label for="cw-role">Which assignment?</label>
+                        <select id="cw-role" onchange="cw.role = this.value; cw.error = ''">
+                            <option value="" ${cw.role ? '' : 'selected'}>Pick one…</option>
+                            ${primaryRoles().map(r => `<option value="${escapeHTML(r.name)}" ${cw.role === r.name ? 'selected' : ''}>${escapeHTML(r.label)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <p class="setup-hint" style="margin-top: 10px;">All day: they take one of that assignment's places for the day, even if they are not ticked for it. Set hours: they keep their own assignment and move to this one for those hours.</p>` : ''}
                 ${cw.type === 'alt' ? `
                     <div class="setup-field" style="margin-top: 18px;">
                         <label for="cw-task">What is the secondary assignment?</label>
@@ -7391,7 +7623,7 @@
             } else {
                 const names = employees.filter(e => cw.empIds.includes(e.id)).map(e => formatDisplayName(e.name));
                 rows.push(['Who', names.join('; ')],
-                    ['What', cw.type === 'alt' ? `Secondary Assignment${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : 'Time off']);
+                    ['What', cw.type === 'assign' ? `Assignment: ${roleLabelOf(cw.role)}` : (cw.type === 'alt' ? `Secondary Assignment${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : 'Time off')]);
                 if (cw.type === 'alt') rows.push(['Where', cwWhereText() || 'Not set']);
                 // A repeat has one time; one day or a range lists each day with its own
                 const when = cw.dateMode === 'repeat'
@@ -7415,10 +7647,11 @@
             // Choosing a card on the first steps moves straight on
             if (field === 'mode') {
                 cw.step = 1;
-            } else if (field === 'type' && value === 'off') {
+            } else if (field === 'type' && value !== 'alt') {
                 cw.task = '';
                 cw.where = '';
             }
+            if (field === 'type' && value !== 'assign') cw.role = '';
             renderCalendarWizard();
             if (field === 'type' && value === 'alt') setTimeout(() => { const t = document.getElementById('cw-task'); if (t) t.focus(); }, 50);
         }
@@ -7457,7 +7690,8 @@
         function cwValidate() {
             const key = cwSteps()[cw.step];
             if (key === 'who' && cw.empIds.length === 0) return 'Pick at least one person.';
-            if (key === 'what' && !cw.type) return 'Choose Time off or Secondary Assignment.';
+            if (key === 'what' && !cw.type) return 'Choose Time off, Assignment or Secondary Assignment.';
+            if (key === 'what' && cw.type === 'assign' && !cw.role) return 'Pick the assignment.';
             if (key === 'what' && cw.type === 'alt' && !cw.task.trim()) return 'Say what the secondary assignment is, for example Training.';
             if (key === 'where' && cw.where === '__other' && !cw.whereOther.trim()) return 'Say where they will be, or pick another option.';
             if (key === 'when') {
@@ -7488,6 +7722,30 @@
             return '';
         }
 
+        // An assignment on each chosen day, with that day's time (a repeat uses one time for every repeat).
+        // A day the person is already out all day, or already has an assignment at that time, is skipped.
+        function cwApplyAssignment() {
+            const clashes = [];
+            const series = cw.dateMode === 'repeat' ? 'ca_' + Date.now().toString(36) : '';
+            employees.filter(e => cw.empIds.includes(e.id)).forEach(emp => {
+                const missed = [];
+                cwDates().forEach(date => {
+                    if (!canEditStaffOff(date)) return;
+                    const t = cw.dateMode === 'repeat' ? { allDay: cw.allDay, start: cw.start, end: cw.end } : cwDayTime(date);
+                    const whole = t.allDay || (!t.start && !t.end);
+                    const start = whole ? '' : (t.start || '00:00');
+                    const end = whole ? '' : (t.end || '23:59');
+                    const overlaps = calAssignOn(emp, date).some(a => !a.start || whole || (a.start < end && start < a.end));
+                    if (isOutAllDayOn(emp, date) || overlaps) { missed.push(date); return; }
+                    if (!emp.calAssign) emp.calAssign = {};
+                    if (!emp.calAssign[date]) emp.calAssign[date] = [];
+                    emp.calAssign[date].push({ id: 'ca_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), role: cw.role, start: start, end: end, note: cw.note.trim(), series: series });
+                });
+                if (missed.length > 0) clashes.push(`${formatDisplayName(emp.name)}: ${missed.slice(0, 5).map(formatShortDate).join(', ')}${missed.length > 5 ? ` and ${missed.length - 5} more` : ''}`);
+            });
+            return clashes;
+        }
+
         // Puts the answers on the calendar
         function cwApply() {
             if (cw.mode === 'office') {
@@ -7502,6 +7760,7 @@
                 return [];
             }
 
+            if (cw.type === 'assign') return cwApplyAssignment();
             const spec = { type: cw.type, task: cw.task.trim(), where: cwWhereText(), note: cw.note.trim() };
             const kind = cw.allDay ? 'day' : 'part';
             const clashes = [];
@@ -8818,10 +9077,24 @@
                 const times = BREAK_SCHEDULES[group];
                 const startOf = slot => clockMinutes(clockTo24(times[slot]));
                 if (startOf('lunch') !== null) places[emp.id].lunch = [startOf('lunch'), startOf('lunch') + breakMinutes.lunch];
-                const changes = (swaps[emp.id] || []).filter(step => !step.unpaired).map(step => ({
+                let changes = (swaps[emp.id] || []).filter(step => !step.unpaired).map(step => ({
                     at: step.time ? clockMinutes(step.time) : (startOf('lunch') !== null ? Math.min(DAY_MINUTES, startOf('lunch') + breakMinutes.lunch) : null),
                     pos: step.position
                 })).filter(change => change.at !== null).sort((a, b) => a.at - b.at);
+                // Hours put on another assignment from the calendar: there from the start, back to whatever they
+                // would have been doing at the end
+                const calParts = calAssignParts(emp, iso);
+                if (calParts.length > 0) {
+                    const base = changes;
+                    const posAt = m => { const c = base.filter(x => x.at <= m).pop(); return c ? c.pos : pos; };
+                    const inPart = m => calParts.some(p => m >= clockMinutes(p.start) && m < clockMinutes(p.end));
+                    changes = base.filter(c => !inPart(c.at));
+                    calParts.forEach(p => {
+                        changes.push({ at: clockMinutes(p.start), pos: p.role });
+                        if (!inPart(clockMinutes(p.end))) changes.push({ at: clockMinutes(p.end), pos: posAt(clockMinutes(p.end)) });
+                    });
+                    changes.sort((a, b) => a.at - b.at);
+                }
                 places[emp.id].changes = changes;
                 line.fill(appointmentPositionOf(pos));
                 changes.forEach(change => line.fill(appointmentPositionOf(change.pos), change.at));
@@ -10839,7 +11112,8 @@
                     const spec = absenceSpec(off);
                     const label = spec.type === 'alt' ? absenceLabel(spec) : 'Off';
                     return `<strong>${escapeHTML(label)} ${formatClock(off.start)}–${formatClock(off.end)}</strong>${spec.note ? ` <span class="next-duty-role">(${escapeHTML(spec.note)})</span>` : ''} `;
-                }).join('');
+                }).join('') + (row.pos.startsWith('Out') ? [] : calAssignParts(emp, scheduleDateOf(document.getElementById('schedule-day').value)))
+                    .map(a => `<strong class="cal-assign-note">${escapeHTML(calAssignText(a))}</strong>${a.note ? ` <span class="next-duty-role">(${escapeHTML(a.note)})</span>` : ''} `).join('');
                 // A whole-day alt task shows what it is in place of "Out"
                 const today = scheduleDateOf(document.getElementById('schedule-day').value);
                 row.altLabel = row.pos.startsWith('Out') && isAltTaskAllDay(emp, today) ? absenceLabel(allDayAbsence(emp, today)) : '';
@@ -11581,7 +11855,7 @@
                 let week = startWeek;
                 let weekStart = currentWeekStart;
                 for (let n = 0; n <= FORECAST_DAYS; n++) {
-                    ensureWeekPlan();
+                    ensureWeekPlan(week);
                     ensureSecondaryPicks();
                     const { assignments } = computeAssignmentsForDay(day, week, weekStart);
                     activeAssignments = assignments;
