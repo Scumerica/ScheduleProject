@@ -240,7 +240,12 @@
         .setup-fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
         .setup-wizard { position: relative; width: 180px; height: 180px; image-rendering: pixelated; }
         .setup-hours input[type="time"] { width: 100%; min-width: 120px; }
-        .setup-expert { color: #f59e0b; font-style: italic; }
+        .setup-shifts th, .setup-shifts td { padding-left: 4px; padding-right: 4px; }
+        .setup-shifts input[type="time"] { width: 100%; min-width: 0; padding-left: 4px; padding-right: 2px; }
+        .setup-shifts input[type="text"] { width: 100%; min-width: 120px; }
+        .setup-shifts td:first-child { min-width: 130px; }
+        .setup-shifts td:nth-child(2) { min-width: 104px; }
+        .setup-shifts select { width: 100%; }
         .setup-emoji {
             font-size: 2.6rem;
             line-height: 1;
@@ -4173,10 +4178,9 @@
         function cleanRotationGroups(list) {
             const groups = (Array.isArray(list) ? list : []).filter(g => g && g.id).map(g => ({
                 id: String(g.id),
-                title: EMPLOYEE_TITLES.includes(LEGACY_TITLES[g.title] || g.title) ? (LEGACY_TITLES[g.title] || g.title) : (g.title ? null : ''),
+                title: typeof g.title === 'string' ? (LEGACY_TITLES[g.title.trim()] || g.title.trim()) : '',
                 name: String(g.name || 'Group'),
                 rotating: g.rotating !== false,
-                needsExpert: !!g.needsExpert,
                 start: g.start || '', end: g.end || '',
                 am: clockTo24(g.am) ? g.am : '9:00 AM',
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
@@ -4198,13 +4202,15 @@
             return group ? group.name : id;
         }
 
-        // Puts anyone without a valid group for their title into the one of their title's groups with fewest people
+        // Puts anyone without a valid group for their title into the rotating group of their title with fewest people
+        // (static groups keep only the people put in them on purpose)
         function ensureGroupAssignments() {
             employees.forEach(emp => {
                 const groups = groupsForTitle(titleOf(emp));
                 if (groups.some(g => g.id === emp.breakGroup)) return;
-                const sizes = groups.map(g => employees.filter(e => e.breakGroup === g.id).length);
-                emp.breakGroup = groups[sizes.indexOf(Math.min(...sizes))].id;
+                const pool = groups.some(g => g.rotating) ? groups.filter(g => g.rotating) : groups;
+                const sizes = pool.map(g => employees.filter(e => e.breakGroup === g.id).length);
+                emp.breakGroup = pool[sizes.indexOf(Math.min(...sizes))].id;
             });
         }
 
@@ -4338,10 +4344,9 @@
         });
 
         // ---- Pasted name lists ----
-        // One person per line: "Last,First" or "Last,First,Role", spaces after the commas ignored. The role is a
-        // title (LPS I to LPS IIII or Supervisor; "LPS 2", "LPS2" and "LPS IV" also work) or the name of an
-        // assignment, which ticks the person for it. More roles can follow, each after another comma, and
-        // "Supervisory" on its own (e.g. "Last, First, Supervisor, Supervisory") marks the person supervisory.
+        // One person per line: "Last,First" or "Last,First,Role", spaces after the commas ignored. The role is the
+        // person's title and can be anything ("LPS 2" and "LPS IV" are tidied to LPS II and LPS IIII). After it,
+        // "Supervisory" marks the person supervisory, and an assignment's name ticks them for it.
         function titleFromText(text) {
             const plain = String(text || '').trim().toLowerCase().replace(/\s+/g, ' ');
             if (!plain) return null;
@@ -4360,22 +4365,26 @@
             const parts = String(line).split(',').map(part => part.trim().replace(/\s+/g, ' '));
             if (parts.length < 2 || !parts[0] || !parts[1]) return null;
             const result = { last: parts[0], first: parts[1], title: null, supervisory: false, props: [], unknown: [] };
-            parts.slice(2).filter(Boolean).forEach(text => {
+            parts.slice(2).forEach((text, i) => {
+                if (!text) return;
                 if (/^supervisory$/i.test(text)) {
                     result.supervisory = true;
                     return;
                 }
-                const title = titleFromText(text);
-                const role = !title && roleList.find(r => r.name.toLowerCase() === text.toLowerCase() || r.label.toLowerCase() === text.toLowerCase());
-                if (title) result.title = title;
-                else if (role) result.props.push(role.prop);
+                // The third column is the title, whatever it says
+                if (i === 0) {
+                    result.title = cleanTitle(text);
+                    return;
+                }
+                const role = roleList.find(r => r.name.toLowerCase() === text.toLowerCase() || r.label.toLowerCase() === text.toLowerCase());
+                if (role) result.props.push(role.prop);
                 else result.unknown.push(text);
             });
             return result;
         }
 
         function unknownRolesText(lines) {
-            return `These roles were not recognized, so those people kept the usual title:\n\n${lines.join('\n')}\n\nUse LPS I, LPS II, LPS III, LPS IIII or Supervisor, or the name of an assignment.`;
+            return `These were not recognized as assignments, so they were left off:\n\n${lines.join('\n')}\n\nAfter the role, use Supervisory or the name of an assignment.`;
         }
 
         // Import Names Handler
@@ -4466,20 +4475,61 @@
             logRosterEvent(newEmp, 'added');
         }
 
-        // ---- Titles: group people on the schedules, in this order, with anyone without one last ----
-        // Most senior first: the schedules list people in this order. Files from before these titles kept "LPS",
-        // which is read as LPS I; the old Lead and Hearing Officer titles are read as no title.
+        // ---- Titles: group people on the schedules, in title order, with anyone without one last ----
+        // A title can be any text. The standard titles come first, most senior first; any others follow A to Z.
+        // Files from before these titles kept "LPS", which is read as LPS I.
         const EMPLOYEE_TITLES = ['Supervisor', 'LPS IIII', 'LPS III', 'LPS II', 'LPS I'];
-        const TITLE_GROUP_NAMES = { 'Supervisor': 'Supervisors', 'LPS IIII': 'LPS IIII', 'LPS III': 'LPS III', 'LPS II': 'LPS II', 'LPS I': 'LPS I', '': 'No title' };
+        const TITLE_GROUP_NAMES = { 'Supervisor': 'Supervisors', '': 'No title' };
         const LEGACY_TITLES = { 'LPS': 'LPS I' };
-
-        function titleRank(emp) {
-            const idx = EMPLOYEE_TITLES.indexOf(emp && emp.title);
-            return idx === -1 ? EMPLOYEE_TITLES.length : idx;
-        }
+        const TITLE_MAX = 30;
 
         function titleOf(emp) {
-            return emp && EMPLOYEE_TITLES.includes(emp.title) ? emp.title : '';
+            return emp && typeof emp.title === 'string' ? emp.title.trim() : '';
+        }
+
+        // The heading for a title's people on the schedules
+        function titleGroupName(title) {
+            return TITLE_GROUP_NAMES[title] || title;
+        }
+
+        // Tidies a typed title. A standard one written another way ("lps 2") is stored the standard way, and one
+        // the office already uses is matched whatever its capitals, so "clerk" joins the "Clerk" group.
+        function cleanTitle(text, extra = []) {
+            const plain = String(text || '').trim().replace(/\s+/g, ' ').slice(0, TITLE_MAX);
+            if (!plain) return '';
+            const standard = titleFromText(plain) || LEGACY_TITLES[plain];
+            if (standard) return standard;
+            return officeTitles(extra).find(t => t.toLowerCase() === plain.toLowerCase()) || plain;
+        }
+
+        // Standard titles first in their order, then any others A to Z, then no title
+        function compareTitles(a, b) {
+            if (a === b) return 0;
+            if (!a) return 1;
+            if (!b) return -1;
+            const rank = t => { const i = EMPLOYEE_TITLES.indexOf(t); return i === -1 ? EMPLOYEE_TITLES.length : i; };
+            if (rank(a) !== rank(b)) return rank(a) - rank(b);
+            return a.localeCompare(b, undefined, { sensitivity: 'base' });
+        }
+
+        // Every title the office has: the standard ones and any on people or rotation groups, in order
+        function officeTitles(extra = []) {
+            const titles = new Set(EMPLOYEE_TITLES);
+            employees.concat(inactiveEmployees).forEach(e => { if (titleOf(e)) titles.add(titleOf(e)); });
+            rotationGroups.forEach(g => { if (g.title) titles.add(g.title); });
+            extra.forEach(t => { if (t) titles.add(t); });
+            return [...titles].sort(compareTitles);
+        }
+
+        // The suggestions a title box offers as it is typed in
+        function refreshTitleSuggestions(extra = []) {
+            let list = document.getElementById('title-suggestions');
+            if (!list) {
+                list = document.createElement('datalist');
+                list.id = 'title-suggestions';
+                document.body.appendChild(list);
+            }
+            list.innerHTML = officeTitles(extra).map(t => `<option value="${escapeHTML(t)}"></option>`).join('');
         }
 
         // Anyone can be marked Supervisory. They appear only on the Office Schedule, for their breaks and lunch:
@@ -4500,13 +4550,13 @@
         function titleHeadingRow(emp, previousEmp, columns) {
             if (!employees.some(e => titleOf(e))) return '';
             if (previousEmp && titleOf(previousEmp) === titleOf(emp)) return '';
-            return `<tr class="title-group-row"><td colspan="${columns}"><span class="title-group-label">${escapeHTML(TITLE_GROUP_NAMES[titleOf(emp)])}</span></td></tr>`;
+            return `<tr class="title-group-row"><td colspan="${columns}"><span class="title-group-label">${escapeHTML(titleGroupName(titleOf(emp)))}</span></td></tr>`;
         }
 
         function updateEmployeeTitle(id, value) {
             const emp = employees.find(e => e.id === id);
             if (!emp) return;
-            emp.title = EMPLOYEE_TITLES.includes(value) ? value : '';
+            emp.title = cleanTitle(value);
             sortAndRenderEmployees();
             generateSchedule();
         }
@@ -4759,12 +4809,14 @@
 
         function sortAndRenderEmployees() {
             renderPlanWeekBar();
+            refreshTitleSuggestions();
             ensureGroupAssignments();
 
             // By title (Supervisor, Lead, Hearing Officer, LPS, then no title), then by name. The views
             // that list everyone follow this order.
             employees.sort((a, b) => {
-                if (titleRank(a) !== titleRank(b)) return titleRank(a) - titleRank(b);
+                const byTitle = compareTitles(titleOf(a), titleOf(b));
+                if (byTitle !== 0) return byTitle;
                 const nameA = parseNameParts(a.name);
                 const nameB = parseNameParts(b.name);
                 if (nameA.last || nameB.last) {
@@ -4845,7 +4897,7 @@
                 card.open = openIds.has(emp.id);
                 card.innerHTML = `
                     <summary class="card-header">
-                        <span>${displayName}${EMPLOYEE_TITLES.includes(emp.title) ? ` <span class="title-tag">${escapeHTML(emp.title)}</span>` : ''} <span class="roster-status active" title="${escapeHTML(rosterHistoryText(emp))}">Active</span></span>
+                        <span>${displayName}${titleOf(emp) ? ` <span class="title-tag">${escapeHTML(titleOf(emp))}</span>` : ''} <span class="roster-status active" title="${escapeHTML(rosterHistoryText(emp))}">Active</span></span>
                         <div style="display: flex; gap: 4px;" onclick="event.stopPropagation();">
                             <button class="btn-warning" onclick="clearEmployeeDuties('${emp.id}')">Clear</button>
                             <button class="btn-danger" title="Remove from active roster and move to inactive roster" onclick="removeEmployee('${emp.id}')">Remove</button>
@@ -4865,10 +4917,7 @@
                         <div class="toggle-group-row">
                             <span class="toggle-group-label">Title:</span>
                             <div class="toggle-group-items">
-                                <select onchange="updateEmployeeTitle('${emp.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;" title="Select a title">
-                                    <option value="" ${EMPLOYEE_TITLES.includes(emp.title) ? '' : 'selected'}>No title</option>
-                                    ${EMPLOYEE_TITLES.map(t => `<option value="${t}" ${emp.title === t ? 'selected' : ''}>${t}</option>`).join('')}
-                                </select>
+                                <input type="text" maxlength="30" list="title-suggestions" value="${escapeHTML(titleOf(emp))}" placeholder="No title" aria-label="Title" onchange="updateEmployeeTitle('${emp.id}', this.value)" style="width: 140px; padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;" title="Type any title, such as LPS II or Supervisor">
                                 <span class="toggle-group-label" style="margin-left: 12px;" title="Yes: shown only on the Office Schedule for their breaks and lunch, and used for nothing else">Supervisory:</span>
                                 <label class="switch">
                                     <input type="checkbox" ${emp.supervisory ? 'checked' : ''} onchange="updateSupervisory('${emp.id}', this.checked)">
@@ -5033,7 +5082,7 @@
                         <div>
                             <strong>${escapeHTML(formatDisplayName(emp.name))}</strong>
                             <span class="roster-status inactive">Inactive</span>
-                            ${EMPLOYEE_TITLES.includes(emp.title) ? `<span class="title-tag">${escapeHTML(emp.title)}</span>` : ''}
+                            ${titleOf(emp) ? `<span class="title-tag">${escapeHTML(titleOf(emp))}</span>` : ''}
                             <div class="roster-history">${escapeHTML(rosterHistoryText(emp))}</div>
                         </div>
                         <span style="display: flex; gap: 6px;">
@@ -6043,10 +6092,6 @@
         function checkCoverageErrors(selectedDay, weekNum) {
             const diagnosticPanel = document.getElementById('diagnostic-panel');
             diagnosticPanel.innerHTML = '';
-            const unsetGroups = rotationGroups.filter(g => g.needsExpert);
-            if (unsetGroups.length > 0) {
-                diagnosticPanel.appendChild(createAlertBox('warning', `⚠️ Breaks and lunches not set up: ${setupJoinWords(unsetGroups.map(g => g.name))} ${unsetGroups.length === 1 ? 'is' : 'are'} using placeholder times until a SWIFT Sync Expert sets them up.`));
-            }
 
             const activeEmps = scheduledStaff().filter(e => !isEmployeeOutToday(e, selectedDay));
             const activeCounters = counterStations.filter(cntr => Object.values(cntr.allowed).some(v => v === true));
@@ -7039,8 +7084,8 @@
                 rows.sort((a, b) => dir * byName(a, b));
             }
             // Title groups stay in order whatever the column sort; the sort applies inside each group
-            const rankOf = row => titleRank(employees.find(e => e.id === row.id));
-            rows.sort((a, b) => rankOf(a) - rankOf(b));
+            const titleOfRow = row => titleOf(employees.find(e => e.id === row.id));
+            rows.sort((a, b) => compareTitles(titleOfRow(a), titleOfRow(b)));
         }
 
         // ==========================================
@@ -8259,7 +8304,7 @@
 
         // One section per title, Everyone first, each listing its groups
         function renderRotationGroups() {
-            const sections = [{ title: '', label: 'Everyone' }].concat(EMPLOYEE_TITLES.map(t => ({ title: t, label: TITLE_GROUP_NAMES[t] })));
+            const sections = [{ title: '', label: 'Everyone' }].concat(officeTitles().map(t => ({ title: t, label: titleGroupName(t) })));
             document.getElementById('settings-rotation-groups').innerHTML = sections.map(section => {
                 const groups = rotationGroups.filter(g => g.title === section.title);
                 const people = employees.filter(e => section.title === '' ? !groupsForTitle(titleOf(e)).some(g => g.title !== '') : titleOf(e) === section.title).length;
@@ -8286,8 +8331,8 @@
                         <div class="rg-head">
                             <strong>${escapeHTML(section.label)}</strong>
                             <span class="ag-caption">${people} ${people === 1 ? 'person' : 'people'}${section.title !== '' && groups.length === 0 ? ' · uses the groups for Everyone' : ''}</span>
-                            ${groups.length > 1 ? `<button class="ag-link" title="Share this title's people out evenly over its groups" onclick="spreadRotationGroup('${section.title}')">Spread people evenly</button>` : ''}
-                            <button class="ag-link" onclick="addRotationGroup('${section.title}')">+ Add group</button>
+                            ${groups.length > 1 ? `<button class="ag-link" title="Share this title's people out evenly over its groups" onclick="spreadRotationGroup(${escapeHTML(JSON.stringify(section.title))})">Spread people evenly</button>` : ''}
+                            <button class="ag-link" onclick="addRotationGroup(${escapeHTML(JSON.stringify(section.title))})">+ Add group</button>
                         </div>
                         ${groups.length === 0 ? '' : `
                             <table class="settings-table rg-table">
@@ -8317,8 +8362,6 @@
             } else if (['am', 'lunch', 'pm'].includes(field)) {
                 // A break time cannot be blank, so an emptied box goes back to what it was
                 if (value) group[field] = formatClock(value);
-                // Setting a time on a group made in setup marks its breaks and lunch as set up
-                delete group.needsExpert;
             } else {
                 group[field] = value;
                 if (group.start && group.end && group.start >= group.end) {
@@ -8361,7 +8404,7 @@
             if (groups.length < 2) return;
             const people = employees.filter(e => groupsForTitle(titleOf(e))[0] === groups[0])
                 .sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)));
-            if (!confirm(`Share ${people.length} ${people.length === 1 ? 'person' : 'people'} out evenly over the ${groups.length} groups for ${title ? TITLE_GROUP_NAMES[title] : 'Everyone'}?`)) return;
+            if (!confirm(`Share ${people.length} ${people.length === 1 ? 'person' : 'people'} out evenly over the ${groups.length} groups for ${title ? titleGroupName(title) : 'Everyone'}?`)) return;
             people.forEach((emp, i) => emp.breakGroup = groups[i % groups.length].id);
             afterRotationGroupChange();
         }
@@ -11115,7 +11158,7 @@
                 : `Week of ${formatWeekRange(firstShown, true)}: your main assignment and rotation group, with notes on any changes.`;
 
             document.getElementById('ev-groups').innerHTML = rotationGroups
-                .map(g => `<span class="fw-chip"><strong>${escapeHTML(g.name)}</strong>${g.title ? ` (${escapeHTML(TITLE_GROUP_NAMES[g.title])})` : ''} · AM break ${g.am} · Lunch ${g.lunch} · PM break ${g.pm}</span>`)
+                .map(g => `<span class="fw-chip"><strong>${escapeHTML(g.name)}</strong>${g.title ? ` (${escapeHTML(titleGroupName(g.title))})` : ''} · AM break ${g.am} · Lunch ${g.lunch} · PM break ${g.pm}</span>`)
                 .join('');
 
             const query = document.getElementById('ev-search').value.trim().toLowerCase();
@@ -11396,7 +11439,7 @@
                 if (heading) {
                     // Click a title's heading to fold its people away; the count shows how many are hidden
                     const count = empRows.filter(r => titleOf(employees.find(e => e.id === r.id)) === groupTitle).length;
-                    tbody.insertAdjacentHTML('beforeend', `<tr class="title-group-row sched-group-toggle${groupCollapsed ? ' collapsed' : ''}" tabindex="0" role="button" aria-expanded="${!groupCollapsed}" title="${groupCollapsed ? 'Show' : 'Hide'} this group" onclick="toggleScheduleGroup('${groupTitle}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleScheduleGroup('${groupTitle}'); }"><td colspan="10"><span class="sched-group-caret">${groupCollapsed ? '▸' : '▾'}</span><span class="title-group-label">${escapeHTML(TITLE_GROUP_NAMES[groupTitle])}</span> <span class="sched-group-count">${count}</span></td></tr>`);
+                    tbody.insertAdjacentHTML('beforeend', `<tr class="title-group-row sched-group-toggle${groupCollapsed ? ' collapsed' : ''}" tabindex="0" role="button" aria-expanded="${!groupCollapsed}" title="${groupCollapsed ? 'Show' : 'Hide'} this group" onclick="toggleScheduleGroup(${escapeHTML(JSON.stringify(groupTitle))})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleScheduleGroup(${escapeHTML(JSON.stringify(groupTitle))}); }"><td colspan="10"><span class="sched-group-caret">${groupCollapsed ? '▸' : '▾'}</span><span class="title-group-label">${escapeHTML(titleGroupName(groupTitle))}</span> <span class="sched-group-count">${count}</span></td></tr>`);
                 }
                 if (groupCollapsed) return;
                 const tr = document.createElement('tr');
@@ -11618,7 +11661,7 @@
 
             employees.forEach((emp, idx) => {
                 // A line naming each title group before its first person
-                if (titlesInUse && (idx === 0 || titleOf(employees[idx - 1]) !== titleOf(emp))) rows.push([`-- ${TITLE_GROUP_NAMES[titleOf(emp)].toUpperCase()} --`]);
+                if (titlesInUse && (idx === 0 || titleOf(employees[idx - 1]) !== titleOf(emp))) rows.push([`-- ${titleGroupName(titleOf(emp)).toUpperCase()} --`]);
                 const displayName = formatDisplayName(emp.name);
                 let pos = assignments[emp.id] || 'Unassigned';
                 const grp = breakGroups[emp.id];
@@ -12642,7 +12685,7 @@
                 hours: setupHoursFrom(appointmentHours, true),
                 roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupHoursFrom(roadTestHours, false),
                 cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupHoursFrom(cdlTestHours, false),
-                shifts: Math.max(1, rotationGroups.filter(g => g.title === '').length)
+                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === '')))
             };
         }
 
@@ -13005,81 +13048,90 @@
         }
 
         // ---- Shifts step ----
-        // One shift works the office hours; two or three use the standard times of groups A, B and C. Past three,
-        // the extra groups are made with placeholder times and flagged for a SWIFT Sync Expert to set up.
-        const SETUP_STANDARD_SHIFTS = 3;
-
-        // The office hours if every open day has the same ones, else null
-        function setupSameHours(hours) {
-            const open = DAYS_MAP.map(d => hours[d.key]).filter(h => h.start && h.end);
-            if (open.length === 0) return null;
-            return open.every(h => h.start === open[0].start && h.end === open[0].end) ? open[0] : null;
+        // The rotation groups for everyone, edited as a list: rotating shifts take turns through the weeks, and a
+        // static group keeps the same people on the same times every week. Blank starts and ends mean office hours.
+        function setupNewGroupId() {
+            return 'rg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         }
 
-        // The groups for everyone that the chosen number of shifts gives. An office already on that many keeps its own.
-        function setupShiftGroups() {
-            const n = setupDraft.shifts;
-            const current = rotationGroups.filter(g => g.title === '');
-            let groups;
-            if (n === current.length) {
-                groups = JSON.parse(JSON.stringify(current));
+        function setupShiftField(i, field, value) {
+            const g = setupDraft.groups[i];
+            if (!g) return;
+            if (['am', 'lunch', 'pm'].includes(field)) g[field] = value ? formatClock(value) : '';
+            else if (field === 'rotating') g.rotating = value === 'yes';
+            else if (field === 'name') g.name = value.trim();
+            else g[field] = value;
+            setupError = '';
+        }
+
+        function setupAddShift(rotating) {
+            const groups = setupDraft.groups;
+            const model = groups[groups.length - 1] || defaultRotationGroups()[0];
+            let name;
+            if (rotating) {
+                const letter = String.fromCharCode(65 + groups.filter(g => g.rotating).length);
+                name = `Group ${letter}`;
             } else {
-                const standard = defaultRotationGroups();
-                const usedIds = new Set(rotationGroups.filter(g => g.title !== '').map(g => g.id));
-                groups = [];
-                for (let i = 0; i < n; i++) {
-                    if (i < SETUP_STANDARD_SHIFTS) {
-                        groups.push(standard[i]);
-                        continue;
-                    }
-                    const letter = String.fromCharCode(65 + i);
-                    const id = i < 26 && !usedIds.has(letter) ? letter : 'rg_' + i + Date.now().toString(36);
-                    groups.push({ ...standard[SETUP_STANDARD_SHIFTS - 1], id: id, name: `Group ${i < 26 ? letter : i + 1}`, needsExpert: true });
-                }
+                name = `Static group ${groups.filter(g => !g.rotating).length + 1}`;
             }
-            if (n === 1) {
-                const same = setupSameHours(setupDraft.hours);
-                groups[0].start = same ? same.start : '';
-                groups[0].end = same ? same.end : '';
-            }
-            return groups;
+            groups.push({ ...model, id: setupNewGroupId(), title: '', name: name, rotating: rotating });
+            setupError = '';
+            renderSetup();
         }
 
-        // ["A", "B", "C"] -> "A, B and C"
-        function setupJoinWords(words) {
-            return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+        function setupRemoveShift(i) {
+            const g = setupDraft.groups[i];
+            if (!g || setupDraft.groups.length === 1) return;
+            setupDraft.groups.splice(i, 1);
+            setupDraft.people.forEach(p => { if (p.group === g.id) p.group = ''; });
+            renderSetup();
+        }
+
+        function setupShiftsError() {
+            const groups = setupDraft.groups;
+            if (groups.length === 0) return 'Add at least one shift.';
+            const names = new Set();
+            for (const g of groups) {
+                if (!g.name) return 'Give every shift a name.';
+                if (names.has(g.name.toLowerCase())) return `There are two shifts called "${g.name}". Give each one its own name.`;
+                names.add(g.name.toLowerCase());
+                if (!g.am || !g.lunch || !g.pm) return `Set the morning break, lunch and afternoon break for ${g.name}.`;
+                if (!!g.start !== !!g.end) return `${g.name}: give both a start and an end, or leave both blank for the office hours.`;
+                if (g.start && g.start >= g.end) return `${g.name} must end later than it starts.`;
+            }
+            return '';
         }
 
         function setupShiftsHTML() {
-            const n = setupDraft.shifts;
-            const groups = setupShiftGroups();
-            const same = setupSameHours(setupDraft.hours);
-            const expert = groups.filter(g => g.needsExpert);
-            const rows = groups.map(g => `
+            const groups = setupDraft.groups;
+            const time = (i, g, field) => `<td><input type="time" value="${['am', 'lunch', 'pm'].includes(field) ? clockTo24(g[field]) : (g[field] || '')}" aria-label="${escapeHTML(g.name)} ${field}" onchange="setupShiftField(${i}, '${field}', this.value)"></td>`;
+            const rows = groups.map((g, i) => `
                 <tr>
-                    <td><strong>${escapeHTML(g.name)}</strong></td>
-                    <td>${g.start && g.end ? `${formatClock(g.start)}–${formatClock(g.end)}` : 'Office hours'}</td>
-                    ${g.needsExpert ? `<td colspan="3" class="setup-expert">Set up by a SWIFT Sync Expert</td>` : `<td>${g.am}</td><td>${g.lunch}</td><td>${g.pm}</td>`}
+                    <td><input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Shift name" onchange="setupShiftField(${i}, 'name', this.value)"></td>
+                    <td>
+                        <select aria-label="${escapeHTML(g.name)} type" onchange="setupShiftField(${i}, 'rotating', this.value)">
+                            <option value="yes" ${g.rotating ? 'selected' : ''}>Rotating</option>
+                            <option value="no" ${g.rotating ? '' : 'selected'}>Static</option>
+                        </select>
+                    </td>
+                    ${time(i, g, 'start')}${time(i, g, 'am')}${time(i, g, 'lunch')}${time(i, g, 'pm')}${time(i, g, 'end')}
+                    <td><button type="button" class="ag-icon ag-remove" title="Remove this shift" ${groups.length === 1 ? 'disabled' : ''} onclick="setupRemoveShift(${i})">✕</button></td>
                 </tr>`).join('');
-            let note;
-            if (n === 1) note = `Everyone works one shift, the office hours${same ? ` (${formatClock(same.start)}–${formatClock(same.end)})` : ' of each day'}.`;
-            else if (n <= SETUP_STANDARD_SHIFTS) note = `Your ${n} shifts start with the standard break and lunch times for groups ${setupJoinWords(groups.map(g => g.id))}.`;
-            else note = `Groups A, B and C start with the standard break and lunch times. A <strong>SWIFT Sync Expert</strong> will need to set up the breaks and lunches for ${setupJoinWords(expert.map(g => escapeHTML(g.name)))}. You can carry on with setup now.`;
             return `
                 <div class="setup-emoji">🔁</div>
                 <h1 id="setup-title">Working shifts</h1>
-                <p class="setup-lead">Each shift is a group of people who take their breaks and lunch at the same times.</p>
-                <div class="setup-question">
-                    <div class="setup-q">How many working shifts does your office have?</div>
-                    ${stepperHTML('setup-shifts', n, 'shifts', 1, 12)}
-                </div>
-                <p class="setup-lead" style="margin-top: 0;">${note}</p>
+                <p class="setup-lead">Add a shift for each set of break and lunch times your office uses. <strong>Rotating</strong> shifts take turns: their people move to the next rotating shift each week. A <strong>static</strong> group keeps the same people on the same times every week; you pick who is in it on the Names step.</p>
                 <div class="setup-table-wrap">
-                    <table class="setup-table">
-                        <thead><tr><th>Shift</th><th>Hours</th><th>Morning break</th><th>Lunch</th><th>Afternoon break</th></tr></thead>
+                    <table class="setup-table setup-shifts">
+                        <thead><tr><th>Name</th><th>Type</th><th>Starts</th><th>Morning break</th><th>Lunch</th><th>Afternoon break</th><th>Ends</th><th></th></tr></thead>
                         <tbody>${rows}</tbody>
                     </table>
-                </div>`;
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+                    <button type="button" class="setup-secondary" onclick="setupAddShift(true)">＋ Add rotating shift</button>
+                    <button type="button" class="setup-secondary" onclick="setupAddShift(false)">＋ Add static group</button>
+                </div>
+                <span class="ag-caption">Leave Starts and Ends blank for a shift that works the office hours.</span>`;
         }
 
         function setupPickRegion(region) {
@@ -13109,36 +13161,44 @@
         }
 
         function setupNamesHTML() {
-            const titleOptions = p => EMPLOYEE_TITLES.map(t => `<option value="${t}" ${p.title === t ? 'selected' : ''}>${t}</option>`).join('');
+            refreshTitleSuggestions(setupDraft.people.map(p => p.title));
+            const statics = setupDraft.groups.filter(g => !g.rotating);
+            const groupCell = (p, i) => !statics.length ? '' : `
+                                    <td>
+                                        <select aria-label="Group" onchange="setupDraft.people[${i}].group = this.value">
+                                            <option value="">Rotates</option>
+                                            ${statics.map(g => `<option value="${g.id}" ${p.group === g.id ? 'selected' : ''}>${escapeHTML(g.name)}</option>`).join('')}
+                                        </select>
+                                    </td>`;
             return `
                 <div class="setup-emoji">✍️</div>
                 <h1 id="setup-title">List your team</h1>
-                <p class="setup-lead">Enter each team member's last and first name and their title. Switch on <strong>Supervisory</strong> for anyone who should appear on the schedule only for their breaks and lunch, and never be given an assignment.</p>
+                <p class="setup-lead">Enter each team member's last and first name and their title, which can be anything. Switch on <strong>Supervisory</strong> for anyone who should appear on the schedule only for their breaks and lunch, and never be given an assignment.</p>
                 <details style="margin-bottom: 12px;">
                     <summary style="cursor: pointer; font-weight: 600;">📋 Have a list already? Paste it here</summary>
                     <div style="margin-top: 8px;">
                         <textarea id="setup-paste" rows="5" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie, LPS I" style="width: 100%;"></textarea>
                         <button type="button" style="margin-top: 6px;" onclick="setupPasteNames()">Submit</button>
-                        <span class="ag-caption">One person per line, written Last, First, Role. The role is their title (LPS I, LPS II, LPS III, LPS IIII or Supervisor) and can be left off to use LPS II; it can also be an assignment's name to tick them for it. Add <strong>, Supervisory</strong> at the end to switch on Supervisory, for example <em>Jones, Bob, Supervisor, Supervisory</em>. The number of people is updated to match.</span>
+                        <span class="ag-caption">One person per line, written Last, First, Role. The role is their title and can be anything, such as LPS II or Supervisor; leave it off to use LPS II. Add <strong>, Supervisory</strong> at the end to switch on Supervisory, for example <em>Jones, Bob, Supervisor, Supervisory</em>. The number of people is updated to match.</span>
                     </div>
                 </details>
                 <div class="setup-table-wrap">
                     <table class="setup-table">
-                        <thead><tr><th>#</th><th>Last name</th><th>First name</th><th>Title</th><th title="Supervisory staff appear on the Office Schedule only for their breaks and lunch, and are given no assignment">Supervisory</th></tr></thead>
+                        <thead><tr><th>#</th><th>Last name</th><th>First name</th><th>Title</th><th title="Supervisory staff appear on the Office Schedule only for their breaks and lunch, and are given no assignment">Supervisory</th>${statics.length ? '<th title="Rotates: moves through the rotating shifts. A static group keeps the same times every week.">Group</th>' : ''}</tr></thead>
                         <tbody>
                             ${setupDraft.people.map((p, i) => `
                                 <tr>
                                     <td>${i + 1}</td>
                                     <td><input type="text" value="${escapeHTML(p.last)}" placeholder="Last name" onchange="setupDraft.people[${i}].last = this.value.trim()"></td>
                                     <td><input type="text" value="${escapeHTML(p.first)}" placeholder="First name" onchange="setupDraft.people[${i}].first = this.value.trim()"></td>
-                                    <td><select onchange="setupDraft.people[${i}].title = this.value">${titleOptions(p)}</select></td>
+                                    <td><input type="text" maxlength="30" list="title-suggestions" value="${escapeHTML(p.title || '')}" placeholder="Title" aria-label="Title" onchange="setupDraft.people[${i}].title = cleanTitle(this.value, setupDraft.people.map(p => p.title)); this.value = setupDraft.people[${i}].title"></td>
                                     <td>
                                         <label class="switch" title="Supervisory: on the schedule only for breaks and lunch, given no assignment">
                                             <input type="checkbox" ${p.supervisory ? 'checked' : ''} aria-label="${escapeHTML(p.first || p.last || 'Person ' + (i + 1))} is supervisory" onchange="setupDraft.people[${i}].supervisory = this.checked; this.closest('label').querySelector('.switch-text').textContent = this.checked ? 'Yes' : 'No'">
                                             <span class="switch-track"></span>
                                             <span class="switch-text">${p.supervisory ? 'Yes' : 'No'}</span>
                                         </label>
-                                    </td>
+                                    </td>${groupCell(p, i)}
                                 </tr>`).join('')}
                         </tbody>
                     </table>
@@ -13408,7 +13468,6 @@
                     <div><strong>${d.counters.length}</strong>counters</div>
                 </div>
                 ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster, counters, office hours, road test hours and shifts you have now. Your appointment settings stay as they are.</div>` : ''}
-                ${setupShiftGroups().some(g => g.needsExpert) ? `<div class="setup-hint" style="border-left-color: #d97706;">Your schedule is ready to use, but a <strong>SWIFT Sync Expert</strong> still needs to set up the breaks and lunches for ${setupJoinWords(setupShiftGroups().filter(g => g.needsExpert).map(g => escapeHTML(g.name)))}. Until then they use placeholder times.</div>` : ''}
                 <div class="setup-hint" style="margin-top: 10px;">Next, use the <strong>Home</strong> button to see an overview and use the exciting new tools available to your office!</div>`;
         }
 
@@ -13445,8 +13504,13 @@
         function setupPasteNames() {
             const lines = document.getElementById('setup-paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const unknown = [];
+            const seenTitles = [];   // so "clerk" on a later line joins "Clerk" from an earlier one
             const people = lines.map(line => {
                 const person = parseRosterLine(line, setupPrimaryRoles());
+                if (person && person.title) {
+                    person.title = cleanTitle(person.title, seenTitles);
+                    seenTitles.push(person.title);
+                }
                 if (!person) {
                     // No comma: the whole line is the last name, and the first name is filled in below
                     const [last, first] = line.split(',').map(part => (part || '').trim());
@@ -13462,7 +13526,7 @@
             setupDraft.count = people.length;
             const problems = [];
             if (people.some(p => !p.first)) problems.push('Some lines had no comma, so they have no first name yet. Fill them in below.');
-            if (unknown.length > 0) problems.push(`These roles were not recognized, so those people are LPS II for now: ${unknown.join('; ')}. Use LPS I, LPS II, LPS III, LPS IIII or Supervisor, or the name of an assignment.`);
+            if (unknown.length > 0) problems.push(`These were not recognized as assignments, so they were left off: ${unknown.join('; ')}. After the role, use Supervisory or the name of an assignment.`);
             setupError = problems.join(' ');
             renderSetup();
         }
@@ -13471,6 +13535,10 @@
 
         function setupValidate() {
             const key = setupStep < SETUP_STEPS.length ? SETUP_STEPS[setupStep].key : '';
+            if (key === 'shifts') {
+                const shifts = setupShiftsError();
+                if (shifts) return shifts;
+            }
             if (key === 'hours') {
                 const d = setupDraft;
                 const office = setupHoursError('hours', 'Office hours');
@@ -13592,7 +13660,7 @@
             applyHours(cdlTestHours, d.cdlHours, d.cdl);
 
             // Shifts: the groups for everyone; groups of a title of their own stay as they are
-            rotationGroups = setupShiftGroups().concat(rotationGroups.filter(g => g.title !== ''));
+            rotationGroups = JSON.parse(JSON.stringify(d.groups)).concat(rotationGroups.filter(g => g.title !== ''));
             syncRotationGroups();
 
             // The office's assignments are the ones from the Assignments step
@@ -13608,6 +13676,7 @@
                 const emp = employees[employees.length - 1];
                 emp.title = p.title;
                 emp.supervisory = !!p.supervisory;
+                if (p.group && rotationGroups.some(g => g.id === p.group && !g.rotating)) emp.breakGroup = p.group;
                 emp.typing = !!p.perms.typing;
                 roles.forEach(r => emp[r.prop] = !!p.perms[r.prop]);
             });
