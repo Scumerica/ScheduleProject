@@ -90,6 +90,11 @@
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
         }
 
+        .office-picker { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+        .office-picker[hidden] { display: none !important; }
+        .office-name { font-size: 0.95rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; user-select: text; }
+        .office-region { margin-left: 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+        #region-select { padding: 4px 8px; width: auto; max-width: 120px; font-size: 0.8rem; border-radius: 6px; font-weight: 600; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); flex: none; }
         .banner-title {
             font-size: 1rem;
             font-weight: 700;
@@ -1594,15 +1599,9 @@
         .rb-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
         .rb-table th { text-align: left; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; padding: 2px 4px; }
         .rb-table td { padding: 2px 4px; }
-        .rb-table input[type="time"] { width: 110px; padding: 4px 6px; }
+        .rb-shift { font-size: 0.8rem; color: var(--text-muted); }
+        .rb-shift.bad { color: #dc2626; font-weight: 600; }
         .rb-table input[type="number"] { width: 60px; padding: 4px 6px; }
-        .rb-fit { display: inline-block; padding: 1px 6px; margin: 1px 4px 1px 0; border-radius: 4px; background: rgba(5, 150, 105, 0.18); font-weight: 600; }
-        .rb-fit.none { background: rgba(220, 38, 38, 0.18); }
-        .rb-fit.partial { background: rgba(217, 119, 6, 0.22); }
-        .rb-x { padding: 0 0 0 5px; margin: 0; border: none; background: none; color: inherit; font-size: 0.7rem; cursor: pointer; opacity: 0.7; }
-        .rb-x:hover { opacity: 1; }
-        .rb-add { width: auto !important; padding: 2px 6px !important; font-size: 0.75rem !important; }
-        .rb-reset { padding: 2px 8px; font-size: 0.7rem; margin-left: 4px; background-color: #64748b; }
         .rb-hint { margin-top: 6px; color: var(--text-muted); }
         .rb-hint.bad { color: #dc2626; font-weight: 600; }
         .emp-name-edit input, .counter-name-edit input { width: 170px; padding: 4px 8px; font-size: 0.8rem; }
@@ -2037,6 +2036,11 @@
             min-width: 120px;
             padding: 3px 6px;
         }
+        .sched-group-toggle { cursor: pointer; user-select: none; }
+        .sched-group-toggle:hover td { filter: brightness(1.15); }
+        .sched-group-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+        .sched-group-caret { display: inline-block; width: 16px; }
+        .sched-group-count { margin-left: 6px; font-size: 0.75rem; font-weight: 600; opacity: 0.75; }
         .title-group-label {
             position: sticky;
             left: 10px;
@@ -3001,7 +3005,11 @@
                 padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
             }
             .banner-title { order: 1; flex: 1 1 0; min-width: 0; }
+            .office-picker { width: 100%; }
+            #region-select { min-height: 40px; font-size: 1rem; width: auto !important; flex: none; }
+            #office-select { flex: 1 1 0; min-width: 0 !important; }
             #office-select {
+                flex: 1 1 auto;
                 width: 100%;
                 min-width: 0 !important;
                 max-width: none !important;
@@ -3110,15 +3118,21 @@
     <!-- Fixed Top Control Banner -->
     <header id="app-header-bar">
         <div class="banner-title">
-            <select id="office-select" style="padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; font-weight: 600; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); min-width: 200px;">
+            <!-- The office's name, shown but not changed here -->
+            <span id="office-name" class="office-name" title="Your office is set in initial setup"></span>
+            <!-- The office is chosen in initial setup (or comes from an opened file); these hold it for the rest of the app and stay hidden -->
+            <span class="office-picker" hidden>
+            <select id="region-select" aria-label="Region" title="Region" onchange="changeRegion(this.value)"></select>
+            <select id="office-select" aria-label="Office" title="Office" onchange="refreshOfficeName()" style="padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; font-weight: 600; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); min-width: 200px;">
                 <!-- Populated via JS -->
             </select>
+            </span>
         </div>
 
         <!-- The four categories, always in view. Each opens its own pages as tabs below the bar. -->
         <nav class="main-nav" aria-label="Main">
             <button class="nav-cat" data-cat="home" title="Today at a glance and hour-by-hour coverage">🏠 Home</button>
-            <button class="nav-cat" data-cat="rosters" title="Office Schedule, Employees, Counters, Time Off &amp; Office Calendar">🗂️ Schedule Management</button>
+            <button class="nav-cat" data-cat="rosters" title="Office Schedule, Employee Cards, Counter Cards, Time Off &amp; Office Calendar">🗂️ Schedule Management</button>
             <button class="nav-cat" data-cat="schedules" title="4-Week View, Employee View">📅 Schedules</button>
             <button class="nav-cat" data-cat="analytics" title="Assignment Counters, Hourly Assignments, Appointments to Publish">📊 Analytics</button>
             <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings and How Scheduling Works">⚙️ Settings</button>
@@ -4095,42 +4109,65 @@
             return primaryRoles().some(r => r.name === base) ? base : null;
         }
 
-        const DPS_OFFICES = [
-            "Garland Mega Center",
-            "Carrollton Mega Center",
-            "Dallas-South Mega Center",
-            "Fort Worth Mega Center",
-            "Houston-Spring Mega Center",
-            "Houston North Mega Center",
-            "Houston Gessner Mega Center",
-            "Rosenberg Mega Center",
-            "San Antonio-Leon Valley Mega Center",
-            "Austin N. Lamar Office",
-            "El Paso Scott Simpson Office",
-            "El Paso Gateway Office",
-            "Plano Office",
-            "Lewisville Office",
-            "Tyler Office",
-            "Waco Office",
-            "Corpus Christi Office",
-            "Lubbock Office",
-            "Amarillo Office",
-            "Abilene Office",
-            "Midland Office",
-            "Beaumont Office",
-            "Bryan Office",
-            "Laredo Office",
-            "Wichita Falls Office"
-        ];
+        // Driver license offices by region. The office is picked in two steps: the region, then an office in it.
+        const REGION_OFFICES = {
+            '1A': ['Athens', 'Canton', 'Canton (CDL)', 'Carthage', 'Corsicana', 'Dallas South Mega Center', 'Emory', 'Garland', 'Henderson', 'Jacksonville', 'Kilgore', 'Longview', 'North Garland Mega Center', 'Palestine', 'Quitman', 'Terrell', 'Tyler'],
+            '1B': ['Cleburne', 'Decatur', 'Fort Worth East', 'Fort Worth Mega Center', 'Fort Worth South', 'Granbury', 'Grand Prairie', 'Hurst', 'Lake Worth', 'Mineral Wells', 'Stephenville', 'Tolar', 'Waxahachie', 'Weatherford'],
+            '1C': ['Argyle (Flower Mound)', 'Bonham', 'Carrollton Mega Center', 'Clarksville', 'Daingerfield', 'Denton', 'Gainesville', 'Gilmer', 'Greenville', 'Lewisville', 'Linden', 'Marshall', 'McKinney', 'Mount Pleasant', 'New Boston', 'Paris', 'Plano', 'Rockwall', 'Sherman', 'Sulphur Springs', 'Texarkana'],
+            '2A': ['Bay City', 'Columbus', 'Hempstead', 'Houston Dacoma', 'Houston Gessner Mega Center/Annex', 'Houston North Mega Center', 'Pierce'],
+            '2B': ['Anderson', 'Baytown', 'Brenham', 'Bryan', 'Caldwell', 'Center', 'Centerville', 'Cleveland', 'Conroe', 'Crockett', 'Hearne', 'Hemphill', 'Houston East', 'Humble', 'Huntsville', 'Jasper', 'Liberty', 'Livingston', 'Lufkin', 'Madisonville', 'Nacogdoches', 'New Caney', 'Spring Mega Center', 'Wallisville', 'Woodville'],
+            '2C': ['Angleton', 'Beaumont', 'Galveston', 'Houston Southeast', 'League City', 'Orange', 'Port Arthur', 'Rosenberg Mega Center', 'Texas City'],
+            '3': ['Alice', 'Aransas Pass', 'Beeville', 'Brownsville', 'Corpus Christi Mega Center', 'Cotulla', 'Crystal City', 'Del Rio', 'Eagle Pass', 'Edinburg Mega Center', 'George West', 'Harlingen', 'Hebbronville', 'Kingsville', 'Laredo', 'McAllen', 'Mission', 'Rio Grande City', 'Sinton', 'Uvalde', 'Weslaco', 'Zapata'],
+            '4': ['Alpine', 'Andrews', 'Big Lake', 'Big Spring', 'Brady', 'Crane', 'El Paso Gateway', 'El Paso Hondo Pass', 'El Paso Northwest', 'El Paso Scott Simpson', 'Fort Bliss', 'Fort Stockton', 'Kermit', 'Lamesa', 'Midland Mega Center', 'Monahans', 'Ozona', 'Pecos', 'Presidio', 'San Angelo', 'Seminole', 'Sierra Blanca', 'Sonora', 'Stanton', 'Van Horn'],
+            '5': ['Abilene', 'Amarillo', 'Anson', 'Baird', 'Ballinger', 'Borger', 'Bowie', 'Breckenridge', 'Brownfield', 'Brownwood', 'Canadian', 'Childress', 'Clarendon', 'Coleman', 'Colorado City', 'Comanche', 'Crosbyton', 'Dalhart', 'Denver City', 'Dimmitt', 'Dumas', 'Eastland', 'Floydada', 'Friona', 'Graham', 'Haskell', 'Hereford', 'Levelland', 'Littlefield', 'Lubbock', 'Lubbock Main', 'Muleshoe', 'Munday', 'Pampa', 'Panhandle', 'Perryton', 'Plainview', 'Post', 'Quanah', 'Roby', 'Seymour', 'Slaton', 'Snyder', 'Spearman', 'Sweetwater', 'Tulia', 'Vega', 'Vernon', 'Wichita Falls'],
+            '6A': ['Bastrop', 'Boerne', 'Castroville', 'Cuero', 'Floresville', 'Fredericksburg', 'Giddings', 'Gonzales', 'Hallettsville', 'Jourdanton', 'Junction', 'Karnes City', 'Kerrville', 'Leon Valley Mega Center', 'Lockhart', 'New Braunfels', 'Pearsall', 'Port Lavaca', 'San Antonio General McMullen', 'San Antonio Pat Booker (Universal City)', 'San Antonio Southeast', 'San Marcos', 'Seguin', 'Victoria'],
+            '6B': ['Austin Capitol', 'Austin North', 'Austin Northwest', 'Austin South', 'Cameron', 'Fairfield', 'Ft Hood', 'Gatesville', 'Georgetown', 'Goldthwaite', 'Groesbeck', 'Hamilton', 'Hillsboro', 'Killeen', 'Lampasas', 'Llano', 'Marble Falls', 'Marlin', 'Meridian', 'Pflugerville Mega Center', 'Taylor', 'Temple', 'Waco', 'Waco CDL']
+        };
 
-        // Populate Office Select Dropdown
-        const officeSelect = document.getElementById('office-select');
-        DPS_OFFICES.forEach(office => {
-            const opt = document.createElement('option');
-            opt.value = office;
-            opt.textContent = office;
-            officeSelect.appendChild(opt);
-        });
+        // Sorted by number, then letter (number-like keys such as '3' would otherwise come first)
+        const REGION_NAMES = Object.keys(REGION_OFFICES).sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+        const DEFAULT_OFFICE = { region: '1A', office: 'Garland' };
+
+        function regionOfOffice(office) {
+            return REGION_NAMES.find(region => REGION_OFFICES[region].includes(office)) || null;
+        }
+
+        // The office choices for a region
+        function officeOptionsHTML(region, chosen) {
+            return (REGION_OFFICES[region] || []).map(o => `<option value="${escapeHTML(o)}" ${o === chosen ? 'selected' : ''}>${escapeHTML(o)}</option>`).join('');
+        }
+
+        function regionOptionsHTML(chosen) {
+            return REGION_NAMES.map(r => `<option value="${r}" ${r === chosen ? 'selected' : ''}>Region ${r}</option>`).join('');
+        }
+
+        // Shows an office in the top bar, switching the region to match. A name not on the list (from an older file) gives the default office.
+        function selectOffice(office) {
+            if (!regionOfOffice(office)) office = DEFAULT_OFFICE.office;
+            const region = regionOfOffice(office);
+            document.getElementById('region-select').innerHTML = regionOptionsHTML(region);
+            document.getElementById('office-select').innerHTML = officeOptionsHTML(region, office);
+            showOfficeName();
+        }
+
+        function showOfficeName() {
+            const office = document.getElementById('office-select').value;
+            const region = document.getElementById('region-select').value;
+            document.getElementById('office-name').innerHTML = `🏢 ${escapeHTML(office)}${region ? ` <span class="office-region">Region ${escapeHTML(region)}</span>` : ''}`;
+        }
+
+        // A new region in the top bar shows its offices, starting with the first
+        function changeRegion(region) {
+            document.getElementById('office-select').innerHTML = officeOptionsHTML(region, REGION_OFFICES[region][0]);
+            showOfficeName();
+            refreshOfficeName();
+        }
+
+        function refreshOfficeName() {
+            if (typeof refreshOpenFullView === 'function') refreshOpenFullView();
+        }
+
+        selectOffice(DEFAULT_OFFICE.office);
 
         // ---- Rotation groups ----
         // rotationGroups = [{ id, title, name, rotating, start, am, lunch, pm, end }]. title '' are the groups for
@@ -5290,7 +5327,7 @@
             const blocks = roleBlocks(role);
             return {
                 req: blocks ? blocks.reduce((sum, b) => sum + b.need, 0) : (isNaN(reqVal) ? 0 : reqVal),
-                // Staffed by time of day: each person picked must be on a shift that covers their whole block
+                // Staffed by group: each place belongs to one rotation group, and only that group's people can fill it
                 blocks: blocks,
                 maxRot: isNaN(rotVal) ? 1 : rotVal,
                 breakRot: isNaN(brkVal) ? -1 : brkVal,
@@ -5300,63 +5337,28 @@
             };
         }
 
-        // ---- Staffing by time of day ----
-        // role.useBlocks with role.blocks = [{ start, end, need }] ('HH:MM'): the assignment's Required is the sum
-        // of the blocks, and each person picked for it must be in a rotation group whose shift covers the whole of
-        // their block that week. They still hold the assignment all day. The blocks are the office's own setting.
+        // ---- Staffing by group ----
+        // role.useGroups with role.groupNeeds = { group id: count }: the assignment's Required is the sum, and each
+        // place is filled only by someone in that rotation group that week (so 1 from A, 2 from B and 1 from C stays
+        // that way, however the fairness order falls). They hold the assignment all day. This is the office's own setting.
+        // roleBlocks gives one { group, need } per group with a count, in group order.
         function roleBlocks(role) {
-            if (!role || !role.useBlocks || !Array.isArray(role.blocks)) return null;
-            const list = role.blocks.filter(b => b && b.start && b.end && b.start < b.end && b.need > 0);
+            if (!role || !role.useGroups || !role.groupNeeds) return null;
+            const list = rotationGroups.filter(g => (parseInt(role.groupNeeds[g.id]) || 0) > 0).map(g => ({ group: g.id, need: parseInt(role.groupNeeds[g.id]) }));
             return list.length > 0 ? list : null;
         }
 
-        // A blank shift start or end means the group works the whole day
-        function groupCoversBlock(groupId, block) {
-            const group = shiftHours[groupId];
-            if (!group) return true;
-            return (group.start || '00:00') <= block.start && (group.end || '23:59') >= block.end;
-        }
-
-        // The groups that can fill a block: the office's own pick (block.groups), or else every group whose
-        // shift covers the whole block
         function blockGroupIds(block) {
-            if (Array.isArray(block.groups)) return block.groups.filter(id => rotationGroups.some(g => g.id === id));
-            return rotationGroups.filter(g => groupCoversBlock(g.id, block)).map(g => g.id);
+            return block && block.group ? [block.group] : [];
         }
 
+        // A place for one group can only go to someone in that group this week
         function shiftCoversBlock(emp, weekNum, block) {
-            return !block || blockGroupIds(block).includes(getEmployeeActiveGroup(emp, weekNum));
+            return !block || !block.group || getEmployeeActiveGroup(emp, weekNum) === block.group;
         }
 
-        function blockOf(role, index) {
-            const r = roles.find(x => x.id === role);
-            return r && (r.blocks || [])[index];
-        }
-
-        function removeBlockGroup(roleId, index, groupId) {
-            const block = blockOf(roleId, index);
-            if (!block) return;
-            block.groups = blockGroupIds(block).filter(id => id !== groupId);
-            refreshAfterRoleChange();
-        }
-
-        function addBlockGroup(roleId, index, groupId) {
-            const block = blockOf(roleId, index);
-            if (!block || !groupId) return;
-            block.groups = blockGroupIds(block).filter(id => id !== groupId).concat(groupId);
-            refreshAfterRoleChange();
-        }
-
-        // Back to every group whose shift covers the block
-        function resetBlockGroups(roleId, index) {
-            const block = blockOf(roleId, index);
-            if (!block) return;
-            delete block.groups;
-            refreshAfterRoleChange();
-        }
-
-        function blockText(block) {
-            return `${formatClock(block.start)}–${formatClock(block.end)}`;
+        function groupShiftText(g) {
+            return g.start && g.end ? `${formatClock(g.start)}–${formatClock(g.end)}` : '';
         }
 
         const openBlockPanels = new Set();
@@ -5366,101 +5368,65 @@
             renderRoleConfig();
         }
 
-        // The editor under an assignment's quota row: a switch, then one line per block
+        // The editor under an assignment's quota row: a switch, then a count for each rotation group
         function roleBlocksHTML(role) {
-            const on = !!role.useBlocks;
-            const blocks = role.blocks || [];
-            const problems = [];
-            const rows = blocks.map((b, i) => {
-                const valid = b.start && b.end && b.start < b.end;
-                const fits = valid ? blockGroupIds(b) : [];
-                const others = rotationGroups.filter(g => !fits.includes(g.id));
-                if (!valid) problems.push(`Block ${i + 1}: the end must be later than the start.`);
-                else if (fits.length === 0) problems.push(`${blockText(b)}: no group is set to fill this block, so nobody can be picked for it.`);
-                // Each group can be taken off; any other group can be added. A group whose shift does not cover the
-                // whole block is marked, since its people would not be there for all of it.
-                const chip = id => {
-                    const g = rotationGroups.find(x => x.id === id);
-                    const partial = !groupCoversBlock(id, b);
-                    return `<span class="rb-fit${partial ? ' partial' : ''}" title="${partial ? 'This group\'s shift does not cover the whole block' : 'Shift covers the whole block'}">${escapeHTML(g.name)}<button class="rb-x" title="Take ${escapeHTML(g.name)} off this block" onclick="removeBlockGroup('${role.id}', ${i}, '${g.id}')">✕</button></span>`;
-                };
-                const groupCell = !valid ? '' : `${fits.length > 0 ? fits.map(chip).join('') : '<span class="rb-fit none">Nobody</span>'}
-                            ${others.length > 0 ? `<select class="rb-add" title="Add a group to this block" onchange="addBlockGroup('${role.id}', ${i}, this.value)">
-                                <option value="">＋ Add group</option>
-                                ${others.map(g => `<option value="${g.id}">${escapeHTML(g.name)}${groupCoversBlock(g.id, b) ? '' : ' (shift does not cover it all)'}</option>`).join('')}
-                            </select>` : ''}
-                            ${Array.isArray(b.groups) ? `<button class="rb-reset" title="Go back to every group whose shift covers the block" onclick="resetBlockGroups('${role.id}', ${i})">Auto</button>` : ''}`;
+            const on = !!role.useGroups;
+            const needs = role.groupNeeds || {};
+            const total = (roleBlocks(role) || []).reduce((sum, b) => sum + b.need, 0);
+            const qualified = g => employees.filter(e => !isSupervisory(e) && e[role.prop] && getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
+            const rows = rotationGroups.map(g => {
+                const n = parseInt(needs[g.id]) || 0;
+                const have = qualified(g);
                 return `
                     <tr>
-                        <td><input type="time" value="${b.start}" aria-label="Block ${i + 1} start" onchange="updateRoleBlock('${role.id}', ${i}, 'start', this.value)"></td>
-                        <td><input type="time" value="${b.end}" aria-label="Block ${i + 1} end" onchange="updateRoleBlock('${role.id}', ${i}, 'end', this.value)"></td>
-                        <td><input type="number" min="0" value="${b.need}" aria-label="Block ${i + 1} people needed" onchange="updateRoleBlock('${role.id}', ${i}, 'need', this.value)"></td>
-                        <td>${groupCell}</td>
-                        <td><button class="role-btn btn-danger" title="Remove this block" onclick="removeRoleBlock('${role.id}', ${i})">✕</button></td>
+                        <td><strong>${escapeHTML(g.name)}</strong></td>
+                        <td class="rb-shift">${groupShiftText(g)}</td>
+                        <td><input type="number" min="0" value="${n}" aria-label="${escapeHTML(role.label)} from ${escapeHTML(g.name)}" onchange="updateRoleGroupNeed('${role.id}', '${g.id}', this.value)"></td>
+                        <td class="rb-shift${n > have ? ' bad' : ''}">${have} qualified this week${n > have ? ', fewer than needed' : ''}</td>
                     </tr>`;
             }).join('');
-            const total = (roleBlocks(role) || []).reduce((sum, b) => sum + b.need, 0);
             return `
                 <div class="role-blocks">
                     <div class="rb-head">
                         <label class="switch">
-                            <input type="checkbox" ${on ? 'checked' : ''} onchange="setRoleUseBlocks('${role.id}', this.checked)">
+                            <input type="checkbox" ${on ? 'checked' : ''} onchange="setRoleUseGroups('${role.id}', this.checked)">
                             <span class="switch-track"></span>
-                            <span>Staff ${escapeHTML(role.label)} by time of day</span>
+                            <span>Set how many ${escapeHTML(role.label)} come from each group</span>
                         </label>
                         ${on ? '' : `<button class="role-btn" title="Close" onclick="toggleRoleBlocksPanel('${role.id}')">✕</button>`}
                     </div>
-                    ${!on ? '<div class="rb-hint">Off: Required per day applies all day, and anyone qualified can be picked.</div>' : `
+                    ${!on ? '<div class="rb-hint">Off: Required per day can be filled from any group, whoever is fairest.</div>' : `
                     <table class="rb-table">
-                        <thead><tr><th>From</th><th>To</th><th>Needed</th><th>Who can fill it</th><th></th></tr></thead>
+                        <thead><tr><th>Group</th><th>Shift</th><th>How many</th><th></th></tr></thead>
                         <tbody>${rows}</tbody>
                     </table>
-                    <button class="role-btn" style="margin-top: 6px;" onclick="addRoleBlock('${role.id}')">＋ Add time block</button>
-                    <div class="rb-hint${problems.length > 0 ? ' bad' : ''}">${problems.length > 0 ? escapeHTML(problems.join(' ')) : `${total} ${total === 1 ? 'person' : 'people'} a day. Each is picked only from the groups listed for their block, and stays on ${escapeHTML(role.label)} all day.`}</div>`}
+                    <div class="rb-hint${total === 0 ? ' bad' : ''}">${total === 0 ? 'Set at least one group above 0, or nobody will be picked.' : `${total} ${total === 1 ? 'person' : 'people'} a day. Each place is filled only from its own group, and the fairest person in that group is picked.`}</div>`}
                 </div>`;
         }
 
-        // Turning it on for the first time starts with one block over the office's working day
-        function setRoleUseBlocks(id, on) {
+        // Turning it on for the first time spreads Required over the groups that have qualified people
+        function setRoleUseGroups(id, on) {
             const role = roles.find(r => r.id === id);
             if (!role) return;
-            role.useBlocks = !!on;
-            if (on && !(role.blocks || []).length) {
-                const starts = rotationGroups.map(g => g.start).filter(Boolean).sort();
-                const ends = rotationGroups.map(g => g.end).filter(Boolean).sort();
-                role.blocks = [{ start: starts[0] || '08:00', end: ends[ends.length - 1] || '17:00', need: Math.max(1, parseInt(role.req) || 1) }];
+            role.useGroups = !!on;
+            if (on && !roleBlocks(role)) {
+                const withPeople = rotationGroups.filter(g => employees.some(e => !isSupervisory(e) && e[role.prop] && getEmployeeActiveGroup(e, currentWeekNum) === g.id));
+                // The groups for everyone come first; groups for one title only if nobody else has qualified people
+                const general = withPeople.filter(g => !g.title);
+                const groups = general.length > 0 ? general : (withPeople.length > 0 ? withPeople : rotationGroups);
+                const req = Math.max(1, parseInt(role.req) || 1);
+                role.groupNeeds = {};
+                groups.forEach((g, i) => role.groupNeeds[g.id] = Math.floor(req / groups.length) + (i < req % groups.length ? 1 : 0));
             }
             if (!on) openBlockPanels.add(id);
             refreshAfterRoleChange();
         }
 
-        function updateRoleBlock(id, index, field, value) {
-            const role = roles.find(r => r.id === id);
-            const block = role && (role.blocks || [])[index];
-            if (!block) return;
-            if (field === 'need') block.need = Math.max(0, parseInt(value) || 0);
-            else if (value) block[field] = value;
-            refreshAfterRoleChange();
-        }
-
-        // A new block starts where the last one ends
-        function addRoleBlock(id) {
+        function updateRoleGroupNeed(id, groupId, value) {
             const role = roles.find(r => r.id === id);
             if (!role) return;
-            if (!role.blocks) role.blocks = [];
-            const last = role.blocks[role.blocks.length - 1];
-            const ends = rotationGroups.map(g => g.end).filter(Boolean).sort();
-            const end = ends[ends.length - 1] || '17:00';
-            const start = last && last.end < end ? last.end : (last ? last.start : '08:00');
-            role.blocks.push({ start: start, end: end, need: 1 });
-            refreshAfterRoleChange();
-        }
-
-        function removeRoleBlock(id, index) {
-            const role = roles.find(r => r.id === id);
-            if (!role || !role.blocks) return;
-            role.blocks.splice(index, 1);
-            if (role.blocks.length === 0) role.useBlocks = false;
+            if (!role.groupNeeds) role.groupNeeds = {};
+            role.groupNeeds[groupId] = Math.max(0, parseInt(value) || 0);
             refreshAfterRoleChange();
         }
 
@@ -5494,7 +5460,7 @@
                 return ['req', 'rot', 'brk'].map(field => {
                     const byBlocks = !admin && field === 'req' && id !== 'typing' && roleBlocks(cfg);
                     const value = byBlocks ? getRoleRules(cfg.name).req : parseInt(values[field]);
-                    return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="Set by the time blocks below"' : ''} oninput="${handler}('${id}', '${field}', this.value)">`;
+                    return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="Set by the group counts below"' : ''} oninput="${handler}('${id}', '${field}', this.value)">`;
                 }).join('');
             };
             const canEdit = role => admin || !isDefaultRole(role);
@@ -5512,7 +5478,7 @@
                     </label>`}`;
             const actions = role => `
                     <div class="role-actions">
-                        ${admin || role.secondary ? '' : `<button class="role-btn ${role.useBlocks ? 'tied' : ''}" title="Staff by time of day" onclick="toggleRoleBlocksPanel('${role.id}')">⏱</button>`}
+                        ${admin || role.secondary ? '' : `<button class="role-btn ${role.useGroups ? 'tied' : ''}" title="How many from each group" onclick="toggleRoleBlocksPanel('${role.id}')">👥</button>`}
                         ${canEdit(role) ? `<button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>` : ''}
                         ${canEdit(role) ? `<button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>` : ''}
                     </div>`;
@@ -5546,7 +5512,7 @@
                     ${actions(role)}
                 `;
                 listEl.appendChild(row);
-                if (!admin && (role.useBlocks || openBlockPanels.has(role.id))) listEl.insertAdjacentHTML('beforeend', roleBlocksHTML(role));
+                if (!admin && (role.useGroups || openBlockPanels.has(role.id))) listEl.insertAdjacentHTML('beforeend', roleBlocksHTML(role));
             });
 
             const typingRow = document.createElement('div');
@@ -5857,8 +5823,8 @@
                         secondary: !!r.secondary, drawFrom: Array.isArray(r.drawFrom) ? r.drawFrom : ['typing'], tickedOnly: !!r.tickedOnly, rotate: r.rotate !== false,
                         isDefault: r.isDefault, defaults: r.defaults, enabled: r.enabled !== false,
                         seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast,
-                        useBlocks: !!r.useBlocks,
-                        blocks: Array.isArray(r.blocks) ? r.blocks.filter(b => b).map(b => ({ start: String(b.start || ''), end: String(b.end || ''), need: Math.max(0, parseInt(b.need) || 0), ...(Array.isArray(b.groups) ? { groups: b.groups.map(String) } : {}) })) : []
+                        useGroups: !!r.useGroups,
+                        groupNeeds: r.groupNeeds && typeof r.groupNeeds === 'object' ? Object.fromEntries(Object.entries(r.groupNeeds).map(([g, n]) => [String(g), Math.max(0, parseInt(n) || 0)])) : {}
                     }));
                 normalizeRoleOrder();
             } else if (data.config) {
@@ -6106,15 +6072,15 @@
                 const poolSize = employees.filter(e => e[rules.toggleProp] && daysOutCount(e) < 5).length;
                 const restThreshold = getRestWaiveThreshold(rules, poolSize);
                 if (rules.blocks) {
-                    // Each place belongs to a block. Holders the supervisor assigned keep theirs, in a block their
-                    // shift covers if one is open; holders the scheduler picked must fit one or give it up.
+                    // Each place belongs to a group. Holders the supervisor assigned keep theirs, in their own
+                    // group's place if one is open; holders the scheduler picked must fit one or give it up.
                     const open = rules.blocks.flatMap(b => Array.from({ length: b.need }, () => b)).slice(0, needed);
                     const take = (emp, mustCover) => {
                         if (open.length === 0) return false;
                         let i = open.findIndex(b => shiftCoversBlock(emp, weekNum, b));
                         if (i < 0 && !mustCover) i = 0;
                         if (i < 0) return false;
-                        emp.weekBlock = { start: open[i].start, end: open[i].end, groups: blockGroupIds(open[i]) };
+                        emp.weekBlock = { group: open[i].group };
                         open.splice(i, 1);
                         return true;
                     };
@@ -6153,7 +6119,7 @@
 
             const appoint = (emp, vacancy, waiver = '') => {
                 emp.weekRole = vacancy.role;
-                emp.weekBlock = vacancy.block ? { start: vacancy.block.start, end: vacancy.block.end, groups: blockGroupIds(vacancy.block) } : null;
+                emp.weekBlock = vacancy.block ? { group: vacancy.block.group } : null;
                 emp.weekStation = '';
                 emp.weekWaiver = waiver;
                 emp.weekDaysOut = 0;
@@ -8456,8 +8422,8 @@
             ] },
             rosters: { tabs: [
                 { key: 'supervisor', label: 'Office Schedule', open: () => showPage('win-schedule') },
-                { key: 'employees', label: 'Employees', open: () => showPage('win-employees') },
-                { key: 'stations', label: 'Counters', open: () => showPage('win-config') },
+                { key: 'employees', label: 'Employee Cards', open: () => showPage('win-employees') },
+                { key: 'stations', label: 'Counter Cards', open: () => showPage('win-config') },
                 { key: 'calendar', label: 'Time Off & Office Calendar', open: clickOpener('btn-office-calendar') }
             ] },
             analytics: { tabs: [
@@ -8646,6 +8612,14 @@
                 svg += s.values.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.color}"><title>${escapeHTML(s.label)} · ${slotLabel(day.hours[i])}: ${round(v)} staff</title></circle>`).join('');
             });
             chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Staff on each assignment through the day">${svg}</svg>`;
+        }
+
+        // Title groups folded away on the Office Schedule (by title, '' for no title)
+        const collapsedScheduleGroups = new Set();
+
+        function toggleScheduleGroup(title) {
+            if (collapsedScheduleGroups.has(title)) collapsedScheduleGroups.delete(title); else collapsedScheduleGroups.add(title);
+            generateSchedule();
         }
 
         function renderHome() {
@@ -11283,6 +11257,8 @@
 
             empRows.forEach((row, i) => {
                 const heading = titleHeadingRow(employees.find(e => e.id === row.id), i > 0 ? employees.find(e => e.id === empRows[i - 1].id) : null, 10);
+                const groupTitle = titleOf(employees.find(e => e.id === row.id));
+                const groupCollapsed = collapsedScheduleGroups.has(groupTitle);
                 // The station has a column of its own, so the assignment shows only what the person is doing
                 const stationNumber = parseInt((row.pos.match(/Counter\s+(\d+)/i) || [])[1]);
                 const stationText = stationNumber ? (customCounterName(stationNumber) || `Counter ${stationNumber}`) : '';
@@ -11291,7 +11267,12 @@
                 const rowEmp = employees.find(e => e.id === row.id);
                 // Supervisory staff are listed only for their breaks and lunch
                 const tools = isSupervisory(rowEmp) ? '' : `<button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button><button class="ov-btn freeze-btn ${rowEmp.frozen ? 'active' : ''}" title="${rowEmp.frozen ? 'Frozen: keeps this assignment and station until unfrozen. Click to unfreeze.' : 'Freeze: keep this assignment and station until unfrozen'}" aria-pressed="${rowEmp.frozen ? 'true' : 'false'}" onclick="updateToggle('${row.id}', 'frozen', ${rowEmp.frozen ? 'false' : 'true'})">${rowEmp.frozen ? '🔒' : '🔓'}</button>${secondaryTagHTML(rowEmp)}`;
-                if (heading) tbody.insertAdjacentHTML('beforeend', heading);
+                if (heading) {
+                    // Click a title's heading to fold its people away; the count shows how many are hidden
+                    const count = empRows.filter(r => titleOf(employees.find(e => e.id === r.id)) === groupTitle).length;
+                    tbody.insertAdjacentHTML('beforeend', `<tr class="title-group-row sched-group-toggle${groupCollapsed ? ' collapsed' : ''}" tabindex="0" role="button" aria-expanded="${!groupCollapsed}" title="${groupCollapsed ? 'Show' : 'Hide'} this group" onclick="toggleScheduleGroup('${groupTitle}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleScheduleGroup('${groupTitle}'); }"><td colspan="10"><span class="sched-group-caret">${groupCollapsed ? '▸' : '▾'}</span><span class="title-group-label">${escapeHTML(TITLE_GROUP_NAMES[groupTitle])}</span> <span class="sched-group-count">${count}</span></td></tr>`);
+                }
+                if (groupCollapsed) return;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
@@ -11308,8 +11289,15 @@
                 tbody.appendChild(tr);
             });
 
-            counterStations.forEach(cntr => {
-                if (!occupiedCounters.has(cntr.id)) {
+            // Stations nobody is at today get a heading of their own, which folds away like the title groups
+            const emptyStations = counterStations.filter(cntr => !occupiedCounters.has(cntr.id));
+            const emptyKey = '__empty';
+            const emptyCollapsed = collapsedScheduleGroups.has(emptyKey);
+            if (emptyStations.length > 0) {
+                tbody.insertAdjacentHTML('beforeend', `<tr class="title-group-row sched-group-toggle empty-stations-row${emptyCollapsed ? ' collapsed' : ''}" tabindex="0" role="button" aria-expanded="${!emptyCollapsed}" title="${emptyCollapsed ? 'Show' : 'Hide'} this group" onclick="toggleScheduleGroup('${emptyKey}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleScheduleGroup('${emptyKey}'); }"><td colspan="10"><span class="sched-group-caret">${emptyCollapsed ? '▸' : '▾'}</span><span class="title-group-label">Empty Stations</span> <span class="sched-group-count">${emptyStations.length}</span></td></tr>`);
+            }
+            if (!emptyCollapsed) emptyStations.forEach(cntr => {
+                {
                     const isStationConfigured = Object.values(cntr.allowed).some(v => v === true);
                     const tr = document.createElement('tr');
                     
@@ -11714,7 +11702,7 @@
                 }
 
                 if (data.selectedOffice) {
-                    document.getElementById('office-select').value = data.selectedOffice;
+                    selectOffice(data.selectedOffice);
                 }
 
                 if (data.selectedDay) {
@@ -12088,7 +12076,7 @@
                 }
 
                 if (data.selectedOffice) {
-                    document.getElementById('office-select').value = data.selectedOffice;
+                    selectOffice(data.selectedOffice);
                 }
 
                 if (data.selectedDay) {
@@ -12385,6 +12373,8 @@
                         name: fullName,
                         // Sample titles: 2 supervisors, then LPS IIII, LPS III, LPS II and LPS I
                         title: idx % 32 === 0 ? 'Supervisor' : (idx % 16 === 8 ? 'LPS IIII' : (idx % 11 === 3 ? 'LPS III' : (idx % 5 === 1 ? 'LPS II' : 'LPS I'))),
+                        // Supervisors and LPS IIII are supervisory: on the schedule only for their breaks and lunch
+                        supervisory: idx % 32 === 0 || idx % 16 === 8,
                         breakGroup: groups[groupOrder.indexOf(idx) % 3],
                         outDays: outDaysByIdx[idx] || { mon: false, tue: false, wed: false, thu: false, fri: false },
                         plannedWeeks: plannedByIdx[idx] || {},
@@ -12653,16 +12643,25 @@
         }
 
         function setupOfficeHTML() {
-            const options = [...document.getElementById('office-select').options]
-                .map(o => `<option value="${escapeHTML(o.value)}" ${o.value === setupDraft.office ? 'selected' : ''}>${escapeHTML(o.textContent)}</option>`).join('');
+            if (!regionOfOffice(setupDraft.office)) setupDraft.office = DEFAULT_OFFICE.office;
+            const region = regionOfOffice(setupDraft.office);
             return `
                 <div class="setup-emoji">🏢</div>
                 <h1 id="setup-title">Select your office</h1>
-                <p class="setup-lead">Pick your office. Its name goes on every schedule and export.</p>
+                <p class="setup-lead">Pick your region, then your office. Its name goes on every schedule and export.</p>
+                <div class="setup-field">
+                    <label for="setup-region">Region</label>
+                    <select id="setup-region" onchange="setupPickRegion(this.value)">${regionOptionsHTML(region)}</select>
+                </div>
                 <div class="setup-field">
                     <label for="setup-office">Office</label>
-                    <select id="setup-office" onchange="setupDraft.office = this.value">${options}</select>
+                    <select id="setup-office" onchange="setupDraft.office = this.value">${officeOptionsHTML(region, setupDraft.office)}</select>
                 </div>`;
+        }
+
+        function setupPickRegion(region) {
+            setupDraft.office = REGION_OFFICES[region][0];
+            document.getElementById('setup-office').innerHTML = officeOptionsHTML(region, setupDraft.office);
         }
 
         function stepperHTML(id, value, field, min, max) {
@@ -12683,7 +12682,7 @@
                     <label for="setup-count">Number of employees</label>
                     ${stepperHTML('setup-count', setupDraft.count, 'count', 1, 500)}
                 </div>
-                <div class="setup-hint">Unsure of the exact number? Start with an estimate, you can update your team anytime in <strong>Rosters → Employees</strong>.</div>`;
+                <div class="setup-hint">Unsure of the exact number? Start with an estimate, you can update your team anytime in <strong>Schedule Management → Employee Cards</strong>.</div>`;
         }
 
         function setupNamesHTML() {
@@ -13017,7 +13016,7 @@
             const d = setupDraft;
             if (testModeActive) document.getElementById('btn-test-mode').click();
 
-            document.getElementById('office-select').value = d.office;
+            selectOffice(d.office);
 
             employees = [];
             inactiveEmployees = [];
