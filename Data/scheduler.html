@@ -3449,7 +3449,7 @@
                 </small>
                 <div class="ag-row ag-presets">
                     <span class="ag-caption">Presets</span>
-                    <select id="appt-preset-select" title="Saved sets of groups, weights and no-show rates"></select>
+                    <select id="appt-preset-select" title="This office's saved sets of groups, weights and no-show rates. They are saved and exported with the office."></select>
                     <button id="btn-appt-preset-load" style="background-color: var(--primary);">Load</button>
                     <button id="btn-appt-preset-save" style="background-color: #059669;">Save as Preset</button>
                     <button id="btn-appt-preset-delete" class="btn-danger">Delete</button>
@@ -5233,6 +5233,37 @@
             return counterName(cntr);
         }
 
+        // ---- Counter notes ----
+        // A counter can have a public note (cntr.publicNotes), which goes out with whoever is at that counter on the
+        // Employee View and the exports, and a private one (cntr.privateNotes), shown only on the Office Schedule.
+        function counterOfPosition(pos) {
+            const match = String(pos || '').match(/Counter\s+(\d+)/i);
+            return match ? counterStations.find(c => c.number === parseInt(match[1])) || null : null;
+        }
+
+        // Notes are labelled by where they come from, so a person's own note and their counter's can be told apart:
+        // "Counter note (Counter 5): Printer jams" and "Employee note: Certified trainer". '' when there is none.
+        function counterNoteText(cntr, kind) {
+            const note = cntr ? String(cntr[kind] || '').trim() : '';
+            return note ? `Counter note (${counterName(cntr)}): ${note}` : '';
+        }
+
+        function employeeNoteText(emp, kind) {
+            const note = emp ? String(emp[kind] || '').trim() : '';
+            return note ? `Employee note: ${note}` : '';
+        }
+
+        function joinNotes(...notes) {
+            return notes.filter(Boolean).join(' · ');
+        }
+
+        function updateCounterNote(id, kind, value) {
+            const cntr = counterStations.find(c => c.id === id);
+            if (!cntr || !['publicNotes', 'privateNotes'].includes(kind)) return;
+            cntr[kind] = String(value).trim();
+            generateSchedule();
+        }
+
         // The name to show for station number n when it differs from "Counter n"; null when it does not
         function customCounterName(number) {
             const cntr = counterStations.find(c => c.number === number);
@@ -5347,6 +5378,14 @@
                         <div class="counter-seats-group counter-name-edit">
                             <div class="counter-seats-title">Name:</div>
                             <input type="text" maxlength="40" placeholder="${escapeHTML(cntr.label || `Counter ${cntr.number}`)}" title="The name shown on every schedule. Leave blank for the standard name." value="${escapeHTML(cntr.name || '')}" onchange="updateCounterName('${cntr.id}', this.value)">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 6px;">
+                            <label style="font-size: 0.75rem; color: #0284c7;">Public Notes (published with whoever is at this counter):</label>
+                            <input type="text" placeholder="Public counter note..." value="${escapeHTML(cntr.publicNotes || '')}" onchange="updateCounterNote('${cntr.id}', 'publicNotes', this.value)">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label style="font-size: 0.75rem; color: #b45309;">Private Notes (Office Schedule only, never published):</label>
+                            <input type="text" placeholder="Private counter note..." value="${escapeHTML(cntr.privateNotes || '')}" onchange="updateCounterNote('${cntr.id}', 'privateNotes', this.value)">
                         </div>
                         <div class="counter-seats-group">
                             <div class="counter-seats-title">Primary assignment:</div>
@@ -6038,7 +6077,8 @@
                 const savedAppointments = data.config.appointments || {};
                 if (Array.isArray(savedAppointments.groups)) appointmentGroups = cleanAppointmentNodes(savedAppointments.groups, 1);
                 if (savedAppointments.split) appointmentSplit = savedAppointments.split === 'time' ? 'time' : 'count';
-                if (Array.isArray(savedAppointments.presets)) mergeAppointmentPresets(savedAppointments.presets);
+                // The office's own presets replace whatever was there
+                appointmentPresets = cleanAppointmentPresets(savedAppointments.presets);
                 DAYS_MAP.forEach(d => {
                     const saved = (savedAppointments.hours || {})[d.key];
                     if (saved) appointmentHours[d.key] = cleanHourDay(saved);
@@ -6255,8 +6295,12 @@
             const restLeft = (e, v) => getRestRemaining(e, v.role, v.rules, v.restThreshold);
             const isReady = (e, v) => isFree(e) && e[v.rules.toggleProp] && daysOutCount(e) <= 2 && restLeft(e, v) <= 0 && isUnderDutyLimit(e) && shiftCoversBlock(e, weekNum, v.block);
 
-            // Fairness order: longest since holding a weekly position, then fewest duty days overall, then longest since this role
+            // People who cannot type have nothing else to do if they miss out, so they come first for any
+            // assignment they are ticked for. Among the rest, fairness order: longest since holding a weekly
+            // position, then fewest duty days overall, then longest since this role.
+            const cannotType = e => e.typing === false;
             const byFairness = role => (a, b) => {
+                if (cannotType(a) !== cannotType(b)) return cannotType(a) ? -1 : 1;
                 const heldA = a.shiftsSinceHeld || 0;
                 const heldB = b.shiftsSinceHeld || 0;
                 if (heldA !== heldB) return heldB - heldA;
@@ -6355,6 +6399,23 @@
                     waiver.push(`⚠️ Fairness Assignment Limiter Waived: ${formatDisplayName(emp.name)} holds ${vacancy.role} this week with ${getRecentAuxCount(emp)} assignment day(s) in the last ${DUTY_WINDOW_DAYS - 1} days. No one under the limit was available.`);
                 }
                 appoint(emp, vacancy, waiver.join(' '));
+            });
+
+            // Anyone who cannot type and still has no assignment takes one they are ticked for from someone who can
+            // type, so nobody is left with nothing to do. Only holders the scheduler picked give way, never one a
+            // supervisor assigned or froze, and the rest period is set aside, as Unassigned all week is worse.
+            employees.filter(e => cannotType(e) && isFree(e)).forEach(emp => {
+                const holder = employees.find(h => {
+                    if (!h.weekRole || h.weekDuty || h.frozen || cannotType(h) || isSupervisory(h)) return false;
+                    const rules = getRoleRules(h.weekRole);
+                    if (!rules || !emp[rules.toggleProp]) return false;
+                    return !h.weekBlock || shiftCoversBlock(emp, weekNum, { group: h.weekBlock.group });
+                });
+                if (!holder) return;
+                const role = holder.weekRole;
+                const block = holder.weekBlock;
+                releaseWeekRole(holder);
+                appoint(emp, { role: role, block: block });
             });
 
             // Stations for the week: frozen and fixed stations are reserved, existing stations are kept,
@@ -6502,8 +6563,10 @@
             }
 
             // Cover order: longest since any specialty duty, then fewest duty days overall, then longest since this role
+            // People who cannot type come first: without an assignment they would be Unassigned for the day
             function getPrioritizedCandidates(role) {
                 return [...availableEmps].sort((a, b) => {
+                    if ((a.typing === false) !== (b.typing === false)) return a.typing === false ? -1 : 1;
                     const sinceA = a.shiftsSinceAnyAux || 0;
                     const sinceB = b.shiftsSinceAnyAux || 0;
                     if (sinceA !== sinceB) return sinceB - sinceA;
@@ -6661,7 +6724,14 @@
                 const coverGroup = slot.outHolder ? getEmployeeActiveGroup(slot.outHolder, weekNum) : null;
                 const byRestLeft = (a, b) => restRemaining(a, slot.role, slot.rules) - restRemaining(b, slot.role, slot.rules);
 
-                let emp = ready.find(e => getEmployeeActiveGroup(e, weekNum) === coverGroup) || ready[0];
+                // Someone who cannot type covers before anyone who can, even if their rest or the duty limit has
+                // to be set aside; among the rest, the absent holder's own group is preferred
+                const cannotType = e => e.typing === false;
+                const nonTypists = qualified.filter(cannotType);
+                const inGroup = list => list.find(e => getEmployeeActiveGroup(e, weekNum) === coverGroup) || list[0];
+                let emp = inGroup(ready.filter(cannotType));
+                if (!emp && nonTypists.length > 0) emp = [...nonTypists].sort((a, b) => byRestLeft(a, b) || getRecentAuxCount(a) - getRecentAuxCount(b))[0];
+                if (!emp) emp = inGroup(ready);
                 if (!emp) emp = qualified.filter(isUnderDutyLimit).sort(byRestLeft)[0];
                 if (!emp) emp = [...qualified].sort((a, b) => byRestLeft(a, b) || getRecentAuxCount(a) - getRecentAuxCount(b))[0];
                 if (!emp) return;
@@ -6877,29 +6947,39 @@
         // ---- The swap sets on the Settings page ----
 
         function renderLunchSwapRules() {
-            const choices = lunchSwapChoices();
-            const box = document.getElementById('settings-lunch-swaps');
-            box.innerHTML = lunchSwapRules.length === 0
+            document.getElementById('settings-lunch-swaps').innerHTML = lunchSwapEditorHTML(lunchSwapRules, lunchSwapChoices(),
+                { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule' });
+        }
+
+        // The swap list, for Settings and for setup. choices: the assignments a side can hold. handlers: the names of
+        // the functions a change calls, (ruleId, side, positionId, on), (ruleId, time) and (ruleId).
+        function lunchSwapEditorHTML(rules, choices, handlers) {
+            const valid = new Set(choices.map(c => c.id));
+            const sideText = side => {
+                const labels = choices.filter(c => side.includes(c.id)).map(c => c.label);
+                return labels.length === 0 ? 'nothing yet' : labels.join(' + ');
+            };
+            return rules.length === 0
                 ? '<div class="oc-none">No swaps set up. Add one to have people trade places after lunch.</div>'
-                : lunchSwapRules.map((rule, i) => {
-                    const sides = lunchSwapSides(rule);
+                : rules.map((rule, i) => {
+                    const sides = rule.sides.map(side => side.filter(id => valid.has(id)));
                     const sideHTML = s => `
                         <div class="swap-side">
                             <div class="ag-caption">${s === 0 ? 'These assignments' : 'swap with these'}</div>
                             ${choices.map(c => {
                                 const onOther = sides[1 - s].includes(c.id);
-                                return `<label class="ag-chip${onOther ? ' swap-chip-off' : ''}" ${onOther ? 'title="Already on the other side"' : ''}><input type="checkbox" ${sides[s].includes(c.id) ? 'checked' : ''} ${onOther ? 'disabled' : ''} onchange="toggleLunchSwapPosition('${rule.id}', ${s}, '${c.id}', this.checked)"> ${escapeHTML(c.label)}</label>`;
+                                return `<label class="ag-chip${onOther ? ' swap-chip-off' : ''}" ${onOther ? 'title="Already on the other side"' : ''}><input type="checkbox" ${sides[s].includes(c.id) ? 'checked' : ''} ${onOther ? 'disabled' : ''} onchange="${handlers.toggle}('${rule.id}', ${s}, '${c.id}', this.checked)"> ${escapeHTML(c.label)}</label>`;
                             }).join('')}
                         </div>`;
                     return `
                         <div class="swap-rule">
                             <div class="swap-rule-head">
-                                <strong style="flex: 1;">${i + 1}. ${escapeHTML(lunchSwapSideText(sides[0]))} ⇄ ${escapeHTML(lunchSwapSideText(sides[1]))}</strong>
+                                <strong style="flex: 1;">${i + 1}. ${escapeHTML(sideText(sides[0]))} ⇄ ${escapeHTML(sideText(sides[1]))}</strong>
                                 <label class="swap-time" title="When they trade places. Leave blank to swap when each person's lunch ends.">
-                                    When <input type="time" value="${rule.time || ''}" onchange="setLunchSwapTime('${rule.id}', this.value)">
+                                    When <input type="time" value="${rule.time || ''}" onchange="${handlers.time}('${rule.id}', this.value)">
                                     <span class="ag-caption">${rule.time ? '' : '(after lunch)'}</span>
                                 </label>
-                                <button class="ag-icon ag-remove" title="Remove this swap" onclick="removeLunchSwapRule('${rule.id}')">✕</button>
+                                <button class="ag-icon ag-remove" title="Remove this swap" onclick="${handlers.remove}('${rule.id}')">✕</button>
                             </div>
                             <div class="swap-sides">${sideHTML(0)}<span class="swap-arrow">⇄</span>${sideHTML(1)}</div>
                         </div>`;
@@ -7019,8 +7099,9 @@
                     lunchText: breakInfo ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
                     pmText: breakInfo ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
                     breakTimes: breakInfo ? { am: timeToMinutes(breakInfo.am), lunch: timeToMinutes(breakInfo.lunch), pm: timeToMinutes(breakInfo.pm) } : null,
-                    publicNotes: emp.publicNotes || '',
-                    privateNotes: emp.privateNotes || ''
+                    // The notes of the counter they are at today go with them
+                    publicNotes: joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes')),
+                    privateNotes: joinNotes(employeeNoteText(emp, 'privateNotes'), counterNoteText(counterOfPosition(pos), 'privateNotes'))
                 };
             });
         }
@@ -9715,8 +9796,9 @@
         document.getElementById('btn-appt-hours-copy').addEventListener('click', () => copyMondayHours('office'));
 
         // ---- Presets: named copies of the groups, weights, no-show rates, the split and the groups' own curves ----
-        // Kept in this browser, so every schedule file can use them, and saved inside each schedule file too.
-        // The curve for everything is left out: it belongs to the office, not to a set of groups.
+        // They belong to the office: saved and exported with it, so whoever opens its file has them too, and replaced
+        // when another office is opened. The curve for everything is left out: it is not part of a set of groups.
+        // Older versions kept presets in the browser under PRESETS_STORAGE_KEY; they are moved into the office once.
         const PRESETS_STORAGE_KEY = 'swift_appointment_presets';
 
         function cleanAppointmentPresets(list) {
@@ -9729,22 +9811,18 @@
             }));
         }
 
-        let appointmentPresets = (() => {
-            try { return cleanAppointmentPresets(JSON.parse(localStorage.getItem(PRESETS_STORAGE_KEY) || '[]')); } catch (e) { return []; }
-        })();
+        let appointmentPresets = [];
 
-        function storeAppointmentPresets() {
-            // Test Mode's presets go when it is switched off, so they are not kept in the browser
-            if (testModeActive) return;
-            try { localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(appointmentPresets)); } catch (e) { /* storage blocked */ }
-        }
-
-        // Presets in a loaded file are added to the ones already here; one with the same name is replaced
-        function mergeAppointmentPresets(list) {
-            cleanAppointmentPresets(list).forEach(preset => {
-                appointmentPresets = appointmentPresets.filter(p => p.name.toLowerCase() !== preset.name.toLowerCase()).concat(preset);
+        // Presets kept in the browser by an older version join the office that is open when the app starts, then the
+        // browser's copy is removed, so they are not carried into other offices
+        function adoptBrowserPresets() {
+            let kept = [];
+            try { kept = cleanAppointmentPresets(JSON.parse(localStorage.getItem(PRESETS_STORAGE_KEY) || '[]')); } catch (e) { kept = []; }
+            kept.forEach(preset => {
+                if (!appointmentPresets.some(p => p.name.toLowerCase() === preset.name.toLowerCase())) appointmentPresets.push(preset);
             });
-            storeAppointmentPresets();
+            try { localStorage.removeItem(PRESETS_STORAGE_KEY); } catch (e) { /* storage blocked */ }
+            if (kept.length > 0) saveToBrowser();
         }
 
         function renderAppointmentPresets() {
@@ -9768,7 +9846,6 @@
             Object.keys(appointmentTaper).forEach(id => { if (id !== TAPER_EVERYTHING) taper[id] = appointmentTaper[id]; });
             const preset = JSON.parse(JSON.stringify({ name: name, groups: appointmentGroups, split: appointmentSplit, taper: taper, taperSlots: SLOT_MINUTES }));
             appointmentPresets = appointmentPresets.filter(p => p !== existing).concat(preset);
-            storeAppointmentPresets();
             renderAppointmentPresets();
             document.getElementById('appt-preset-select').value = name;
         });
@@ -9797,7 +9874,6 @@
             const name = document.getElementById('appt-preset-select').value;
             if (!name || !confirm(`Delete the preset "${name}"? The groups in use now are not changed.`)) return;
             appointmentPresets = appointmentPresets.filter(p => p.name !== name);
-            storeAppointmentPresets();
             renderAppointmentPresets();
         });
 
@@ -11091,6 +11167,14 @@
                 notes.push(`${d.label} ${formatClock(off.start)}–${formatClock(off.end)}: ${spec.type === 'alt' ? absenceLabel(spec) : 'Time off'}`);
             }));
 
+            // The public notes of the counters they are at this week
+            const counterNotes = new Set();
+            DAYS_MAP.forEach((d, i) => {
+                const note = weekDays[i] ? counterNoteText(counterOfPosition(weekDays[i][emp.id]), 'publicNotes') : '';
+                if (note) counterNotes.add(note);
+            });
+            counterNotes.forEach(note => notes.push(note));
+
             const otherDays = {};
             worked.filter(d => d.text !== main).forEach(d => {
                 if (!otherDays[d.text]) otherDays[d.text] = [];
@@ -11206,7 +11290,7 @@
                     </td>`;
                 });
 
-                if (showGeneralNotes) rowHTML += `<td>${escapeHTML(emp.publicNotes || '')}</td>`;
+                if (showGeneralNotes) rowHTML += `<td>${escapeHTML(employeeNoteText(emp, 'publicNotes'))}</td>`;
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = rowHTML;
@@ -11480,8 +11564,8 @@
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--border);">-</td>
-                            <td style="color: var(--text-muted); font-size: 0.85rem;">Station Offline</td>
-                            <td></td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">${escapeHTML(joinNotes('Station Offline', counterNoteText(cntr, 'publicNotes')))}</td>
+                            <td style="color: #b45309; font-size: 0.85rem;">${escapeHTML(counterNoteText(cntr, 'privateNotes'))}</td>
                         `;
                     } else {
                         tr.innerHTML = `
@@ -11493,8 +11577,8 @@
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--border);">-</td>
                             <td style="color: var(--border);">-</td>
-                            <td style="color: var(--text-muted); font-size: 0.85rem;">Unstaffed Station</td>
-                            <td></td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">${escapeHTML(joinNotes('Unstaffed Station', counterNoteText(cntr, 'publicNotes')))}</td>
+                            <td style="color: #b45309; font-size: 0.85rem;">${escapeHTML(counterNoteText(cntr, 'privateNotes'))}</td>
                         `;
                     }
                     tbody.appendChild(tr);
@@ -11684,7 +11768,7 @@
                     breakInfo ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
                     breakInfo ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
                     breakInfo ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
-                    emp.publicNotes || ''
+                    joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes'))
                 ]);
             });
 
@@ -11739,7 +11823,7 @@
                     row.push(grp === '-' ? grp : rotationGroupName(grp));
                 });
 
-                row.push(emp.publicNotes || '');
+                row.push(employeeNoteText(emp, 'publicNotes'));
                 rows.push(row);
             });
 
@@ -12232,9 +12316,41 @@
         });
 
         // PARSE & APPLY JSON STATE HELPER
+        // Puts every office setting back to how a new office starts, so a file that is opened never inherits anything
+        // from the office that was open before (or from what the browser kept): whatever the file does not hold
+        // starts blank instead. Appointment presets are a shared library and are not touched.
+        function resetOfficeState() {
+            if (testModeActive) document.getElementById('btn-test-mode').click();
+            employees = [];
+            inactiveEmployees = [];
+            counterStations = [];
+            roles = [];
+            typingConfig = { req: -1, rot: -1, brk: -1 };
+            calendarEvents = {};
+            dutyLog = {};
+            activeAssignments = {};
+            stateHistoryStack = [];
+            lunchSwapRules = [];
+            document.getElementById('cfg-lunch-swap').checked = true;
+            document.getElementById('cfg-max-aux-week').value = 5;
+            rotationGroups = defaultRotationGroups();
+            syncRotationGroups();
+            [roadTestHours, cdlTestHours, appointmentHours].forEach(table => DAYS_MAP.forEach(d => table[d.key] = { start: '', end: '' }));
+            transactionTimes = { short: '', long: '', roadTestC: '', roadTestCDL: '' };
+            appointmentGroups = defaultAppointmentGroups();
+            appointmentSplit = 'count';
+            breakMinutes = { am: 15, lunch: 60, pm: 15 };
+            appointmentTaper = { [TAPER_EVERYTHING]: blankTaperSet({}) };
+            appointmentPresets = [];
+            collapsedScheduleGroups.clear();
+        }
+
         function parseAndApplyJSONState(jsonText) {
             try {
                 const data = JSON.parse(jsonText);
+                // Only a schedule file clears what is open; anything else is turned away with nothing changed
+                if (!data || typeof data !== 'object' || (!Array.isArray(data.employees) && !data.config)) throw new Error('Not a schedule file');
+                resetOfficeState();
 
                 if (data.currentWeekNum !== undefined) {
                     currentWeekNum = data.currentWeekNum;
@@ -12291,6 +12407,8 @@
                         if (emp.testing === undefined) emp.testing = false;
                         if (emp.frozen === undefined) emp.frozen = false;
                         if (emp.frozenPosition === undefined) emp.frozenPosition = '';
+                        if (!emp.history || typeof emp.history !== 'object') emp.history = {};
+                        if (!emp.shiftsSinceLastAux || typeof emp.shiftsSinceLastAux !== 'object') emp.shiftsSinceLastAux = {};
                         if (emp.breakGroup === undefined) emp.breakGroup = 'A';
                         return emp;
                     });
@@ -12658,13 +12776,14 @@
             { key: 'hours', label: 'Hours' },
             { key: 'shifts', label: 'Shifts' },
             { key: 'roles', label: 'Assignments' },
+            { key: 'swaps', label: 'Swaps' },
             { key: 'count', label: 'Team size' },
             { key: 'names', label: 'Names' },
             { key: 'permissions', label: 'Permissions' },
             { key: 'counterCount', label: 'Counters' },
             { key: 'counters', label: 'Counter rules' }
         ];
-        // -1 = the welcome screen, 0 to 8 = the steps, SETUP_STEPS.length = the finish screen
+        // -1 = the welcome screen, 0 to 9 = the steps, SETUP_STEPS.length = the finish screen
         let setupStep = -1;
         let setupDraft = null;
         let setupError = '';
@@ -12685,7 +12804,9 @@
                 hours: setupHoursFrom(appointmentHours, true),
                 roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupHoursFrom(roadTestHours, false),
                 cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupHoursFrom(cdlTestHours, false),
-                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === '')))
+                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === ''))),
+                // Swaps start blank, whatever the office had
+                swaps: []
             };
         }
 
@@ -12781,7 +12902,7 @@
 
             fitSetupLists();
             const html = finishing ? setupFinishHTML() : ({
-                office: setupOfficeHTML, hours: setupHoursHTML, shifts: setupShiftsHTML, roles: setupRolesHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
+                office: setupOfficeHTML, hours: setupHoursHTML, shifts: setupShiftsHTML, roles: setupRolesHTML, swaps: setupSwapsHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
                 counterCount: setupCounterCountHTML, counters: setupCountersHTML
             })[SETUP_STEPS[setupStep].key]();
             body.innerHTML = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
@@ -12950,7 +13071,7 @@
                     <button class="setup-choice featured" onclick="setupBegin()">
                         <span class="setup-choice-icon">🚀</span>
                         <strong>Begin initial setup</strong>
-                        <span>Nine quick steps to configure your office, hours, shifts, team, roles, and counters.</span>
+                        <span>Ten quick steps to configure your office, hours, shifts, assignments, swaps, team, and counters.</span>
                     </button>
                 </div>
                 <p class="setup-lead" style="margin: 18px 0 0; font-size: 0.85rem;">Just looking around? <button class="setup-link" onclick="setupTry()">Explore with a sample office</button></p>`;
@@ -13045,6 +13166,48 @@
                     ${yesNoHTML('cdl')}
                     ${d.cdl ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are CDL road tests given?</div>${setupHoursTableHTML('cdlHours')}</div>` : ''}
                 </div>`;
+        }
+
+        // ---- Swaps step: after-lunch swaps between the assignments just set up ----
+        function setupSwapChoices() {
+            return [{ id: TYPING_POSITION, label: 'Typing' }].concat(setupPrimaryRoles().map(r => ({ id: r.id, label: r.label })));
+        }
+
+        function setupSwapsHTML() {
+            return `
+                <div class="setup-emoji">⇄</div>
+                <h1 id="setup-title">Assignment swaps</h1>
+                <p class="setup-lead">Does your office have people trade assignments partway through the day? In a swap, people in the assignments on one side trade places, one for one, with people on the other side: after their lunch, or at a set time. This is optional; skip it if your office has none.</p>
+                <div id="setup-swaps">${lunchSwapEditorHTML(setupDraft.swaps, setupSwapChoices(), { toggle: 'setupToggleSwap', time: 'setupSwapTime', remove: 'setupRemoveSwap' })}</div>
+                <button type="button" class="setup-secondary" style="margin-top: 8px;" onclick="setupAddSwap()">＋ Add swap</button>`;
+        }
+
+        function setupAddSwap() {
+            setupDraft.swaps.push({ id: newAppointmentId(), time: '', sides: [[], []] });
+            setupError = '';
+            renderSetup();
+        }
+
+        function setupToggleSwap(ruleId, sideIdx, positionId, on) {
+            const rule = setupDraft.swaps.find(r => r.id === ruleId);
+            if (!rule) return;
+            rule.sides[sideIdx] = rule.sides[sideIdx].filter(id => id !== positionId);
+            if (on) rule.sides[sideIdx].push(positionId);
+            setupError = '';
+            renderSetup();
+        }
+
+        function setupSwapTime(ruleId, value) {
+            const rule = setupDraft.swaps.find(r => r.id === ruleId);
+            if (!rule) return;
+            rule.time = value || '';
+            renderSetup();
+        }
+
+        function setupRemoveSwap(ruleId) {
+            setupDraft.swaps = setupDraft.swaps.filter(r => r.id !== ruleId);
+            setupError = '';
+            renderSetup();
         }
 
         // ---- Shifts step ----
@@ -13210,7 +13373,7 @@
             return `
                 <div class="setup-emoji">✅</div>
                 <h1 id="setup-title">Permissions</h1>
-                <p class="setup-lead">Select the roles each employee is qualified to perform.</p>
+                <p class="setup-lead">Select the roles each employee is qualified to perform. Supervisory staff are never given an assignment, so they can be left with nothing ticked.</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table">
                         <thead><tr><th>Employee</th>${cols.map(c => `
@@ -13220,7 +13383,7 @@
                         <tbody>
                             ${setupDraft.people.map((p, i) => `
                                 <tr>
-                                    <td style="white-space: nowrap;"><strong>${escapeHTML(p.last)}, ${escapeHTML(p.first)}</strong> <span class="ag-caption">${escapeHTML(p.title)}</span></td>
+                                    <td style="white-space: nowrap;"><strong>${escapeHTML(p.last)}, ${escapeHTML(p.first)}</strong> <span class="ag-caption">${escapeHTML(p.title)}</span>${p.supervisory ? ' <span class="ag-caption" title="Supervisory staff are never given an assignment, so nothing needs to be ticked">· Supervisory, none needed</span>' : ''}</td>
                                     ${cols.map(c => `<td class="center"><input type="checkbox" ${p.perms[c.prop] ? 'checked' : ''} onchange="setupDraft.people[${i}].perms['${c.prop}'] = this.checked"></td>`).join('')}
                                 </tr>`).join('')}
                         </tbody>
@@ -13535,6 +13698,11 @@
 
         function setupValidate() {
             const key = setupStep < SETUP_STEPS.length ? SETUP_STEPS[setupStep].key : '';
+            if (key === 'swaps') {
+                const valid = new Set(setupSwapChoices().map(c => c.id));
+                const half = setupDraft.swaps.findIndex(rule => rule.sides.some(side => !side.some(id => valid.has(id))));
+                if (half !== -1) return `Swap ${half + 1} needs at least one assignment on each side. Tick some, or remove it with ✕.`;
+            }
             if (key === 'shifts') {
                 const shifts = setupShiftsError();
                 if (shifts) return shifts;
@@ -13559,7 +13727,8 @@
                 if (missing.length > 0) return `Add a last and first name for row${missing.length > 1 ? 's' : ''} ${missing.slice(0, 12).join(', ')}${missing.length > 12 ? '…' : ''}.`;
             }
             if (key === 'permissions') {
-                const none = setupDraft.people.filter(p => !Object.values(p.perms).some(Boolean));
+                // Supervisory people are never given an assignment, so they need nothing ticked
+                const none = setupDraft.people.filter(p => !p.supervisory && !Object.values(p.perms).some(Boolean));
                 if (none.length > 0) return `${none.map(p => `${p.last}, ${p.first}`).slice(0, 5).join('; ')}${none.length > 5 ? '…' : ''} ${none.length === 1 ? 'has' : 'have'} nothing ticked. Tick at least Typing so they can be scheduled.`;
             }
             if (key === 'roles') {
@@ -13667,7 +13836,10 @@
             roles = JSON.parse(JSON.stringify(d.roles));
             normalizeRoleOrder();
             const roleIds = new Set(roles.map(r => r.id));
-            lunchSwapRules = lunchSwapRules.map(rule => ({ ...rule, sides: rule.sides.map(side => side.filter(id => id === TYPING_POSITION || roleIds.has(id))) }));
+            // The swaps are the ones from the Swaps step; with any set up, after-lunch swaps are switched on
+            lunchSwapRules = cleanLunchSwapRules(JSON.parse(JSON.stringify(d.swaps)))
+                .map(rule => ({ ...rule, sides: rule.sides.map(side => side.filter(id => id === TYPING_POSITION || roleIds.has(id))) }));
+            if (lunchSwapRules.length > 0) document.getElementById('cfg-lunch-swap').checked = true;
 
             employees = [];
             inactiveEmployees = [];
@@ -13732,11 +13904,14 @@
             delete box.dataset.onTheHour;
         });
 
-        if (!loadSavedState()) {
+        const officeLoaded = loadSavedState();
+        if (!officeLoaded) {
             sortAndRenderEmployees();
             sortAndRenderCounters();
             generateSchedule();
         }
+        // With no office saved yet, old browser presets wait for one rather than saving an empty office
+        if (officeLoaded) adoptBrowserPresets();
         // The app opens on Home, behind the welcome screen
         openHome();
         showWelcome();
