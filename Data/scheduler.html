@@ -239,6 +239,8 @@
         .setup-celebrate { position: relative; height: 200px; margin: -6px 0 6px; display: flex; justify-content: center; align-items: flex-end; }
         .setup-fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
         .setup-wizard { position: relative; width: 180px; height: 180px; image-rendering: pixelated; }
+        .setup-hours input[type="time"] { width: 100%; min-width: 120px; }
+        .setup-expert { color: #f59e0b; font-style: italic; }
         .setup-emoji {
             font-size: 2.6rem;
             line-height: 1;
@@ -3867,8 +3869,8 @@
                 <summary>Import / Add Names</summary>
                 <div class="collapsible-content">
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label for="import-names">Names List (one person per line: Last, First)</label>
-                        <textarea id="import-names" placeholder="Smith, Alice&#10;Jones, Bob&#10;Brown, Charlie"></textarea>
+                        <label for="import-names">Names List (one person per line: Last, First or Last, First, Role)</label>
+                        <textarea id="import-names" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie"></textarea>
                         <button id="btn-import-emp" style="margin-top: 6px; width: 100%;">Add to Roster</button>
                     </div>
                 </div>
@@ -4174,6 +4176,7 @@
                 title: EMPLOYEE_TITLES.includes(LEGACY_TITLES[g.title] || g.title) ? (LEGACY_TITLES[g.title] || g.title) : (g.title ? null : ''),
                 name: String(g.name || 'Group'),
                 rotating: g.rotating !== false,
+                needsExpert: !!g.needsExpert,
                 start: g.start || '', end: g.end || '',
                 am: clockTo24(g.am) ? g.am : '9:00 AM',
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
@@ -4334,30 +4337,78 @@
             }
         });
 
+        // ---- Pasted name lists ----
+        // One person per line: "Last,First" or "Last,First,Role", spaces after the commas ignored. The role is a
+        // title (LPS I to LPS IIII or Supervisor; "LPS 2", "LPS2" and "LPS IV" also work) or the name of an
+        // assignment, which ticks the person for it. More roles can follow, each after another comma, and
+        // "Supervisory" on its own (e.g. "Last, First, Supervisor, Supervisory") marks the person supervisory.
+        function titleFromText(text) {
+            const plain = String(text || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (!plain) return null;
+            const exact = EMPLOYEE_TITLES.find(t => t.toLowerCase() === plain);
+            if (exact) return exact;
+            if (/^(supervisor|supervisors|supv|sup)$/.test(plain)) return 'Supervisor';
+            const lps = plain.match(/^lps ?(i{1,4}|iv|[1-4])$/);
+            if (!lps) return null;
+            const level = { i: 1, ii: 2, iii: 3, iiii: 4, iv: 4 }[lps[1]] || parseInt(lps[1]);
+            return ['LPS I', 'LPS II', 'LPS III', 'LPS IIII'][level - 1];
+        }
+
+        // roleList: the assignments a role can name. Returns null for a line that is not at least "Last, First",
+        // else { last, first, title (null if none given), props: [assignment props], unknown: [roles not matched] }
+        function parseRosterLine(line, roleList) {
+            const parts = String(line).split(',').map(part => part.trim().replace(/\s+/g, ' '));
+            if (parts.length < 2 || !parts[0] || !parts[1]) return null;
+            const result = { last: parts[0], first: parts[1], title: null, supervisory: false, props: [], unknown: [] };
+            parts.slice(2).filter(Boolean).forEach(text => {
+                if (/^supervisory$/i.test(text)) {
+                    result.supervisory = true;
+                    return;
+                }
+                const title = titleFromText(text);
+                const role = !title && roleList.find(r => r.name.toLowerCase() === text.toLowerCase() || r.label.toLowerCase() === text.toLowerCase());
+                if (title) result.title = title;
+                else if (role) result.props.push(role.prop);
+                else result.unknown.push(text);
+            });
+            return result;
+        }
+
+        function unknownRolesText(lines) {
+            return `These roles were not recognized, so those people kept the usual title:\n\n${lines.join('\n')}\n\nUse LPS I, LPS II, LPS III, LPS IIII or Supervisor, or the name of an assignment.`;
+        }
+
         // Import Names Handler
         document.getElementById('btn-import-emp').addEventListener('click', () => {
             const importInput = document.getElementById('import-names');
             const rawText = importInput.value;
             if (!rawText.trim()) return;
 
-            // One person per line, written "Last, First". A line with more than one comma is not one name.
+            // One person per line, written "Last, First" or "Last, First, Role"
             const skipped = [];
+            const unknown = [];
             rawText.split(/\r?\n/).forEach(rawLine => {
                 const line = rawLine.trim();
                 if (!line) return;
-                const parts = line.split(',').map(part => part.trim());
-                if (parts.length !== 2 || !parts[0] || !parts[1]) {
+                const person = parseRosterLine(line, primaryRoles().concat(secondaryRoles()));
+                if (!person) {
                     skipped.push(line);
                     return;
                 }
-                addEmployee(`${parts[0]}, ${parts[1]}`.replace(/\s+/g, ' '));
+                addEmployee(`${person.last}, ${person.first}`);
+                const emp = employees[employees.length - 1];
+                if (person.title) emp.title = person.title;
+                if (person.supervisory) emp.supervisory = true;
+                person.props.forEach(prop => emp[prop] = true);
+                if (person.unknown.length > 0) unknown.push(`${line}  (${person.unknown.join(', ')})`);
             });
 
             // Lines that were not "Last, First" stay in the box to be fixed
             importInput.value = skipped.join('\n');
             if (skipped.length > 0) {
-                alert(`These lines were not added. Put one person on each line as "Last, First":\n\n${skipped.join('\n')}`);
+                alert(`These lines were not added. Put one person on each line as "Last, First" or "Last, First, Role":\n\n${skipped.join('\n')}`);
             }
+            if (unknown.length > 0) alert(unknownRolesText(unknown));
             sortAndRenderEmployees();
             generateSchedule();
         });
@@ -5992,6 +6043,10 @@
         function checkCoverageErrors(selectedDay, weekNum) {
             const diagnosticPanel = document.getElementById('diagnostic-panel');
             diagnosticPanel.innerHTML = '';
+            const unsetGroups = rotationGroups.filter(g => g.needsExpert);
+            if (unsetGroups.length > 0) {
+                diagnosticPanel.appendChild(createAlertBox('warning', `⚠️ Breaks and lunches not set up: ${setupJoinWords(unsetGroups.map(g => g.name))} ${unsetGroups.length === 1 ? 'is' : 'are'} using placeholder times until a SWIFT Sync Expert sets them up.`));
+            }
 
             const activeEmps = scheduledStaff().filter(e => !isEmployeeOutToday(e, selectedDay));
             const activeCounters = counterStations.filter(cntr => Object.values(cntr.allowed).some(v => v === true));
@@ -8262,6 +8317,8 @@
             } else if (['am', 'lunch', 'pm'].includes(field)) {
                 // A break time cannot be blank, so an emptied box goes back to what it was
                 if (value) group[field] = formatClock(value);
+                // Setting a time on a group made in setup marks its breaks and lunch as set up
+                delete group.needsExpert;
             } else {
                 group[field] = value;
                 if (group.start && group.end && group.start >= group.end) {
@@ -12555,6 +12612,8 @@
 
         const SETUP_STEPS = [
             { key: 'office', label: 'Office' },
+            { key: 'hours', label: 'Hours' },
+            { key: 'shifts', label: 'Shifts' },
             { key: 'roles', label: 'Assignments' },
             { key: 'count', label: 'Team size' },
             { key: 'names', label: 'Names' },
@@ -12562,7 +12621,7 @@
             { key: 'counterCount', label: 'Counters' },
             { key: 'counters', label: 'Counter rules' }
         ];
-        // -1 = the welcome screen, 0 to 6 = the steps, SETUP_STEPS.length = the finish screen
+        // -1 = the welcome screen, 0 to 8 = the steps, SETUP_STEPS.length = the finish screen
         let setupStep = -1;
         let setupDraft = null;
         let setupError = '';
@@ -12577,7 +12636,13 @@
             return {
                 office: document.getElementById('office-select').value, count: 10, people: [], roles: JSON.parse(JSON.stringify(current)),
                 hasInfo: null, infoCount: 2, infoNumbered: null, infoFirst: null, infoStart: 1,
-                counterCount: 10, counterStart: 1, counterStartSet: false, counters: []
+                counterCount: 10, counterStart: 1, counterStartSet: false, counters: [],
+                // Office hours start as the office's appointment hours, or 8:00 AM to 5:00 PM for a new office.
+                // Road tests start answered "Yes" if the office already has road test hours, else unanswered.
+                hours: setupHoursFrom(appointmentHours, true),
+                roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupHoursFrom(roadTestHours, false),
+                cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupHoursFrom(cdlTestHours, false),
+                shifts: Math.max(1, rotationGroups.filter(g => g.title === '').length)
             };
         }
 
@@ -12673,7 +12738,7 @@
 
             fitSetupLists();
             const html = finishing ? setupFinishHTML() : ({
-                office: setupOfficeHTML, roles: setupRolesHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
+                office: setupOfficeHTML, hours: setupHoursHTML, shifts: setupShiftsHTML, roles: setupRolesHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
                 counterCount: setupCounterCountHTML, counters: setupCountersHTML
             })[SETUP_STEPS[setupStep].key]();
             body.innerHTML = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
@@ -12842,7 +12907,7 @@
                     <button class="setup-choice featured" onclick="setupBegin()">
                         <span class="setup-choice-icon">🚀</span>
                         <strong>Begin initial setup</strong>
-                        <span>Seven quick steps to configure your office, team, roles, and counters.</span>
+                        <span>Nine quick steps to configure your office, hours, shifts, team, roles, and counters.</span>
                     </button>
                 </div>
                 <p class="setup-lead" style="margin: 18px 0 0; font-size: 0.85rem;">Just looking around? <button class="setup-link" onclick="setupTry()">Explore with a sample office</button></p>`;
@@ -12862,6 +12927,158 @@
                 <div class="setup-field">
                     <label for="setup-office">Office</label>
                     <select id="setup-office" onchange="setupDraft.office = this.value">${officeOptionsHTML(region, setupDraft.office)}</select>
+                </div>`;
+        }
+
+        // ---- Hours step: office hours, Class C/M road tests and CDL road tests ----
+        // A draft hours table is { mon: { start, end }, ... } with one stretch a day; a blank day is closed
+        function setupHasHours(table) {
+            return DAYS_MAP.some(d => dayBlocks(table[d.key]).length > 0);
+        }
+
+        function setupHoursFrom(table, fillIfEmpty) {
+            const empty = !setupHasHours(table);
+            const hours = {};
+            DAYS_MAP.forEach(d => {
+                const entry = table[d.key] || {};
+                hours[d.key] = empty && fillIfEmpty ? { start: '08:00', end: '17:00' } : { start: entry.start || '', end: entry.end || '' };
+            });
+            return hours;
+        }
+
+        function setupHoursTableHTML(field) {
+            const hours = setupDraft[field];
+            return `
+                <table class="setup-table setup-hours">
+                    <thead><tr><th>Day</th><th>Opens</th><th>Closes</th></tr></thead>
+                    <tbody>
+                        ${DAYS_MAP.map(d => `
+                            <tr>
+                                <td><strong>${d.full}</strong></td>
+                                <td><input type="time" value="${hours[d.key].start}" aria-label="${d.full} opens" onchange="setupDraft.${field}.${d.key}.start = this.value"></td>
+                                <td><input type="time" value="${hours[d.key].end}" aria-label="${d.full} closes" onchange="setupDraft.${field}.${d.key}.end = this.value"></td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+                <button type="button" class="setup-secondary" style="margin-top: 8px;" onclick="setupCopyMonday('${field}')">Copy Monday to every day</button>
+                <span class="ag-caption">Leave both boxes blank on a day with none.</span>`;
+        }
+
+        function setupCopyMonday(field) {
+            const hours = setupDraft[field];
+            DAYS_MAP.forEach(d => hours[d.key] = { ...hours.mon });
+            renderSetup();
+        }
+
+        // Returns what is wrong with a draft hours table, or ''
+        function setupHoursError(field, what) {
+            const hours = setupDraft[field];
+            for (const d of DAYS_MAP) {
+                const h = hours[d.key];
+                if (!!h.start !== !!h.end) return `${what}: give ${d.full} both an opening and a closing time, or leave both blank.`;
+                if (h.start && h.start >= h.end) return `${what}: ${d.full} must close later than it opens.`;
+            }
+            if (!DAYS_MAP.some(d => hours[d.key].start)) return `${what}: set the hours for at least one day.`;
+            return '';
+        }
+
+        function setupHoursHTML() {
+            const d = setupDraft;
+            return `
+                <div class="setup-emoji">🕗</div>
+                <h1 id="setup-title">Office hours</h1>
+                <p class="setup-lead">When your office is open each day, and when it gives road tests.</p>
+                <div class="setup-question">
+                    <div class="setup-q">When is your office open?</div>
+                    ${setupHoursTableHTML('hours')}
+                </div>
+                <div class="setup-question">
+                    <div class="setup-q">Does your office give Class C/M road tests?</div>
+                    ${yesNoHTML('roadC')}
+                    ${d.roadC ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are Class C/M road tests given?</div>${setupHoursTableHTML('roadCHours')}</div>` : ''}
+                </div>
+                <div class="setup-question">
+                    <div class="setup-q">Does your office give CDL road tests?</div>
+                    ${yesNoHTML('cdl')}
+                    ${d.cdl ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are CDL road tests given?</div>${setupHoursTableHTML('cdlHours')}</div>` : ''}
+                </div>`;
+        }
+
+        // ---- Shifts step ----
+        // One shift works the office hours; two or three use the standard times of groups A, B and C. Past three,
+        // the extra groups are made with placeholder times and flagged for a SWIFT Sync Expert to set up.
+        const SETUP_STANDARD_SHIFTS = 3;
+
+        // The office hours if every open day has the same ones, else null
+        function setupSameHours(hours) {
+            const open = DAYS_MAP.map(d => hours[d.key]).filter(h => h.start && h.end);
+            if (open.length === 0) return null;
+            return open.every(h => h.start === open[0].start && h.end === open[0].end) ? open[0] : null;
+        }
+
+        // The groups for everyone that the chosen number of shifts gives. An office already on that many keeps its own.
+        function setupShiftGroups() {
+            const n = setupDraft.shifts;
+            const current = rotationGroups.filter(g => g.title === '');
+            let groups;
+            if (n === current.length) {
+                groups = JSON.parse(JSON.stringify(current));
+            } else {
+                const standard = defaultRotationGroups();
+                const usedIds = new Set(rotationGroups.filter(g => g.title !== '').map(g => g.id));
+                groups = [];
+                for (let i = 0; i < n; i++) {
+                    if (i < SETUP_STANDARD_SHIFTS) {
+                        groups.push(standard[i]);
+                        continue;
+                    }
+                    const letter = String.fromCharCode(65 + i);
+                    const id = i < 26 && !usedIds.has(letter) ? letter : 'rg_' + i + Date.now().toString(36);
+                    groups.push({ ...standard[SETUP_STANDARD_SHIFTS - 1], id: id, name: `Group ${i < 26 ? letter : i + 1}`, needsExpert: true });
+                }
+            }
+            if (n === 1) {
+                const same = setupSameHours(setupDraft.hours);
+                groups[0].start = same ? same.start : '';
+                groups[0].end = same ? same.end : '';
+            }
+            return groups;
+        }
+
+        // ["A", "B", "C"] -> "A, B and C"
+        function setupJoinWords(words) {
+            return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+        }
+
+        function setupShiftsHTML() {
+            const n = setupDraft.shifts;
+            const groups = setupShiftGroups();
+            const same = setupSameHours(setupDraft.hours);
+            const expert = groups.filter(g => g.needsExpert);
+            const rows = groups.map(g => `
+                <tr>
+                    <td><strong>${escapeHTML(g.name)}</strong></td>
+                    <td>${g.start && g.end ? `${formatClock(g.start)}–${formatClock(g.end)}` : 'Office hours'}</td>
+                    ${g.needsExpert ? `<td colspan="3" class="setup-expert">Set up by a SWIFT Sync Expert</td>` : `<td>${g.am}</td><td>${g.lunch}</td><td>${g.pm}</td>`}
+                </tr>`).join('');
+            let note;
+            if (n === 1) note = `Everyone works one shift, the office hours${same ? ` (${formatClock(same.start)}–${formatClock(same.end)})` : ' of each day'}.`;
+            else if (n <= SETUP_STANDARD_SHIFTS) note = `Your ${n} shifts start with the standard break and lunch times for groups ${setupJoinWords(groups.map(g => g.id))}.`;
+            else note = `Groups A, B and C start with the standard break and lunch times. A <strong>SWIFT Sync Expert</strong> will need to set up the breaks and lunches for ${setupJoinWords(expert.map(g => escapeHTML(g.name)))}. You can carry on with setup now.`;
+            return `
+                <div class="setup-emoji">🔁</div>
+                <h1 id="setup-title">Working shifts</h1>
+                <p class="setup-lead">Each shift is a group of people who take their breaks and lunch at the same times.</p>
+                <div class="setup-question">
+                    <div class="setup-q">How many working shifts does your office have?</div>
+                    ${stepperHTML('setup-shifts', n, 'shifts', 1, 12)}
+                </div>
+                <p class="setup-lead" style="margin-top: 0;">${note}</p>
+                <div class="setup-table-wrap">
+                    <table class="setup-table">
+                        <thead><tr><th>Shift</th><th>Hours</th><th>Morning break</th><th>Lunch</th><th>Afternoon break</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
                 </div>`;
         }
 
@@ -12896,18 +13113,18 @@
             return `
                 <div class="setup-emoji">✍️</div>
                 <h1 id="setup-title">List your team</h1>
-                <p class="setup-lead">Enter each team member's last and first name and their title.</p>
+                <p class="setup-lead">Enter each team member's last and first name and their title. Switch on <strong>Supervisory</strong> for anyone who should appear on the schedule only for their breaks and lunch, and never be given an assignment.</p>
                 <details style="margin-bottom: 12px;">
                     <summary style="cursor: pointer; font-weight: 600;">📋 Have a list already? Paste it here</summary>
                     <div style="margin-top: 8px;">
-                        <textarea id="setup-paste" rows="5" placeholder="Smith, Alice&#10;Jones, Bob&#10;Brown, Charlie" style="width: 100%;"></textarea>
+                        <textarea id="setup-paste" rows="5" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie, LPS I" style="width: 100%;"></textarea>
                         <button type="button" style="margin-top: 6px;" onclick="setupPasteNames()">Submit</button>
-                        <span class="ag-caption">One person per line, written Last, First. The number of people is updated to match.</span>
+                        <span class="ag-caption">One person per line, written Last, First, Role. The role is their title (LPS I, LPS II, LPS III, LPS IIII or Supervisor) and can be left off to use LPS II; it can also be an assignment's name to tick them for it. Add <strong>, Supervisory</strong> at the end to switch on Supervisory, for example <em>Jones, Bob, Supervisor, Supervisory</em>. The number of people is updated to match.</span>
                     </div>
                 </details>
                 <div class="setup-table-wrap">
                     <table class="setup-table">
-                        <thead><tr><th>#</th><th>Last name</th><th>First name</th><th>Title</th></tr></thead>
+                        <thead><tr><th>#</th><th>Last name</th><th>First name</th><th>Title</th><th title="Supervisory staff appear on the Office Schedule only for their breaks and lunch, and are given no assignment">Supervisory</th></tr></thead>
                         <tbody>
                             ${setupDraft.people.map((p, i) => `
                                 <tr>
@@ -12915,6 +13132,13 @@
                                     <td><input type="text" value="${escapeHTML(p.last)}" placeholder="Last name" onchange="setupDraft.people[${i}].last = this.value.trim()"></td>
                                     <td><input type="text" value="${escapeHTML(p.first)}" placeholder="First name" onchange="setupDraft.people[${i}].first = this.value.trim()"></td>
                                     <td><select onchange="setupDraft.people[${i}].title = this.value">${titleOptions(p)}</select></td>
+                                    <td>
+                                        <label class="switch" title="Supervisory: on the schedule only for breaks and lunch, given no assignment">
+                                            <input type="checkbox" ${p.supervisory ? 'checked' : ''} aria-label="${escapeHTML(p.first || p.last || 'Person ' + (i + 1))} is supervisory" onchange="setupDraft.people[${i}].supervisory = this.checked; this.closest('label').querySelector('.switch-text').textContent = this.checked ? 'Yes' : 'No'">
+                                            <span class="switch-track"></span>
+                                            <span class="switch-text">${p.supervisory ? 'Yes' : 'No'}</span>
+                                        </label>
+                                    </td>
                                 </tr>`).join('')}
                         </tbody>
                     </table>
@@ -13183,7 +13407,8 @@
                     <div><strong>${needed}</strong>assignments filled each day</div>
                     <div><strong>${d.counters.length}</strong>counters</div>
                 </div>
-                ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster and counters you have now. Your rotation groups, hours and appointment settings stay as they are.</div>` : ''}
+                ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster, counters, office hours, road test hours and shifts you have now. Your appointment settings stay as they are.</div>` : ''}
+                ${setupShiftGroups().some(g => g.needsExpert) ? `<div class="setup-hint" style="border-left-color: #d97706;">Your schedule is ready to use, but a <strong>SWIFT Sync Expert</strong> still needs to set up the breaks and lunches for ${setupJoinWords(setupShiftGroups().filter(g => g.needsExpert).map(g => escapeHTML(g.name)))}. Until then they use placeholder times.</div>` : ''}
                 <div class="setup-hint" style="margin-top: 10px;">Next, use the <strong>Home</strong> button to see an overview and use the exciting new tools available to your office!</div>`;
         }
 
@@ -13219,14 +13444,26 @@
 
         function setupPasteNames() {
             const lines = document.getElementById('setup-paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const unknown = [];
             const people = lines.map(line => {
-                const [last, first] = line.split(',').map(part => (part || '').trim());
-                return { last: last || '', first: first || '', title: SETUP_DEFAULT_TITLE, perms: { typing: true } };
+                const person = parseRosterLine(line, setupPrimaryRoles());
+                if (!person) {
+                    // No comma: the whole line is the last name, and the first name is filled in below
+                    const [last, first] = line.split(',').map(part => (part || '').trim());
+                    return { last: last || '', first: first || '', title: SETUP_DEFAULT_TITLE, perms: { typing: true } };
+                }
+                if (person.unknown.length > 0) unknown.push(`${person.last}, ${person.first}: ${person.unknown.join(', ')}`);
+                const perms = { typing: true };
+                person.props.forEach(prop => perms[prop] = true);
+                return { last: person.last, first: person.first, title: person.title || SETUP_DEFAULT_TITLE, supervisory: person.supervisory, perms: perms };
             });
             if (people.length === 0) return;
             setupDraft.people = people;
             setupDraft.count = people.length;
-            setupError = people.some(p => !p.first) ? 'Some lines had no comma, so they have no first name yet. Fill them in below.' : '';
+            const problems = [];
+            if (people.some(p => !p.first)) problems.push('Some lines had no comma, so they have no first name yet. Fill them in below.');
+            if (unknown.length > 0) problems.push(`These roles were not recognized, so those people are LPS II for now: ${unknown.join('; ')}. Use LPS I, LPS II, LPS III, LPS IIII or Supervisor, or the name of an assignment.`);
+            setupError = problems.join(' ');
             renderSetup();
         }
 
@@ -13234,6 +13471,21 @@
 
         function setupValidate() {
             const key = setupStep < SETUP_STEPS.length ? SETUP_STEPS[setupStep].key : '';
+            if (key === 'hours') {
+                const d = setupDraft;
+                const office = setupHoursError('hours', 'Office hours');
+                if (office) return office;
+                if (d.roadC === null) return 'Let us know whether your office gives Class C/M road tests.';
+                if (d.roadC) {
+                    const roadC = setupHoursError('roadCHours', 'Class C/M road tests');
+                    if (roadC) return roadC;
+                }
+                if (d.cdl === null) return 'Let us know whether your office gives CDL road tests.';
+                if (d.cdl) {
+                    const cdl = setupHoursError('cdlHours', 'CDL road tests');
+                    if (cdl) return cdl;
+                }
+            }
             if (key === 'names') {
                 const missing = setupDraft.people.map((p, i) => (!p.last || !p.first) ? i + 1 : null).filter(Boolean);
                 if (missing.length > 0) return `Add a last and first name for row${missing.length > 1 ? 's' : ''} ${missing.slice(0, 12).join(', ')}${missing.length > 12 ? '…' : ''}.`;
@@ -13328,6 +13580,21 @@
 
             selectOffice(d.office);
 
+            // Hours. A day left as it was keeps any extra blocks set in Settings; a changed day becomes one block.
+            const applyHours = (table, hours, offered) => DAYS_MAP.forEach(day => {
+                const was = table[day.key] || {};
+                const h = offered ? hours[day.key] : { start: '', end: '' };
+                if (h.start === (was.start || '') && h.end === (was.end || '') && Array.isArray(was.blocks)) return;
+                table[day.key] = { start: h.start, end: h.end, blocks: h.start ? [{ start: h.start, end: h.end }] : [] };
+            });
+            applyHours(appointmentHours, d.hours, true);
+            applyHours(roadTestHours, d.roadCHours, d.roadC);
+            applyHours(cdlTestHours, d.cdlHours, d.cdl);
+
+            // Shifts: the groups for everyone; groups of a title of their own stay as they are
+            rotationGroups = setupShiftGroups().concat(rotationGroups.filter(g => g.title !== ''));
+            syncRotationGroups();
+
             // The office's assignments are the ones from the Assignments step
             roles = JSON.parse(JSON.stringify(d.roles));
             normalizeRoleOrder();
@@ -13340,9 +13607,11 @@
                 addEmployee(`${p.last}, ${p.first}`);
                 const emp = employees[employees.length - 1];
                 emp.title = p.title;
+                emp.supervisory = !!p.supervisory;
                 emp.typing = !!p.perms.typing;
                 roles.forEach(r => emp[r.prop] = !!p.perms[r.prop]);
             });
+            ensureGroupAssignments();
 
 
             counterStations = d.counters.map(c => {
