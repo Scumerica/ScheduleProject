@@ -354,6 +354,12 @@
             border-radius: 50%;
             font-size: 1.3rem;
         }
+        .setup-roles td { vertical-align: middle; }
+        .setup-roles input[type="text"] { min-width: 180px; }
+        .setup-roles input[type="number"] { width: 90px; }
+        .setup-typing-row td { opacity: 0.8; }
+        .setup-add-role { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .setup-add-role input { flex: 1; min-width: 200px; }
         .setup-hint {
             padding: 10px 14px;
             border-left: 4px solid var(--primary);
@@ -1088,15 +1094,20 @@
         /* Role list: order buttons, name, three settings, rename/delete */
         .role-row {
             display: grid;
-            grid-template-columns: 46px 1.3fr 0.8fr 0.8fr 0.8fr 46px;
+            grid-template-columns: 28px 1.3fr 0.7fr 0.7fr 0.7fr 92px 76px;
             gap: 6px;
             align-items: center;
             margin-bottom: 8px;
             font-size: 0.8rem;
         }
-        .role-row.role-row-admin {
-            grid-template-columns: 46px 1.3fr 0.7fr 0.7fr 0.7fr 74px 84px 52px;
-        }
+        .role-flags { display: flex; flex-direction: column; gap: 3px; }
+        .role-station-type { width: 100% !important; padding: 3px 4px !important; font-size: 0.75rem !important; }
+        .role-flag-note { font-size: 0.72rem; color: var(--text-muted); }
+        .role-drag { cursor: grab; user-select: none; font-size: 1.1rem; line-height: 1; color: var(--text-muted); text-align: center; padding: 4px 0; border-radius: 4px; }
+        .role-drag:hover, .role-drag:focus-visible { color: var(--text); background: var(--input-bg); outline: none; }
+        [data-drag-id].dragging { opacity: 0.4; }
+        [data-drag-id].drop-before { box-shadow: 0 -3px 0 0 var(--primary); }
+        [data-drag-id].drop-after { box-shadow: 0 3px 0 0 var(--primary); }
         .role-flag {
             display: flex;
             gap: 4px;
@@ -1593,7 +1604,7 @@
         .switch input:checked + .switch-track { background: var(--primary); }
         .switch input:checked + .switch-track::after { left: 20px; }
         .switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
-        .role-row:not(.role-row-admin) { grid-template-columns: 46px 1.3fr 0.8fr 0.8fr 0.8fr 76px; }
+        .role-row { grid-template-columns: 28px 1.3fr 0.7fr 0.7fr 0.7fr 124px 76px; }
         .role-blocks { margin: -2px 0 12px 52px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg); font-size: 0.8rem; }
         .rb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .rb-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
@@ -3313,58 +3324,32 @@
                     Required is staff per <strong>day</strong>. Max Rotation and Break Rotation are both in <strong>days</strong> (5 = one work week). Assignments are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the rest. Enter <strong>-1</strong> for no limit.
                 </small>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    The list order is the role hierarchy: assignments higher up are staffed first when staff are short. Use ▲ ▼ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two assignments to make them equal priority. You can change the quotas on every assignment. Assignments marked <span class="role-default-tag">default</span> are standard assignments; the ones your office adds can be renamed (✎) and removed (✕).
+                    The list order is the role hierarchy: assignments higher up are staffed first when staff are short. Drag ⠿ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two assignments to make them equal priority. Every assignment can be renamed (✎) and removed (✕). <strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station; a <em>no station</em> (non-typing) assignment gets only the assignment; <em>info desk</em> works the information desks. A station ticked for an assignment on Counter Cards always goes to whoever is on that assignment. <strong>Seats last</strong> seats a typing-station assignment after the typing staff. 👥 sets how many come from each group.
                 </small>
                 <div id="office-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                 <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
-                    <header>Order</header>
+                    <span></span>
                     <header>Assignment</header>
                     <header>Required</header>
                     <header>Max Rotation</header>
                     <header>Break Rotation</header>
+                    <header>Options</header>
                     <span></span>
                 </div>
 
                 <div id="office-role-list"></div>
 
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <input type="text" id="office-new-role-name" placeholder="New assignment for this office" maxlength="40" style="flex: 1; min-width: 160px;">
+                    <input type="text" id="office-new-role-name" placeholder="New assignment for this office" maxlength="40" style="flex: 1; min-width: 160px;" onkeydown="if (event.key === 'Enter') addRoleFromInput('office-new-role-name')">
                     <button onclick="addRoleFromInput('office-new-role-name')">Add Assignment</button>
-                    <button style="background-color: #64748b;" onclick="resetQuotasToDefaults()" title="Put the standard quotas back on every default assignment">Reset Default Quotas</button>
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
+                    <select id="secondary-make-select" style="flex: 1; min-width: 160px;" aria-label="Assignment to make secondary"></select>
+                    <button id="btn-make-secondary" style="background-color: #64748b;" title="Turn an assignment into a secondary role, carried on top of someone's main assignment">Make Secondary</button>
                 </div>
             </div>
 
             <!-- ===== Admin settings ===== -->
-            <div class="help-card settings-wide" data-scope="admin">
-                <h2>Default assignments</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    Tick <strong>Default</strong> on any assignment, main or secondary, to make it a default: offices can change its quotas but cannot rename or remove it. The numbers here are the default quotas; changing one also applies it to this office. Switch a secondary role <strong>On</strong> or off: when it is off it is hidden from the office view and nobody carries it.
-                </small>
-                <div id="settings-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
-                <div class="role-row role-row-admin" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
-                    <header>Order</header>
-                    <header>Assignment</header>
-                    <header>Required</header>
-                    <header>Max Rotation</header>
-                    <header>Break Rotation</header>
-                    <header>Default</header>
-                    <header title="Main assignments: seated after the typing staff. Secondary roles: switched on.">Seats last / On</header>
-                    <span></span>
-                </div>
-
-                <div id="settings-role-list"></div>
-
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <input type="text" id="settings-new-role-name" placeholder="New default assignment" maxlength="40" style="flex: 1; min-width: 160px;">
-                    <button id="btn-settings-add-role">Add Default Assignment</button>
-                    <button id="btn-restore-roles" style="background-color: #64748b;" title="Put back any of the standard assignments that have been removed">Restore Standard Assignments</button>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
-                    <select id="secondary-make-select" style="flex: 1; min-width: 160px;"></select>
-                    <button id="btn-make-secondary" style="background-color: #64748b;">Make Secondary</button>
-                </div>
-            </div>
-
             <div class="help-card" data-scope="office" data-requires="secondary">
                 <h2>Secondary (ghost) roles</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
@@ -3925,7 +3910,7 @@
                         </small>
                         <div id="role-hierarchy-summary" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                         <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
-                            <header>Order</header>
+                            <span></span>
                             <header>Assignment</header>
                             <header>Required</header>
                             <header>Max Rotation</header>
@@ -4038,17 +4023,18 @@
 
         // Roles in hierarchy order: roles higher in the list are staffed first and listed first.
         // "name" appears in the schedule; "prop" is the checkbox flag on employees and stations.
-        const DEFAULT_ROLES = [
-            { id: 'info', prop: 'info', name: 'Information Desk', label: 'Info Desk', req: 1, rot: 5, brk: 25 },
+        // A new office starts with no assignments of its own (only Typing) and adds them in setup or in
+        // Settings > Assignments and quotas. These are the sample office's, also used for very old files.
+        // infoDesk: the assignment that works the information desks (at most one).
+        const SAMPLE_ROLES = [
+            { id: 'info', prop: 'info', name: 'Information Desk', label: 'Info Desk', req: 1, rot: 5, brk: 25, infoDesk: true },
             { id: 'cdl', prop: 'cdl', name: 'CDL Examiner', label: 'CDL', req: 1, rot: 5, brk: 5, seatsLast: true },
             { id: 'classcm', prop: 'classCM', name: 'Class C/M Examiner', label: 'Class C/M', req: 2, rot: 5, brk: 5, seatsLast: true },
             { id: 'banker', prop: 'banker', name: 'Banker', label: 'Banker', req: 1, rot: 5, brk: 15, seatsLast: true },
             { id: 'training', prop: 'training', name: 'Training', label: 'Training', req: 0, rot: -1, brk: -1 },
-            { id: 'testing', prop: 'testing', name: 'Testing', label: 'Testing', req: 0, rot: 5, brk: 5 },
-            // A secondary ("ghost") role: carried on top of a person's main job, never takes a station
-            { id: 'crc', prop: 'crc', name: 'Customer Readiness Check', label: 'CRC', req: 0, rot: 5, brk: 5, secondary: true, drawFrom: ['typing'], tickedOnly: false, rotate: true, enabled: false }
+            { id: 'testing', prop: 'testing', name: 'Testing', label: 'Testing', req: 0, rot: 5, brk: 5 }
         ];
-        let roles = JSON.parse(JSON.stringify(DEFAULT_ROLES));
+        let roles = [];
         let typingConfig = { req: -1, rot: -1, brk: -1 };
 
         // Main positions: the ones that are staffed, take a station and make up the hierarchy
@@ -4072,18 +4058,6 @@
             return roles.filter(r => !r.secondary || r.enabled !== false);
         }
 
-        // Default positions are set by an admin. The office can change their quotas but not remove or rename
-        // them; its own positions it can add, rename and remove. role.defaults holds the admin's quota values.
-        function isDefaultRole(role) {
-            return role.isDefault === undefined ? isBuiltInRole(role.id) : !!role.isDefault;
-        }
-
-        function roleDefaults(role) {
-            if (role.defaults) return role.defaults;
-            const builtIn = DEFAULT_ROLES.find(d => d.id === role.id);
-            return builtIn ? { req: builtIn.req, rot: builtIn.rot, brk: builtIn.brk } : { req: role.req, rot: role.rot, brk: role.brk };
-        }
-
         // Keeps the secondary roles after the main positions, outside the hierarchy
         function normalizeRoleOrder() {
             roles = primaryRoles().concat(allSecondaryRoles().map(r => ({ ...r, tieWithPrev: false })));
@@ -4092,10 +4066,6 @@
         // Names of the main positions, in hierarchy order
         function getRoleNames() {
             return primaryRoles().map(r => r.name);
-        }
-
-        function isBuiltInRole(id) {
-            return DEFAULT_ROLES.some(r => r.id === id);
         }
 
         function escapeHTML(text) {
@@ -5103,8 +5073,10 @@
         // mark a preferred seat: someone on that duty is put there when it is free, and otherwise takes a
         // typing station that is free. Typing staff take stations no duty prefers before those that one does.
 
+        // The prop of the assignment that works the information desks, or null if the office has none
         function infoSeatProp() {
-            return (roles.find(r => r.id === 'info') || { prop: 'info' }).prop;
+            const role = roles.find(r => r.infoDesk && !r.secondary);
+            return role ? role.prop : null;
         }
 
         function isPreferenceSeat(prop) {
@@ -5114,6 +5086,20 @@
         function isDutyPreferred(station) {
             return primaryRoles().some(r => isPreferenceSeat(r.prop) && station.allowed[r.prop]);
         }
+
+        // What kind of station an assignment uses: 'typing' (a typing station as well as the assignment),
+        // 'none' (only the assignment) or 'info' (the information desks). A station ticked for an assignment
+        // is always its own, whichever kind it is: whoever is on the assignment sits there first.
+        function roleStationType(role) {
+            if (role.infoDesk) return 'info';
+            return role.noStation ? 'none' : 'typing';
+        }
+
+        const STATION_TYPES = [
+            { key: 'typing', label: 'Typing station', title: 'Gets a typing station as well as the assignment' },
+            { key: 'none', label: 'No station', title: 'Non-typing: only the assignment, no station (unless a station is ticked for it)' },
+            { key: 'info', label: 'Info desk', title: 'Works at the information desks (only one assignment can)' }
+        ];
 
         // Whether someone working prop may sit at a station at all
         function seatAllowed(station, prop) {
@@ -5166,7 +5152,7 @@
             let number = UNNUMBERED_BASE;
             while (used.includes(number)) number++;
             const allowed = { counter: false };
-            primaryRoles().forEach(r => allowed[r.prop] = r.id === 'info');
+            primaryRoles().forEach(r => allowed[r.prop] = r.prop === infoSeatProp());
             return { id: Date.now().toString() + '_' + number, number: number, label: `Info Desk ${number - UNNUMBERED_BASE + 1}`, allowed: allowed };
         }
 
@@ -5333,7 +5319,9 @@
                 breakRot: isNaN(brkVal) ? -1 : brkVal,
                 toggleProp: role.prop,
                 // Seated only after the typing staff, in whatever station is left
-                seatsLast: !!role.seatsLast
+                seatsLast: !!role.seatsLast && !role.noStation && !role.infoDesk,
+                // A non-typing assignment takes no station, unless a station is ticked for it
+                noStation: !!role.noStation && !role.infoDesk
             };
         }
 
@@ -5438,53 +5426,41 @@
         // position cannot be removed there) and on the Settings page (everything).
         function renderRoleConfig() {
             // The old list in the stations window is kept for its element ids but no longer shown
-            renderRoleList('role-config-list', 'role-hierarchy-summary', 'cfg', 'office');
-            renderRoleList('office-role-list', 'office-hierarchy-summary', 'off', 'office');
-            renderRoleList('settings-role-list', 'settings-hierarchy-summary', 'set', 'admin');
+            renderRoleList('role-config-list', 'role-hierarchy-summary', 'cfg');
+            renderRoleList('office-role-list', 'office-hierarchy-summary', 'off');
             renderSecondarySettings();
         }
 
-        // mode 'office': quotas for every position, and the office's own positions can be renamed and removed.
-        // mode 'admin': also which positions are defaults, the default quota values (typed values become the
-        // office's too), which secondary roles are switched on, and every position can be renamed or removed.
-        function renderRoleList(listId, summaryId, idPrefix, mode) {
+        // Every assignment is the office's own: its quotas, order, name and options are all set here.
+        // Rows are dragged by their ⠿ handle (or moved with the arrow keys on it) to set the hierarchy.
+        function renderRoleList(listId, summaryId, idPrefix) {
             const listEl = document.getElementById(listId);
             if (!listEl) return;
             listEl.innerHTML = '';
-            const admin = mode === 'admin';
             const roles = primaryRoles();   // the hierarchy is made of main positions only
 
-            const settingInputs = (id, cfg) => {
-                const values = admin && id !== 'typing' ? roleDefaults(cfg) : cfg;
-                const handler = admin && id !== 'typing' ? 'updateRoleDefault' : 'updateRoleSetting';
-                return ['req', 'rot', 'brk'].map(field => {
-                    const byBlocks = !admin && field === 'req' && id !== 'typing' && roleBlocks(cfg);
-                    const value = byBlocks ? getRoleRules(cfg.name).req : parseInt(values[field]);
-                    return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="Set by the group counts below"' : ''} oninput="${handler}('${id}', '${field}', this.value)">`;
-                }).join('');
-            };
-            const canEdit = role => admin || !isDefaultRole(role);
-            const defaultMark = role => isDefaultRole(role) ? '<span class="role-default-tag" title="A standard assignment: its quotas can be changed, but it cannot be renamed or removed">default</span>' : '';
-            const adminCells = role => !admin ? '' : `
-                    <label class="role-flag" title="A default assignment is set up by an admin; the office can change its quotas but cannot rename or remove it">
-                        <input type="checkbox" ${isDefaultRole(role) ? 'checked' : ''} onchange="setRoleDefault('${role.id}', this.checked)"> Default
-                    </label>
-                    ${role.secondary ? `
-                    <label class="role-flag" title="A secondary role that is off is hidden from the office and nobody carries it">
-                        <input type="checkbox" ${role.enabled !== false ? 'checked' : ''} onchange="setSecondaryEnabled('${role.id}', this.checked)"> On
-                    </label>` : `
-                    <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the assignment without a station, and no warning is shown.">
-                        <input type="checkbox" ${role.seatsLast ? 'checked' : ''} onchange="setRoleSeatsLast('${role.id}', this.checked)"> Last
-                    </label>`}`;
+            const settingInputs = (id, cfg) => ['req', 'rot', 'brk'].map(field => {
+                const byBlocks = field === 'req' && id !== 'typing' && roleBlocks(cfg);
+                const value = byBlocks ? getRoleRules(cfg.name).req : parseInt(cfg[field]);
+                return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="Set by the group counts below"' : ''} oninput="updateRoleSetting('${id}', '${field}', this.value)">`;
+            }).join('');
+            const flags = role => `
+                    <div class="role-flags">
+                        ${stationTypeSelectHTML(role, `setRoleStationType('${role.id}', this.value)`)}
+                        ${roleStationType(role) === 'typing' ? `
+                        <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the assignment without a station, and no warning is shown.">
+                            <input type="checkbox" ${role.seatsLast ? 'checked' : ''} onchange="setRoleSeatsLast('${role.id}', this.checked)"> Seats last
+                        </label>` : ''}
+                    </div>`;
             const actions = role => `
                     <div class="role-actions">
-                        ${admin || role.secondary ? '' : `<button class="role-btn ${role.useGroups ? 'tied' : ''}" title="How many from each group" onclick="toggleRoleBlocksPanel('${role.id}')">👥</button>`}
-                        ${canEdit(role) ? `<button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>` : ''}
-                        ${canEdit(role) ? `<button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>` : ''}
+                        ${role.secondary ? '' : `<button class="role-btn ${role.useGroups ? 'tied' : ''}" title="How many from each group" onclick="toggleRoleBlocksPanel('${role.id}')">👥</button>`}
+                        <button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>
+                        <button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>
                     </div>`;
 
             const tiers = getRoleTierMap();
-            document.getElementById(summaryId).textContent = roles
+            document.getElementById(summaryId).textContent = roles.length === 0 ? 'No assignments yet: everyone works Typing. Add one below.' : roles
                 .map((r, idx) => (idx === 0 ? '' : (r.tieWithPrev ? ' = ' : ' > ')) + r.label)
                 .join('');
 
@@ -5500,34 +5476,33 @@
                 }
 
                 const row = document.createElement('div');
-                row.className = admin ? 'role-row role-row-admin' : 'role-row';
+                row.className = 'role-row';
+                row.dataset.dragId = role.id;
                 row.innerHTML = `
-                    <div class="role-actions">
-                        <button class="role-btn" title="Move up (higher priority)" onclick="moveRole('${role.id}', -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                        <button class="role-btn" title="Move down (lower priority)" onclick="moveRole('${role.id}', 1)" ${idx === roles.length - 1 ? 'disabled' : ''}>▼</button>
-                    </div>
-                    <label title="${escapeHTML(role.name)}">${tiers[role.name] + 1}. ${escapeHTML(role.label)} ${admin ? '' : defaultMark(role)}</label>
+                    ${dragHandleHTML(role.label)}
+                    <label title="${escapeHTML(role.name)}">${tiers[role.name] + 1}. ${escapeHTML(role.label)}</label>
                     ${settingInputs(role.id, role)}
-                    ${adminCells(role)}
+                    ${flags(role)}
                     ${actions(role)}
                 `;
                 listEl.appendChild(row);
-                if (!admin && (role.useGroups || openBlockPanels.has(role.id))) listEl.insertAdjacentHTML('beforeend', roleBlocksHTML(role));
+                if (role.useGroups || openBlockPanels.has(role.id)) listEl.insertAdjacentHTML('beforeend', roleBlocksHTML(role));
             });
+            enableDragReorder(listEl, (dragId, targetId, after) => reorderRole(dragId, targetId, after), id => moveRole(id, -1), id => moveRole(id, 1));
 
             const typingRow = document.createElement('div');
-            typingRow.className = admin ? 'role-row role-row-admin' : 'role-row';
+            typingRow.className = 'role-row';
             typingRow.innerHTML = `
                     <span></span>
-                    <label title="Everyone not on a role above works a typing station">Typing</label>
+                    <label title="Everyone not on an assignment above works a typing station">Typing</label>
                     ${settingInputs('typing', typingConfig)}
-                    ${admin ? '<span></span><span></span>' : ''}
+                    <span class="role-flag-note">Everyone else</span>
                     <span></span>
             `;
             listEl.appendChild(typingRow);
 
-            // Secondary roles: own quotas and rotation, outside the hierarchy. The office sees only those switched on.
-            const secondaries = admin ? allSecondaryRoles() : secondaryRoles();
+            // Secondary roles: own quotas and rotation, outside the hierarchy
+            const secondaries = secondaryRoles();
             if (secondaries.length > 0) {
                 const heading = document.createElement('div');
                 heading.className = 'role-sub-heading';
@@ -5537,36 +5512,75 @@
             secondaries.forEach(role => {
                 const drawn = (role.drawFrom || []).map(id => id === TYPING_POSITION ? 'Typing' : (roles.find(r => r.id === id) || {}).label).filter(x => x);
                 const row = document.createElement('div');
-                row.className = admin ? 'role-row role-row-admin' : 'role-row';
+                row.className = 'role-row';
                 // Out of the rotation, everyone ticked carries it, so it has no quotas to set
                 const offTitle = `${role.label} is not rotated: everyone ticked for it carries it. Turn rotation on under Settings.`;
                 row.innerHTML = `
                     <span class="role-secondary-mark" title="Secondary role">+</span>
-                    <label title="${escapeHTML(role.name)}: picked from ${escapeHTML(drawn.join(', ') || 'no assignments yet')}">${escapeHTML(role.label)} ${admin ? '' : defaultMark(role)}</label>
+                    <label title="${escapeHTML(role.name)}: picked from ${escapeHTML(drawn.join(', ') || 'no assignments yet')}">${escapeHTML(role.label)}</label>
                     ${secondaryRotates(role) ? settingInputs(role.id, role) : ['cap', 'rot', 'brk'].map(f => `<input type="number" id="${idPrefix}-${f}-${role.id}" placeholder="–" disabled title="${escapeHTML(offTitle)}">`).join('')}
-                    ${adminCells(role)}
+                    <span></span>
                     ${actions(role)}
                 `;
                 listEl.appendChild(row);
             });
         }
 
-        // An admin's quota value is the default and is put to use straight away
-        function updateRoleDefault(id, field, value) {
-            const role = roles.find(r => r.id === id);
-            if (!role) return;
-            role.defaults = { ...roleDefaults(role), [field]: parseInt(value) };
-            role[field] = parseInt(value);
-            sortAndRenderEmployees();
-            generateSchedule();
+        // ---- Drag to reorder ----
+        // A row with data-drag-id is dragged by its .role-drag handle; dropping it on another row puts it before or
+        // after that row (by which half the pointer is over). On the handle, ArrowUp and ArrowDown move it one place.
+        function dragHandleHTML(label) {
+            return `<span class="role-drag" tabindex="0" role="button" title="Drag to reorder (or use the arrow keys)" aria-label="Move ${escapeHTML(label)}">⠿</span>`;
         }
 
-        function setRoleDefault(id, on) {
-            const role = roles.find(r => r.id === id);
-            if (!role) return;
-            role.isDefault = on;
-            if (on) role.defaults = { req: role.req, rot: role.rot, brk: role.brk };
-            refreshAfterRoleChange();
+        function enableDragReorder(container, onDrop, onUp, onDown) {
+            let dragId = null;
+            const rows = () => [...container.querySelectorAll('[data-drag-id]')];
+            const clearMarks = () => rows().forEach(row => row.classList.remove('drop-before', 'drop-after', 'dragging'));
+            rows().forEach(row => {
+                const handle = row.querySelector('.role-drag');
+                if (!handle) return;
+                // Only the handle starts a drag, so the boxes in the row can still be clicked and typed in
+                handle.addEventListener('mousedown', () => row.draggable = true);
+                handle.addEventListener('mouseup', () => row.draggable = false);
+                handle.addEventListener('keydown', e => {
+                    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                    e.preventDefault();
+                    const id = row.dataset.dragId;
+                    (e.key === 'ArrowUp' ? onUp : onDown)(id);
+                    const moved = container.querySelector(`[data-drag-id="${id}"] .role-drag`);
+                    if (moved) moved.focus();
+                });
+                row.addEventListener('dragstart', e => {
+                    dragId = row.dataset.dragId;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', dragId);
+                    row.classList.add('dragging');
+                });
+                row.addEventListener('dragend', () => {
+                    row.draggable = false;
+                    dragId = null;
+                    clearMarks();
+                });
+                row.addEventListener('dragover', e => {
+                    if (!dragId || row.dataset.dragId === dragId) return;
+                    e.preventDefault();
+                    const box = row.getBoundingClientRect();
+                    const after = e.clientY > box.top + box.height / 2;
+                    rows().forEach(r => r.classList.remove('drop-before', 'drop-after'));
+                    row.classList.add(after ? 'drop-after' : 'drop-before');
+                });
+                row.addEventListener('drop', e => {
+                    if (!dragId || row.dataset.dragId === dragId) return;
+                    e.preventDefault();
+                    const box = row.getBoundingClientRect();
+                    const after = e.clientY > box.top + box.height / 2;
+                    const id = dragId;
+                    dragId = null;
+                    clearMarks();
+                    onDrop(id, row.dataset.dragId, after);
+                });
+            });
         }
 
         function setRoleSeatsLast(id, on) {
@@ -5576,17 +5590,39 @@
             refreshAfterRoleChange();
         }
 
+        // The Station choice for an assignment, in Settings and in setup
+        function stationTypeSelectHTML(role, onchange) {
+            const type = roleStationType(role);
+            return `<select class="role-station-type" aria-label="Station for ${escapeHTML(role.label)}" title="${escapeHTML(STATION_TYPES.find(t => t.key === type).title)}" onchange="${onchange}">
+                ${STATION_TYPES.map(t => `<option value="${t.key}" ${t.key === type ? 'selected' : ''} title="${escapeHTML(t.title)}">${t.label}</option>`).join('')}
+            </select>`;
+        }
+
+        // Typing, non-typing or info desk. Only one assignment works the information desks.
+        function applyStationType(list, id, type) {
+            list.forEach(r => {
+                if (r.id === id) {
+                    r.noStation = type === 'none';
+                    r.infoDesk = type === 'info';
+                } else if (type === 'info') {
+                    r.infoDesk = false;
+                }
+            });
+        }
+
+        function setRoleStationType(id, type) {
+            applyStationType(roles, id, type);
+            refreshAfterRoleChange();
+        }
+
+        function setRoleInfoDesk(id, on) {
+            setRoleStationType(id, on ? 'info' : 'typing');
+        }
+
         function setSecondaryEnabled(id, on) {
             const role = roles.find(r => r.id === id);
             if (!role) return;
             role.enabled = on;
-            refreshAfterRoleChange();
-        }
-
-        // The office puts the admin's quota values back on every default position
-        function resetQuotasToDefaults() {
-            if (!confirm('Put the standard quotas back on every default assignment? Assignments your office added keep their quotas.')) return;
-            roles.filter(isDefaultRole).forEach(role => Object.assign(role, roleDefaults(role)));
             refreshAfterRoleChange();
         }
 
@@ -5617,6 +5653,20 @@
             const ties = ordered.map(r => !!r.tieWithPrev);
             [ordered[idx], ordered[target]] = [ordered[target], ordered[idx]];
             ordered.forEach((r, i) => r.tieWithPrev = ties[i]);
+            roles = ordered.concat(allSecondaryRoles());
+            refreshAfterRoleChange();
+        }
+
+        // Puts a dragged assignment before or after another one. As with ▲ ▼, the > and = markers stay in place.
+        function reorderRole(dragId, targetId, after) {
+            const ordered = primaryRoles();
+            const ties = ordered.map(r => !!r.tieWithPrev);
+            const from = ordered.findIndex(r => r.id === dragId);
+            if (from < 0 || !ordered.some(r => r.id === targetId)) return;
+            const [moved] = ordered.splice(from, 1);
+            const target = ordered.findIndex(r => r.id === targetId);
+            ordered.splice(target + (after ? 1 : 0), 0, moved);
+            ordered.forEach((r, i) => r.tieWithPrev = i > 0 && ties[i]);
             roles = ordered.concat(allSecondaryRoles());
             refreshAfterRoleChange();
         }
@@ -5665,10 +5715,8 @@
         }
 
         document.getElementById('btn-add-role').addEventListener('click', () => addRoleFromInput('new-role-name'));
-        document.getElementById('btn-settings-add-role').addEventListener('click', () => addRoleFromInput('settings-new-role-name', true));
 
-        // asDefault: an admin adding a default position
-        function addRoleFromInput(inputId, asDefault = false) {
+        function addRoleFromInput(inputId) {
             const input = document.getElementById(inputId);
             const name = input.value.trim().replace(/\s+/g, ' ');
             const error = validateRoleName(name, null);
@@ -5678,8 +5726,7 @@
             }
 
             const id = 'role_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            const role = { id: id, prop: id, name: name, label: name, req: 0, rot: 5, brk: 5, isDefault: asDefault };
-            if (asDefault) role.defaults = { req: 0, rot: 5, brk: 5 };
+            const role = { id: id, prop: id, name: name, label: name, req: 0, rot: 5, brk: 5 };
             roles = primaryRoles().concat(role, allSecondaryRoles());
             input.value = '';
             refreshAfterRoleChange();
@@ -5747,8 +5794,7 @@
             if (!role) return;
 
             const holders = employees.filter(e => e[role.prop]).length;
-            const restoreNote = isBuiltInRole(id) ? ' It is a default assignment, so Restore Default Assignments can bring it back, but not who was ticked for it.' : '';
-            if (!confirm(`Remove the assignment "${role.name}"? It will be removed from ${holders} employee(s) and from every station.${restoreNote}`)) return;
+            if (!confirm(`Remove the assignment "${role.name}"? It will be removed from ${holders} employee(s) and from every station.`)) return;
 
             employees.forEach(emp => {
                 delete emp[role.prop];
@@ -5786,7 +5832,7 @@
         function buildConfigState() {
             let configState = {};
             roles.forEach(r => {
-                if (isBuiltInRole(r.id)) configState[r.id] = { req: r.req, rot: r.rot, brk: r.brk };
+                configState[r.id] = { req: r.req, rot: r.rot, brk: r.brk };
             });
             configState.typing = { ...typingConfig };
             configState.maxAuxPerWeek = getMaxAuxPerWeek();
@@ -5821,14 +5867,15 @@
                     .map(r => ({
                         id: r.id, prop: r.prop, name: r.name, label: r.label || r.name, req: r.req, rot: r.rot, brk: r.brk, tieWithPrev: !!r.tieWithPrev,
                         secondary: !!r.secondary, drawFrom: Array.isArray(r.drawFrom) ? r.drawFrom : ['typing'], tickedOnly: !!r.tickedOnly, rotate: r.rotate !== false,
-                        isDefault: r.isDefault, defaults: r.defaults, enabled: r.enabled !== false,
+                        enabled: r.enabled !== false, noStation: !!r.noStation, infoDesk: r.infoDesk === undefined ? r.id === 'info' : !!r.infoDesk,
                         seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast,
                         useGroups: !!r.useGroups,
                         groupNeeds: r.groupNeeds && typeof r.groupNeeds === 'object' ? Object.fromEntries(Object.entries(r.groupNeeds).map(([g, n]) => [String(g), Math.max(0, parseInt(n) || 0)])) : {}
                     }));
                 normalizeRoleOrder();
             } else if (data.config) {
-                roles = JSON.parse(JSON.stringify(DEFAULT_ROLES));
+                // Files from before offices kept their own assignment list used the standard set
+                roles = JSON.parse(JSON.stringify(SAMPLE_ROLES));
             }
 
             if (data.config) {
@@ -5987,7 +6034,7 @@
                 }
 
                 // Positions that seat last take a station only when one is spare, so having none is not a problem
-                if (rules.seatsLast) return;
+                if (rules.seatsLast || rules.noStation) return;
                 const matchingCounters = activeCounters.filter(cntr => seatAllowed(cntr, rules.toggleProp));
                 if (matchingCounters.length === 0) {
                     diagnosticPanel.appendChild(createAlertBox('error', `⚠️ Station Error: Required ${rules.req} ${role}(s), but NO active Counter Station allows this assignment.`));
@@ -6224,6 +6271,25 @@
                 if (!stationStaff.includes(e)) e.weekStation = '';
             });
 
+            // Stations ticked for an assignment go to its holders first: a holder keeps their own such station,
+            // else takes a free one. Holders of a non-typing assignment with no such station get no station.
+            const tickedFor = (e, c) => !!c && !ownerOf.has(c.id) && !!c.allowed[wantedProp(e)];
+            const holdersHere = stationStaff.filter(e => e.weekRole);
+            [true, false].forEach(ownOnly => holdersHere.forEach(e => {
+                if (settled.has(e.id)) return;
+                const own = e.weekStation ? stationByNumber(e.weekStation) : null;
+                const station = tickedFor(e, own) ? own : (ownOnly ? null : counterStations.find(c => tickedFor(e, c)));
+                if (!station) return;
+                e.weekStation = station.number;
+                ownerOf.set(station.id, e.id);
+                settled.add(e.id);
+            }));
+            holdersHere.forEach(e => {
+                if (settled.has(e.id) || !getRoleRules(e.weekRole).noStation) return;
+                e.weekStation = '';
+                settled.add(e.id);
+            });
+
             stationStaff.forEach(e => {
                 if (!e.fixedCounter) return;
                 const station = stationByNumber(e.fixedCounter);
@@ -6346,32 +6412,50 @@
                 });
             }
 
-            // People in a position that seats last are given the position now and a station once typing staff are seated
+            // People on an assignment are given it now and seated once everyone's assignment for the day is known
+            // (seatAssignments below), so a station ticked for an assignment is always free for it. Positions
+            // that seat last get their station after the typing staff.
+            const seatQueue = [];
             const seatLater = [];
 
             function placeAtStation(emp, role, rules, preferredNumber) {
-                if (rules.seatsLast) {
-                    auxAssignments[emp.id] = role;
-                    seatLater.push({ emp: emp, role: role, rules: rules, preferredNumber: preferredNumber });
-                    return;
-                }
-                let targetStation = null;
-                if (preferredNumber) {
-                    targetStation = counterStations.find(c => c.number === preferredNumber && !occupiedCounters.has(c.id) && seatAllowed(c, rules.toggleProp));
-                }
-                if (!targetStation && rules.toggleProp !== 'info' && emp.fixedCounter) {
-                    targetStation = counterStations.find(c => c.number === emp.fixedCounter && !occupiedCounters.has(c.id) && seatAllowed(c, rules.toggleProp));
-                }
-                if (!targetStation) {
-                    targetStation = pickStation(rules.toggleProp, c => !occupiedCounters.has(c.id));
-                }
+                auxAssignments[emp.id] = role;
+                seatQueue.push({ emp: emp, role: role, rules: rules, preferredNumber: preferredNumber });
+            }
 
-                if (targetStation) {
-                    auxAssignments[emp.id] = `${role} (Counter ${targetStation.number})`;
-                    occupiedCounters.add(targetStation.id);
-                } else {
-                    auxAssignments[emp.id] = role;
-                }
+            function seatAssignments() {
+                const isFree = c => !!c && !occupiedCounters.has(c.id);
+                const seat = (item, station) => {
+                    auxAssignments[item.emp.id] = `${item.role} (Counter ${station.number})`;
+                    occupiedCounters.add(station.id);
+                    item.seated = true;
+                };
+                const preferredOf = item => item.preferredNumber ? counterStations.find(c => c.number === item.preferredNumber) : null;
+                // 1. Stations ticked for an assignment: its people sit there, keeping their own such station first
+                seatQueue.forEach(item => {
+                    const own = preferredOf(item);
+                    if (isFree(own) && own.allowed[item.rules.toggleProp]) seat(item, own);
+                });
+                seatQueue.forEach(item => {
+                    if (item.seated) return;
+                    const station = counterStations.find(c => isFree(c) && c.allowed[item.rules.toggleProp]);
+                    if (station) seat(item, station);
+                });
+                // 2. The rest: non-typing and info desk assignments go without; typing ones take a typing station
+                seatQueue.forEach(item => {
+                    if (item.seated) return;
+                    const { emp, rules } = item;
+                    if (rules.noStation || rules.toggleProp === infoSeatProp()) return;
+                    if (rules.seatsLast) {
+                        seatLater.push(item);
+                        return;
+                    }
+                    const own = preferredOf(item);
+                    let station = isFree(own) && seatAllowed(own, rules.toggleProp) ? own : null;
+                    if (!station && emp.fixedCounter) station = counterStations.find(c => c.number === emp.fixedCounter && isFree(c) && seatAllowed(c, rules.toggleProp));
+                    if (!station) station = pickStation(rules.toggleProp, isFree);
+                    if (station) seat(item, station);
+                });
             }
 
             // Pass -0.5: Honor Frozen assignments
@@ -6406,13 +6490,7 @@
                                     const slotNeeded = slotsToFill.find(s => s.role === role && !s.filled);
                                     if (slotNeeded && isEligible(emp, role, rules)) {
                                         slotNeeded.filled = true;
-                                        const targetStation = pickStation(rules.toggleProp, c => !occupiedCounters.has(c.id));
-                                        if (targetStation) {
-                                            auxAssignments[emp.id] = `${role} (Counter ${targetStation.number})`;
-                                            occupiedCounters.add(targetStation.id);
-                                        } else {
-                                            auxAssignments[emp.id] = role;
-                                        }
+                                        placeAtStation(emp, role, rules, null);
                                         break;
                                     }
                                 }
@@ -6494,6 +6572,7 @@
                 placeAtStation(emp, slot.role, slot.rules, slot.outHolder ? slot.outHolder.weekStation : null);
             });
 
+            seatAssignments();
             Object.assign(assignments, auxAssignments);
 
             const leftoverEmps = availableEmps.filter(emp => !assignments[emp.id]);
@@ -7971,7 +8050,7 @@
                     <div class="secondary-setting">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                             <strong style="flex: 1;">${escapeHTML(role.name)}</strong>
-                            <button class="role-btn admin-only" style="padding: 4px 8px;" onclick="makeRolePrimary('${role.id}')" title="Turn this back into a normal assignment that takes a station">Make Main Assignment</button>
+                            <button class="role-btn" style="padding: 4px 8px;" onclick="makeRolePrimary('${role.id}')" title="Turn this back into a normal assignment that takes a station">Make Main Assignment</button>
                         </div>
                         <label style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 0.8rem;">
                             <input type="checkbox" ${secondaryRotates(role) ? 'checked' : ''} onchange="setSecondaryRotate('${role.id}', this.checked)">
@@ -7990,7 +8069,7 @@
                     </div>`).join('');
 
             const select = document.getElementById('secondary-make-select');
-            select.innerHTML = primaryRoles().map(r => `<option value="${r.id}">${escapeHTML(r.name)}</option>`).join('');
+            select.innerHTML = primaryRoles().length === 0 ? '<option value="">No assignments yet</option>' : primaryRoles().map(r => `<option value="${r.id}">${escapeHTML(r.name)}</option>`).join('');
             document.getElementById('btn-make-secondary').disabled = primaryRoles().length === 0;
         }
 
@@ -8843,20 +8922,6 @@
         document.getElementById('btn-roadtest-copy').addEventListener('click', () => copyMondayHours('roadtest'));
         document.getElementById('btn-cdltest-copy').addEventListener('click', () => copyMondayHours('cdl'));
 
-        // Puts back any standard position that has been removed, with its standard settings
-        document.getElementById('btn-restore-roles').addEventListener('click', () => {
-            const missing = DEFAULT_ROLES.filter(def => !roles.some(r => r.id === def.id));
-            if (missing.length === 0) {
-                alert('All of the default assignments are already in the list.');
-                return;
-            }
-            missing.forEach(def => {
-                const nameTaken = roles.some(r => r.name.toLowerCase() === def.name.toLowerCase() || r.label.toLowerCase() === def.label.toLowerCase());
-                if (!nameTaken) roles.push(JSON.parse(JSON.stringify(def)));
-            });
-            normalizeRoleOrder();
-            refreshAfterRoleChange();
-        });
 
         // ==========================================
         // APPOINTMENT GROUPS (how many appointments to publish, from weights and the staff schedule)
@@ -12188,7 +12253,7 @@
 
         /* TEST MODE */
         let testModeActive = false;
-        let testModeSavedConfig = null;
+        let testModeSavedRoles = null;
         let testModeSavedCalendar = null;
         let testModeSavedLog = null;
         let testModeSavedTimes = null;
@@ -12198,6 +12263,8 @@
             testModeActive = !testModeActive;
 
             if (testModeActive) {
+                testModeSavedRoles = JSON.stringify(roles);
+                roles = JSON.parse(JSON.stringify(SAMPLE_ROLES));
                 const sampleNames = [
                     "Aiden Bennett", "Noah Brooks", "Liam Carter", "Isabella Foster", "Olivia Harper",
                     "Jackson Hayes", "Ava Mitchell", "Sophia Reed", "Emma Sullivan", "Mason Thompson",
@@ -12420,15 +12487,11 @@
                     classcm: { req: 4, rot: 5, brk: 5 },
                     cdl: { req: 2, rot: 5, brk: 5 },
                     banker: { req: 1, rot: 5, brk: 15 },
-                    training: { req: 2, rot: 5, brk: 5 },
-                    crc: { req: 4, rot: 5, brk: 5 }
+                    training: { req: 2, rot: 5, brk: 5 }
                 };
-                testModeSavedConfig = {};
                 Object.keys(testConfig).forEach(k => {
                     const role = roles.find(r => r.id === k);
-                    if (!role) return;
-                    testModeSavedConfig[k] = { req: role.req, rot: role.rot, brk: role.brk };
-                    Object.assign(role, testConfig[k]);
+                    if (role) Object.assign(role, testConfig[k]);
                 });
                 renderRoleConfig();
 
@@ -12463,12 +12526,9 @@
                     dutyLog = testModeSavedLog;
                     testModeSavedLog = null;
                 }
-                if (testModeSavedConfig) {
-                    Object.keys(testModeSavedConfig).forEach(k => {
-                        const role = roles.find(r => r.id === k);
-                        if (role) Object.assign(role, testModeSavedConfig[k]);
-                    });
-                    testModeSavedConfig = null;
+                if (testModeSavedRoles) {
+                    roles = JSON.parse(testModeSavedRoles);
+                    testModeSavedRoles = null;
                     renderRoleConfig();
                 }
                 alert("Test Mode Deactivated.");
@@ -12491,10 +12551,10 @@
 
         const SETUP_STEPS = [
             { key: 'office', label: 'Office' },
+            { key: 'roles', label: 'Assignments' },
             { key: 'count', label: 'Team size' },
             { key: 'names', label: 'Names' },
             { key: 'permissions', label: 'Permissions' },
-            { key: 'quotas', label: 'Quotas' },
             { key: 'counterCount', label: 'Counters' },
             { key: 'counters', label: 'Counter rules' }
         ];
@@ -12503,12 +12563,12 @@
         let setupDraft = null;
         let setupError = '';
 
+        // The draft's assignments start as the office's own (none for a new office); the sample office's are not used
         function newSetupDraft() {
-            const quotas = {};
-            roles.forEach(r => quotas[r.id] = { req: r.req, rot: r.rot, brk: r.brk });
+            const current = testModeActive && testModeSavedRoles ? JSON.parse(testModeSavedRoles) : roles;
             // hasInfo, infoNumbered and infoFirst start unanswered (null)
             return {
-                office: document.getElementById('office-select').value, count: 10, people: [], quotas: quotas,
+                office: document.getElementById('office-select').value, count: 10, people: [], roles: JSON.parse(JSON.stringify(current)),
                 hasInfo: null, infoCount: 2, infoNumbered: null, infoFirst: null, infoStart: 1,
                 counterCount: 10, counterStart: 1, counterStartSet: false, counters: []
             };
@@ -12526,7 +12586,8 @@
             // Each counter is matched to its earlier ticks by a key: its number, or "info-N" for an unnumbered desk
             const existing = key => d.counters.find(c => c.key === key);
             const counters = [];
-            setupInfoDesks().forEach(desk => counters.push(existing(desk.key) || { ...desk, allowed: { [(roles.find(r => r.id === 'info') || { prop: 'info' }).prop]: true } }));
+            const infoProp = setupInfoProp();
+            setupInfoDesks().forEach(desk => counters.push(existing(desk.key) || { ...desk, allowed: infoProp ? { [infoProp]: true } : {} }));
             for (let i = 0; i < d.counterCount; i++) {
                 const number = d.counterStart + i;
                 counters.push(existing('n' + number) || { key: 'n' + number, number: number, label: '', allowed: { counter: true } });
@@ -12534,10 +12595,20 @@
             d.counters = counters;
         }
 
+        // The draft's main assignments, in hierarchy order, and the one that works the info desks
+        function setupPrimaryRoles() {
+            return setupDraft.roles.filter(r => !r.secondary);
+        }
+
+        function setupInfoProp() {
+            const role = setupPrimaryRoles().find(r => r.infoDesk);
+            return role ? role.prop : null;
+        }
+
         // The info desks the answers describe: [{ key, number, label }], label '' for a numbered one
         function setupInfoDesks() {
             const d = setupDraft;
-            if (!d.hasInfo) return [];
+            if (!d.hasInfo || !setupInfoProp()) return [];
             return Array.from({ length: d.infoCount }, (_, i) => {
                 if (!d.infoNumbered) return { key: 'info-' + (i + 1), number: UNNUMBERED_BASE + i, label: `Info Desk ${i + 1}` };
                 const number = (d.infoFirst ? 1 : d.infoStart) + i;
@@ -12551,12 +12622,13 @@
 
         // Every position a person can be ticked for, Typing first
         function setupPermissionColumns() {
-            return [{ prop: 'typing', label: 'Typing' }].concat(visibleRoles().map(r => ({ prop: r.prop, label: r.label + (r.secondary ? ' (secondary)' : '') })));
+            return [{ prop: 'typing', label: 'Typing' }].concat(setupDraft.roles.filter(r => !r.secondary || r.enabled !== false).map(r => ({ prop: r.prop, label: r.label + (r.secondary ? ' (secondary)' : '') })));
         }
 
         function setupSeatColumns() {
-            return [{ prop: 'counter', label: 'Typing' }].concat(primaryRoles().map(r => ({ prop: r.prop, label: r.label })))
-                .map(c => ({ ...c, header: isPreferenceSeat(c.prop) ? c.label : `${c.label} staff` }));
+            const infoProp = setupInfoProp();
+            return [{ prop: 'counter', label: 'Typing' }].concat(setupPrimaryRoles().map(r => ({ prop: r.prop, label: r.label })))
+                .map(c => ({ ...c, header: c.prop !== 'counter' && c.prop !== infoProp ? c.label : `${c.label} staff` }));
         }
 
         function showSetupOverlay(show) {
@@ -12593,10 +12665,14 @@
 
             fitSetupLists();
             const html = finishing ? setupFinishHTML() : ({
-                office: setupOfficeHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
-                quotas: setupQuotasHTML, counterCount: setupCounterCountHTML, counters: setupCountersHTML
+                office: setupOfficeHTML, roles: setupRolesHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
+                counterCount: setupCounterCountHTML, counters: setupCountersHTML
             })[SETUP_STEPS[setupStep].key]();
             body.innerHTML = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
+            if (SETUP_STEPS[setupStep] && SETUP_STEPS[setupStep].key === 'roles') {
+                const list = document.getElementById('setup-role-list');
+                if (list) enableDragReorder(list, setupReorderRole, id => setupMoveRole(id, -1), id => setupMoveRole(id, 1));
+            }
             if (kept) { kept(); return; }
             body.scrollTop = 0;
             const first = body.querySelector('input, select');
@@ -12738,25 +12814,120 @@
                 </div>`;
         }
 
-        function setupQuotasHTML() {
-            const cell = (r, field) => `<input type="number" min="-1" value="${setupDraft.quotas[r.id][field]}" onchange="setupDraft.quotas['${r.id}'].${field} = parseInt(this.value)">`;
+        // The office's assignments: add, rename, remove and drag into order, with their quotas. Typing is always there.
+        function setupRolesHTML() {
+            const list = setupPrimaryRoles();
+            const num = (r, field) => `<input type="number" min="-1" value="${r[field]}" aria-label="${escapeHTML(r.label)} ${field === 'req' ? 'required per day' : (field === 'rot' ? 'max rotation' : 'break rotation')}" onchange="setupRoleField('${r.id}', '${field}', this.value)">`;
             return `
                 <div class="setup-emoji">🎯</div>
-                <h1 id="setup-title">How many staff members does each assignment require?</h1>
-                <p class="setup-lead">Set the daily headcount needed per role, along with your rotation limits: how many consecutive days someone can work an assignment and the rest days required before they rotate back.</p>
+                <h1 id="setup-title">What assignments does your office have?</h1>
+                <p class="setup-lead">Add each assignment your staff can be given, besides Typing, and how many people it needs each day. Drag ⠿ to put them in order of priority: assignments higher in the list are filled first when staff are short.</p>
                 <div class="setup-table-wrap">
-                    <table class="setup-table">
-                        <thead><tr><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th></tr></thead>
-                        <tbody>
-                            ${visibleRoles().map(r => `
-                                <tr>
-                                    <td><strong>${escapeHTML(r.name)}</strong>${r.secondary ? ' <span class="ag-caption">(secondary)</span>' : ''}</td>
-                                    <td>${cell(r, 'req')}</td><td>${cell(r, 'rot')}</td><td>${cell(r, 'brk')}</td>
+                    <table class="setup-table setup-roles">
+                        <thead><tr><th></th><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th title="Typing station: also gets a typing station. No station: non-typing, only the assignment. Info desk: works the information desks.">Station</th><th></th></tr></thead>
+                        <tbody id="setup-role-list">
+                            ${list.map(r => `
+                                <tr data-drag-id="${r.id}">
+                                    <td>${dragHandleHTML(r.label)}</td>
+                                    <td><input type="text" value="${escapeHTML(r.name)}" maxlength="40" aria-label="Assignment name" onchange="setupRenameRole('${r.id}', this.value)"></td>
+                                    <td>${num(r, 'req')}</td><td>${num(r, 'rot')}</td><td>${num(r, 'brk')}</td>
+                                    <td>${stationTypeSelectHTML(r, `setupSetStationType('${r.id}', this.value)`)}</td>
+                                    <td><button type="button" class="role-btn btn-danger" title="Remove ${escapeHTML(r.label)}" onclick="setupRemoveRole('${r.id}')">✕</button></td>
                                 </tr>`).join('')}
+                            <tr class="setup-typing-row">
+                                <td></td>
+                                <td><strong>Typing</strong> <span class="ag-caption">everyone not on an assignment</span></td>
+                                <td colspan="5" class="ag-caption">Always included</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
-                <div class="setup-hint" style="margin-top: 12px;">Example: Assignments are set by the week. If you set <strong>Max Rotation</strong> = 5 and <strong>Break Rotation</strong> = 5, an employee works that assignment for a full week (5 days) and gets 1 full week off from it before rotating back. (Enter <strong>-1</strong> for no limit.) Anyone not assigned to a specialized assignment works a typing counter.</div>`;
+                <div class="setup-add-role">
+                    <input type="text" id="setup-new-role" placeholder="New assignment, for example Info Desk or Class C/M" maxlength="40" onkeydown="if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); setupAddRole(); }">
+                    <button type="button" onclick="setupAddRole()">＋ Add assignment</button>
+                </div>
+                ${list.length === 0 ? '<div class="setup-hint" style="margin-top: 12px;">No assignments yet. You can carry on with Typing only and add assignments later in Settings.</div>' : ''}
+                <div class="setup-hint" style="margin-top: 12px;"><strong>Max Rotation</strong> is how many days in a row someone can work the assignment, and <strong>Break Rotation</strong> the days off it before they can have it again. Use -1 for no limit. <strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station, a <em>no station</em> (non-typing) assignment gets only the assignment, and <em>info desk</em> is for the assignment that staffs your information desks. In the last step you can tick a counter for an assignment, and whoever is on it will always sit there.</div>`;
+        }
+
+        // Same rules as naming an assignment in Settings, checked against the draft's own list
+        function setupRoleNameError(name, ignoreId) {
+            if (!name) return 'Give the assignment a name.';
+            if (/^(out|unassigned|counter|typing)\b/i.test(name)) return 'Assignment names cannot start with Out, Unassigned, Counter or Typing.';
+            if (/\(Counter\s+\d+\)$/i.test(name)) return 'Assignment names cannot end with a counter number.';
+            if (setupDraft.roles.some(r => r.id !== ignoreId && (r.name.toLowerCase() === name.toLowerCase() || r.label.toLowerCase() === name.toLowerCase()))) return `There is already an assignment named "${name}".`;
+            return '';
+        }
+
+        function setupAddRole() {
+            const input = document.getElementById('setup-new-role');
+            const name = input.value.trim().replace(/\s+/g, ' ');
+            setupError = setupRoleNameError(name, null);
+            if (!setupError) {
+                const id = 'role_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                const secondaries = setupDraft.roles.filter(r => r.secondary);
+                setupDraft.roles = setupPrimaryRoles().concat({ id: id, prop: id, name: name, label: name, req: 1, rot: 5, brk: 5 }, secondaries);
+            }
+            renderSetup();
+            const again = document.getElementById('setup-new-role');
+            if (again) { if (setupError) again.value = name; again.focus(); }
+        }
+
+        function setupRenameRole(id, value) {
+            const role = setupDraft.roles.find(r => r.id === id);
+            if (!role) return;
+            const name = value.trim().replace(/\s+/g, ' ');
+            setupError = setupRoleNameError(name, id);
+            if (!setupError) {
+                role.name = name;
+                role.label = name;
+            }
+            renderSetup();
+        }
+
+        function setupRoleField(id, field, value) {
+            const role = setupDraft.roles.find(r => r.id === id);
+            if (role) role[field] = parseInt(value);
+        }
+
+        function setupSetStationType(id, type) {
+            applyStationType(setupDraft.roles, id, type);
+            renderSetup();
+        }
+
+        function setupRemoveRole(id) {
+            setupDraft.roles = setupDraft.roles.filter(r => r.id !== id);
+            setupDraft.roles.forEach(r => { if (r.drawFrom) r.drawFrom = r.drawFrom.filter(x => x !== id); });
+            setupDraft.people.forEach(p => { if (p.perms) delete p.perms[id]; });
+            renderSetup();
+        }
+
+        // Order changes keep the > and = markers where they are, as in Settings
+        function setupPlaceRoles(ordered) {
+            const ties = setupPrimaryRoles().map(r => !!r.tieWithPrev);
+            ordered.forEach((r, i) => r.tieWithPrev = i > 0 && ties[i]);
+            setupDraft.roles = ordered.concat(setupDraft.roles.filter(r => r.secondary));
+            renderSetup();
+        }
+
+        function setupReorderRole(dragId, targetId, after) {
+            const ordered = setupPrimaryRoles();
+            const from = ordered.findIndex(r => r.id === dragId);
+            if (from < 0) return;
+            const [moved] = ordered.splice(from, 1);
+            const target = ordered.findIndex(r => r.id === targetId);
+            if (target < 0) return;
+            ordered.splice(target + (after ? 1 : 0), 0, moved);
+            setupPlaceRoles(ordered);
+        }
+
+        function setupMoveRole(id, delta) {
+            const ordered = setupPrimaryRoles();
+            const from = ordered.findIndex(r => r.id === id);
+            const to = from + delta;
+            if (from < 0 || to < 0 || to >= ordered.length) return;
+            [ordered[from], ordered[to]] = [ordered[to], ordered[from]];
+            setupPlaceRoles(ordered);
         }
 
         // Two big answer buttons; the chosen one is highlighted
@@ -12771,9 +12942,11 @@
 
         function setupCounterCountHTML() {
             const d = setupDraft;
+            // With no info desk assignment there are no info desks to ask about
+            if (!setupInfoProp()) d.hasInfo = false;
             const desks = setupInfoDesks();
             const otherLast = d.counterStart + d.counterCount - 1;
-            const questions = [`
+            const questions = !setupInfoProp() ? [] : [`
                 <div class="setup-question">
                     <div class="setup-q">1. Does your office have an information desk?</div>
                     ${yesNoHTML('hasInfo')}
@@ -12866,7 +13039,7 @@
 
         function setupFinishHTML() {
             const d = setupDraft;
-            const needed = roles.filter(r => !r.secondary).reduce((sum, r) => sum + Math.max(0, d.quotas[r.id].req || 0), 0);
+            const needed = setupPrimaryRoles().reduce((sum, r) => sum + Math.max(0, parseInt(r.req) || 0), 0);
             const replacing = employees.length > 0 && !testModeActive;
             return `
                 <div class="setup-emoji">🎉</div>
@@ -12936,13 +13109,17 @@
                 const none = setupDraft.people.filter(p => !Object.values(p.perms).some(Boolean));
                 if (none.length > 0) return `${none.map(p => `${p.last}, ${p.first}`).slice(0, 5).join('; ')}${none.length > 5 ? '…' : ''} ${none.length === 1 ? 'has' : 'have'} nothing ticked. Tick at least Typing so they can be scheduled.`;
             }
-            if (key === 'quotas') {
-                const bad = roles.filter(r => ['req', 'rot', 'brk'].some(f => isNaN(setupDraft.quotas[r.id][f]) || setupDraft.quotas[r.id][f] < -1));
+            if (key === 'roles') {
+                const unnamed = setupPrimaryRoles().find(r => setupRoleNameError(r.name, r.id));
+                if (unnamed) return setupRoleNameError(unnamed.name, unnamed.id);
+                const bad = setupPrimaryRoles().filter(r => ['req', 'rot', 'brk'].some(f => isNaN(parseInt(r[f])) || parseInt(r[f]) < -1));
                 if (bad.length > 0) return `Check the numbers for ${bad.map(r => r.label).join(', ')}: use whole numbers, or -1 for no limit.`;
+                const typed = (document.getElementById('setup-new-role') || {}).value;
+                if (typed && typed.trim()) return `"${typed.trim()}" has not been added yet. Click ＋ Add assignment, or clear the box.`;
             }
             if (key === 'counterCount') {
                 const d = setupDraft;
-                if (d.hasInfo === null) return 'Let us know whether your office has an information desk.';
+                if (setupInfoProp() && d.hasInfo === null) return 'Let us know whether your office has an information desk.';
                 if (d.hasInfo && d.infoNumbered === null) return 'Let us know whether the info desks have counter numbers.';
                 if (d.hasInfo && d.infoNumbered && d.infoFirst === null) return 'Let us know whether the info desk starts at #1.';
                 fitSetupLists();
@@ -13018,6 +13195,12 @@
 
             selectOffice(d.office);
 
+            // The office's assignments are the ones from the Assignments step
+            roles = JSON.parse(JSON.stringify(d.roles));
+            normalizeRoleOrder();
+            const roleIds = new Set(roles.map(r => r.id));
+            lunchSwapRules = lunchSwapRules.map(rule => ({ ...rule, sides: rule.sides.map(side => side.filter(id => id === TYPING_POSITION || roleIds.has(id))) }));
+
             employees = [];
             inactiveEmployees = [];
             d.people.forEach(p => {
@@ -13028,12 +13211,6 @@
                 roles.forEach(r => emp[r.prop] = !!p.perms[r.prop]);
             });
 
-            roles.forEach(r => {
-                const q = d.quotas[r.id];
-                r.req = q.req;
-                r.rot = q.rot;
-                r.brk = q.brk;
-            });
 
             counterStations = d.counters.map(c => {
                 const allowed = { counter: !!c.allowed.counter };
@@ -13064,6 +13241,25 @@
         }
 
         document.getElementById('btn-run-setup').addEventListener('click', setupBegin);
+
+        // ---- Time boxes start on the hour ----
+        // An empty time box's picker opens at the computer's clock, minutes and all (9:47). Opening one now puts in
+        // the current hour at :00 instead. If nothing is picked, the box is left empty again when it loses focus.
+        document.addEventListener('focusin', e => {
+            const box = e.target;
+            if (!(box instanceof HTMLInputElement) || box.type !== 'time' || box.value || box.readOnly || box.disabled) return;
+            box.value = `${String(new Date().getHours()).padStart(2, '0')}:00`;
+            box.dataset.onTheHour = box.value;
+        });
+        document.addEventListener('change', e => {
+            if (e.target instanceof HTMLInputElement && e.target.type === 'time') delete e.target.dataset.onTheHour;
+        }, true);
+        document.addEventListener('focusout', e => {
+            const box = e.target;
+            if (!(box instanceof HTMLInputElement) || box.type !== 'time' || box.dataset.onTheHour === undefined) return;
+            if (box.value === box.dataset.onTheHour) box.value = '';
+            delete box.dataset.onTheHour;
+        });
 
         if (!loadSavedState()) {
             sortAndRenderEmployees();
