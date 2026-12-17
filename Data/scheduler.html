@@ -597,6 +597,15 @@
             background: linear-gradient(135deg, rgba(79, 163, 164, 0.22), rgba(44, 122, 123, 0.06));
             border: 1px solid var(--border);
         }
+        .cv-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 0 10px; font-size: 0.85rem; }
+        .cv-key { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; margin: 0; }
+        .cv-key.off { opacity: 0.5; }
+        .cv-swatch { width: 22px; border-top: 3px solid; display: inline-block; }
+        .cv-swatch.dashed { border-top-style: dashed; }
+        .cv-chart { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--card-bg, transparent); }
+        .cv-chart svg { width: 100%; height: auto; display: block; }
+        .cv-grid { stroke: var(--border); stroke-width: 1; }
+        .cv-axis { fill: var(--text-muted); font-size: 12px; }
         .home-greeting {
             font-size: 1.7rem;
             font-weight: 800;
@@ -1589,6 +1598,11 @@
         .rb-table input[type="number"] { width: 60px; padding: 4px 6px; }
         .rb-fit { display: inline-block; padding: 1px 6px; margin: 1px 4px 1px 0; border-radius: 4px; background: rgba(5, 150, 105, 0.18); font-weight: 600; }
         .rb-fit.none { background: rgba(220, 38, 38, 0.18); }
+        .rb-fit.partial { background: rgba(217, 119, 6, 0.22); }
+        .rb-x { padding: 0 0 0 5px; margin: 0; border: none; background: none; color: inherit; font-size: 0.7rem; cursor: pointer; opacity: 0.7; }
+        .rb-x:hover { opacity: 1; }
+        .rb-add { width: auto !important; padding: 2px 6px !important; font-size: 0.75rem !important; }
+        .rb-reset { padding: 2px 8px; font-size: 0.7rem; margin-left: 4px; background-color: #64748b; }
         .rb-hint { margin-top: 6px; color: var(--text-muted); }
         .rb-hint.bad { color: #dc2626; font-weight: 600; }
         .emp-name-edit input, .counter-name-edit input { width: 170px; padding: 4px 8px; font-size: 0.8rem; }
@@ -3103,10 +3117,10 @@
 
         <!-- The four categories, always in view. Each opens its own pages as tabs below the bar. -->
         <nav class="main-nav" aria-label="Main">
-            <button class="nav-cat" data-cat="home" title="Today at a glance">🏠 Home</button>
-            <button class="nav-cat" data-cat="schedules" title="Supervisor View, 4-Week View, Employee View, Hourly Assignments">📅 Schedules</button>
-            <button class="nav-cat" data-cat="rosters" title="Employees, Stations, Time Off &amp; Office Calendar">👥 Rosters/Counters</button>
-            <button class="nav-cat" data-cat="analytics" title="Assignment Counters, Appointments to Publish">📊 Analytics</button>
+            <button class="nav-cat" data-cat="home" title="Today at a glance and hour-by-hour coverage">🏠 Home</button>
+            <button class="nav-cat" data-cat="rosters" title="Office Schedule, Employees, Counters, Time Off &amp; Office Calendar">🗂️ Schedule Management</button>
+            <button class="nav-cat" data-cat="schedules" title="4-Week View, Employee View">📅 Schedules</button>
+            <button class="nav-cat" data-cat="analytics" title="Assignment Counters, Hourly Assignments, Appointments to Publish">📊 Analytics</button>
             <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings and How Scheduling Works">⚙️ Settings</button>
         </nav>
 
@@ -3173,7 +3187,6 @@
     <div id="home-view" class="full-view" hidden>
         <div class="home-hero">
             <div>
-                <div id="home-greeting" class="home-greeting"></div>
                 <div id="home-sub" class="ev-subtitle"></div>
             </div>
             <div id="home-day-label" class="home-day"></div>
@@ -3189,8 +3202,19 @@
                 <div id="home-upcoming"></div>
             </div>
         </div>
-        <div class="oc-heading" style="margin-top: 18px;">Go to</div>
-        <div id="home-links" class="home-links"></div>
+    </div>
+
+    <!-- Hour-by-hour coverage: how many staff are on each assignment through the day, as a line graph -->
+    <div id="coverage-view" class="full-view" hidden>
+        <div class="ev-header">
+            <div>
+                <div class="ev-title">Hour-by-Hour Coverage</div>
+                <div id="cv-sub" class="ev-subtitle"></div>
+            </div>
+        </div>
+        <div id="cv-days" class="ev-days ev-no-print"></div>
+        <div id="cv-legend" class="cv-legend"></div>
+        <div id="cv-chart" class="cv-chart"></div>
     </div>
 
     <!-- Work History: where one person worked on each recorded day, for any span of dates -->
@@ -3234,7 +3258,7 @@
                 <input type="text" id="ev-search" placeholder="Search...">
                 <select id="ev-weeks" title="Change week view" style="width: auto;"></select>
                 <button id="ev-print" style="background-color: #059669;">Print</button>
-                <button id="ev-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="ev-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3256,7 +3280,7 @@
                 <div class="ev-subtitle">Office-wide values the scheduler works from. Changes apply straight away and are saved with the schedule.</div>
             </div>
             <div class="ev-controls">
-                <button id="settings-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="settings-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3480,7 +3504,7 @@
                 <button id="dc-export" style="background-color: #059669;">Export CSV</button>
                 <button id="dc-print" style="background-color: #059669;">Print</button>
                 <button id="dc-reset" class="btn-danger" style="padding: 8px 12px; font-size: 0.85rem;">Reset Counters</button>
-                <button id="dc-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="dc-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3521,7 +3545,7 @@
             </div>
             <div class="ev-controls ev-no-print">
                 <button id="help-print" style="background-color: #059669;">Print</button>
-                <button id="help-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="help-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3598,7 +3622,7 @@
 
             <div class="help-card">
                 <h2>6. Rotation groups (breaks and lunch)</h2>
-                <p>Every employee belongs to a rotation group. Each group has a name, its own shift start and end, AM break, lunch and PM break. A title (Supervisor, Lead, Hearing Officer, LPS) can have groups of its own; a title without any uses the groups for Everyone. People in a <strong>rotating</strong> group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a <strong>static</strong> group keep the same times every week.</p>
+                <p>Every employee belongs to a rotation group. Each group has a name, its own shift start and end, AM break, lunch and PM break. A title (Supervisor, LPS IIII, LPS III, LPS II, LPS I) can have groups of its own; a title without any uses the groups for Everyone. People in a <strong>rotating</strong> group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a <strong>static</strong> group keep the same times every week.</p>
             </div>
 
             <div class="help-card">
@@ -3665,7 +3689,7 @@
                 <div class="ev-subtitle">Office closures, and staff time off and secondary assignments. Everything here is noted on the schedule, the 4-Week View and the Employee View.</div>
             </div>
             <div class="ev-controls">
-                <button id="oc-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="oc-close" style="background-color: #475569;">Office Schedule</button>
                 <button id="oc-add-open" class="oc-add-open" title="Add office closures, staff time off or a secondary assignment">＋ Add to Calendar</button>
             </div>
         </div>
@@ -3725,7 +3749,7 @@
             <div class="ev-controls ev-no-print">
                 <input type="text" id="fw-search" placeholder="Find a name...">
                 <button id="fw-print" style="background-color: #059669;">Print</button>
-                <button id="fw-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="fw-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3758,7 +3782,7 @@
                 <input type="text" id="hp-search" placeholder="Search...">
                 <button id="hp-export" style="background-color: #059669;">Export CSV</button>
                 <button id="hp-print" style="background-color: #059669;">Print</button>
-                <button id="hp-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="hp-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3799,7 +3823,7 @@
                 <button id="ap-export" style="background-color: #059669;">Export CSV</button>
                 <button id="ap-print" style="background-color: #059669;">Print</button>
                 <button id="ap-settings" style="background-color: #64748b;">Edit Groups</button>
-                <button id="ap-close" style="background-color: #475569;">Supervisor View</button>
+                <button id="ap-close" style="background-color: #475569;">Office Schedule</button>
             </div>
         </div>
 
@@ -3929,7 +3953,7 @@
     <!-- Window 3: Live Schedule Display -->
     <div id="win-schedule" class="window">
         <div class="window-header">
-            <span>Current Shift Schedule</span>
+            <span>Office Schedule</span>
         </div>
         <div class="window-body">
             <!-- Schedule Controls Panel -->
@@ -4137,7 +4161,7 @@
         function cleanRotationGroups(list) {
             const groups = (Array.isArray(list) ? list : []).filter(g => g && g.id).map(g => ({
                 id: String(g.id),
-                title: ['Supervisor', 'Lead', 'Hearing Officer', 'LPS'].includes(g.title) ? g.title : '',
+                title: EMPLOYEE_TITLES.includes(LEGACY_TITLES[g.title] || g.title) ? (LEGACY_TITLES[g.title] || g.title) : (g.title ? null : ''),
                 name: String(g.name || 'Group'),
                 rotating: g.rotating !== false,
                 start: g.start || '', end: g.end || '',
@@ -4145,7 +4169,8 @@
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
                 pm: clockTo24(g.pm) ? g.pm : '3:00 PM'
             }));
-            // There is always at least one group for everyone
+            // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
+            groups.splice(0, groups.length, ...groups.filter(g => g.title !== null));
             return groups.some(g => g.title === '') ? groups : defaultRotationGroups().concat(groups);
         }
 
@@ -4381,8 +4406,11 @@
         }
 
         // ---- Titles: group people on the schedules, in this order, with anyone without one last ----
-        const EMPLOYEE_TITLES = ['Supervisor', 'Lead', 'Hearing Officer', 'LPS'];
-        const TITLE_GROUP_NAMES = { 'Supervisor': 'Supervisors', 'Lead': 'Leads', 'Hearing Officer': 'Hearing Officers', 'LPS': 'LPS', '': 'No title' };
+        // Most senior first: the schedules list people in this order. Files from before these titles kept "LPS",
+        // which is read as LPS I; the old Lead and Hearing Officer titles are read as no title.
+        const EMPLOYEE_TITLES = ['Supervisor', 'LPS IIII', 'LPS III', 'LPS II', 'LPS I'];
+        const TITLE_GROUP_NAMES = { 'Supervisor': 'Supervisors', 'LPS IIII': 'LPS IIII', 'LPS III': 'LPS III', 'LPS II': 'LPS II', 'LPS I': 'LPS I', '': 'No title' };
+        const LEGACY_TITLES = { 'LPS': 'LPS I' };
 
         function titleRank(emp) {
             const idx = EMPLOYEE_TITLES.indexOf(emp && emp.title);
@@ -4393,12 +4421,17 @@
             return emp && EMPLOYEE_TITLES.includes(emp.title) ? emp.title : '';
         }
 
-        // Leads and supervisors can be marked Supervisory: the scheduler gives them no assignment or station,
-        // and they are left out of the appointment figures. Anyone else ignores the flag.
-        const SUPERVISORY_TITLES = ['Supervisor', 'Lead'];
+        // Anyone can be marked Supervisory. They appear only on the Office Schedule, for their breaks and lunch:
+        // no assignment, station, swap or secondary role, and they are left out of every other view, the
+        // appointment figures, the counters and the work history.
         const SUPERVISORY_POSITION = 'Supervisory';
         function isSupervisory(emp) {
-            return !!(emp && emp.supervisory && SUPERVISORY_TITLES.includes(titleOf(emp)));
+            return !!(emp && emp.supervisory);
+        }
+
+        // Everyone the scheduler and the other views count
+        function scheduledStaff() {
+            return employees.filter(e => !isSupervisory(e));
         }
 
         // A heading row before the first person of each title group, in a list already in title order.
@@ -4775,20 +4808,14 @@
                                     <option value="" ${EMPLOYEE_TITLES.includes(emp.title) ? '' : 'selected'}>No title</option>
                                     ${EMPLOYEE_TITLES.map(t => `<option value="${t}" ${emp.title === t ? 'selected' : ''}>${t}</option>`).join('')}
                                 </select>
-                            </div>
-                        </div>
-
-                        ${SUPERVISORY_TITLES.includes(titleOf(emp)) ? `
-                        <div class="toggle-group-row">
-                            <span class="toggle-group-label" title="Yes: no assignment or station from the scheduler, and left out of the appointment figures">Supervisory:</span>
-                            <div class="toggle-group-items">
+                                <span class="toggle-group-label" style="margin-left: 12px;" title="Yes: shown only on the Office Schedule for their breaks and lunch, and used for nothing else">Supervisory:</span>
                                 <label class="switch">
                                     <input type="checkbox" ${emp.supervisory ? 'checked' : ''} onchange="updateSupervisory('${emp.id}', this.checked)">
                                     <span class="switch-track"></span>
                                     <span>${emp.supervisory ? 'Yes' : 'No'}</span>
                                 </label>
                             </div>
-                        </div>` : ''}
+                        </div>
 
                         <div class="toggle-group-row">
                             <span class="toggle-group-label" title="The rotation group this person is in this week">Rotation Group (active week):</span>
@@ -4830,9 +4857,6 @@
                                 <label style="margin-bottom: 0; white-space: nowrap; font-size: 0.8rem;">Fixed Station #:</label>
                                 <input type="number" placeholder="Optional" value="${emp.fixedCounter || ''}" min="1" onchange="updateFixedCounter('${emp.id}', this.value)" style="padding: 4px 8px;">
                             </div>
-                            <label style="display: flex; align-items: center; gap: 4px; font-size: 0.8rem; cursor: pointer; margin-bottom: 0; white-space: nowrap;">
-                                <input type="checkbox" ${emp.frozen ? 'checked' : ''} onchange="updateToggle('${emp.id}', 'frozen', this.checked)"> Freeze
-                            </label>
                         </div>
 
                         <div class="form-group" style="margin-bottom: 6px;">
@@ -5293,8 +5317,42 @@
             return (group.start || '00:00') <= block.start && (group.end || '23:59') >= block.end;
         }
 
+        // The groups that can fill a block: the office's own pick (block.groups), or else every group whose
+        // shift covers the whole block
+        function blockGroupIds(block) {
+            if (Array.isArray(block.groups)) return block.groups.filter(id => rotationGroups.some(g => g.id === id));
+            return rotationGroups.filter(g => groupCoversBlock(g.id, block)).map(g => g.id);
+        }
+
         function shiftCoversBlock(emp, weekNum, block) {
-            return !block || groupCoversBlock(getEmployeeActiveGroup(emp, weekNum), block);
+            return !block || blockGroupIds(block).includes(getEmployeeActiveGroup(emp, weekNum));
+        }
+
+        function blockOf(role, index) {
+            const r = roles.find(x => x.id === role);
+            return r && (r.blocks || [])[index];
+        }
+
+        function removeBlockGroup(roleId, index, groupId) {
+            const block = blockOf(roleId, index);
+            if (!block) return;
+            block.groups = blockGroupIds(block).filter(id => id !== groupId);
+            refreshAfterRoleChange();
+        }
+
+        function addBlockGroup(roleId, index, groupId) {
+            const block = blockOf(roleId, index);
+            if (!block || !groupId) return;
+            block.groups = blockGroupIds(block).filter(id => id !== groupId).concat(groupId);
+            refreshAfterRoleChange();
+        }
+
+        // Back to every group whose shift covers the block
+        function resetBlockGroups(roleId, index) {
+            const block = blockOf(roleId, index);
+            if (!block) return;
+            delete block.groups;
+            refreshAfterRoleChange();
         }
 
         function blockText(block) {
@@ -5312,18 +5370,32 @@
         function roleBlocksHTML(role) {
             const on = !!role.useBlocks;
             const blocks = role.blocks || [];
-            const fitNames = b => b.start && b.end && b.start < b.end ? rotationGroups.filter(g => groupCoversBlock(g.id, b)).map(g => g.name) : [];
             const problems = [];
             const rows = blocks.map((b, i) => {
-                const fits = fitNames(b);
-                if (!(b.start && b.end && b.start < b.end)) problems.push(`Block ${i + 1}: the end must be later than the start.`);
-                else if (fits.length === 0) problems.push(`${blockText(b)}: no group's shift covers the whole block, so nobody can be picked for it.`);
+                const valid = b.start && b.end && b.start < b.end;
+                const fits = valid ? blockGroupIds(b) : [];
+                const others = rotationGroups.filter(g => !fits.includes(g.id));
+                if (!valid) problems.push(`Block ${i + 1}: the end must be later than the start.`);
+                else if (fits.length === 0) problems.push(`${blockText(b)}: no group is set to fill this block, so nobody can be picked for it.`);
+                // Each group can be taken off; any other group can be added. A group whose shift does not cover the
+                // whole block is marked, since its people would not be there for all of it.
+                const chip = id => {
+                    const g = rotationGroups.find(x => x.id === id);
+                    const partial = !groupCoversBlock(id, b);
+                    return `<span class="rb-fit${partial ? ' partial' : ''}" title="${partial ? 'This group\'s shift does not cover the whole block' : 'Shift covers the whole block'}">${escapeHTML(g.name)}<button class="rb-x" title="Take ${escapeHTML(g.name)} off this block" onclick="removeBlockGroup('${role.id}', ${i}, '${g.id}')">✕</button></span>`;
+                };
+                const groupCell = !valid ? '' : `${fits.length > 0 ? fits.map(chip).join('') : '<span class="rb-fit none">Nobody</span>'}
+                            ${others.length > 0 ? `<select class="rb-add" title="Add a group to this block" onchange="addBlockGroup('${role.id}', ${i}, this.value)">
+                                <option value="">＋ Add group</option>
+                                ${others.map(g => `<option value="${g.id}">${escapeHTML(g.name)}${groupCoversBlock(g.id, b) ? '' : ' (shift does not cover it all)'}</option>`).join('')}
+                            </select>` : ''}
+                            ${Array.isArray(b.groups) ? `<button class="rb-reset" title="Go back to every group whose shift covers the block" onclick="resetBlockGroups('${role.id}', ${i})">Auto</button>` : ''}`;
                 return `
                     <tr>
                         <td><input type="time" value="${b.start}" aria-label="Block ${i + 1} start" onchange="updateRoleBlock('${role.id}', ${i}, 'start', this.value)"></td>
                         <td><input type="time" value="${b.end}" aria-label="Block ${i + 1} end" onchange="updateRoleBlock('${role.id}', ${i}, 'end', this.value)"></td>
                         <td><input type="number" min="0" value="${b.need}" aria-label="Block ${i + 1} people needed" onchange="updateRoleBlock('${role.id}', ${i}, 'need', this.value)"></td>
-                        <td>${fits.length > 0 ? fits.map(name => `<span class="rb-fit">${escapeHTML(name)}</span>`).join('') : '<span class="rb-fit none">Nobody</span>'}</td>
+                        <td>${groupCell}</td>
                         <td><button class="role-btn btn-danger" title="Remove this block" onclick="removeRoleBlock('${role.id}', ${i})">✕</button></td>
                     </tr>`;
             }).join('');
@@ -5344,7 +5416,7 @@
                         <tbody>${rows}</tbody>
                     </table>
                     <button class="role-btn" style="margin-top: 6px;" onclick="addRoleBlock('${role.id}')">＋ Add time block</button>
-                    <div class="rb-hint${problems.length > 0 ? ' bad' : ''}">${problems.length > 0 ? escapeHTML(problems.join(' ')) : `${total} ${total === 1 ? 'person' : 'people'} a day. Each is picked only from groups whose shift covers their whole block, and stays on ${escapeHTML(role.label)} all day.`}</div>`}
+                    <div class="rb-hint${problems.length > 0 ? ' bad' : ''}">${problems.length > 0 ? escapeHTML(problems.join(' ')) : `${total} ${total === 1 ? 'person' : 'people'} a day. Each is picked only from the groups listed for their block, and stays on ${escapeHTML(role.label)} all day.`}</div>`}
                 </div>`;
         }
 
@@ -5786,7 +5858,7 @@
                         isDefault: r.isDefault, defaults: r.defaults, enabled: r.enabled !== false,
                         seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast,
                         useBlocks: !!r.useBlocks,
-                        blocks: Array.isArray(r.blocks) ? r.blocks.filter(b => b).map(b => ({ start: String(b.start || ''), end: String(b.end || ''), need: Math.max(0, parseInt(b.need) || 0) })) : []
+                        blocks: Array.isArray(r.blocks) ? r.blocks.filter(b => b).map(b => ({ start: String(b.start || ''), end: String(b.end || ''), need: Math.max(0, parseInt(b.need) || 0), ...(Array.isArray(b.groups) ? { groups: b.groups.map(String) } : {}) })) : []
                     }));
                 normalizeRoleOrder();
             } else if (data.config) {
@@ -5904,7 +5976,7 @@
             const diagnosticPanel = document.getElementById('diagnostic-panel');
             diagnosticPanel.innerHTML = '';
 
-            const activeEmps = employees.filter(e => !isEmployeeOutToday(e, selectedDay));
+            const activeEmps = scheduledStaff().filter(e => !isEmployeeOutToday(e, selectedDay));
             const activeCounters = counterStations.filter(cntr => Object.values(cntr.allowed).some(v => v === true));
 
             let hasGroupCoverageError = false;
@@ -6042,7 +6114,7 @@
                         let i = open.findIndex(b => shiftCoversBlock(emp, weekNum, b));
                         if (i < 0 && !mustCover) i = 0;
                         if (i < 0) return false;
-                        emp.weekBlock = { start: open[i].start, end: open[i].end };
+                        emp.weekBlock = { start: open[i].start, end: open[i].end, groups: blockGroupIds(open[i]) };
                         open.splice(i, 1);
                         return true;
                     };
@@ -6081,7 +6153,7 @@
 
             const appoint = (emp, vacancy, waiver = '') => {
                 emp.weekRole = vacancy.role;
-                emp.weekBlock = vacancy.block ? { start: vacancy.block.start, end: vacancy.block.end } : null;
+                emp.weekBlock = vacancy.block ? { start: vacancy.block.start, end: vacancy.block.end, groups: blockGroupIds(vacancy.block) } : null;
                 emp.weekStation = '';
                 emp.weekWaiver = waiver;
                 emp.weekDaysOut = 0;
@@ -7853,6 +7925,7 @@
 
         // The main job a person has this week, as a position id ('typing' for a typing station)
         function primaryKeyOf(emp) {
+            if (isSupervisory(emp)) return null;
             if (emp.weekRole) {
                 const role = roles.find(r => r.name === emp.weekRole);
                 return role ? role.id : null;
@@ -8323,6 +8396,7 @@
             if (showing('hourly-view')) renderHourlyView();
             if (showing('calendar-view')) renderOfficeCalendar();
             if (showing('home-view')) renderHome();
+            if (showing('coverage-view')) renderCoverage();
             if (showing('history-view')) renderWorkHistory();
         }
 
@@ -8373,21 +8447,22 @@
 
         const NAV_CATEGORIES = {
             home: { tabs: [
-                { key: 'overview', label: 'Today', open: () => openHome() }
+                { key: 'overview', label: 'Today', open: () => openHome() },
+                { key: 'coverage', label: 'Hour-by-Hour Coverage', open: () => openCoverage() }
             ] },
             schedules: { tabs: [
-                { key: 'supervisor', label: 'Supervisor View', open: () => showPage('win-schedule') },
                 { key: 'fourweek', label: '4-Week View', open: clickOpener('btn-fourweek-view') },
-                { key: 'employeeview', label: 'Employee View', open: clickOpener('btn-employee-view') },
-                { key: 'hourly', label: 'Hourly Assignments', open: clickOpener('btn-hourly') }
+                { key: 'employeeview', label: 'Employee View', open: clickOpener('btn-employee-view') }
             ] },
             rosters: { tabs: [
+                { key: 'supervisor', label: 'Office Schedule', open: () => showPage('win-schedule') },
                 { key: 'employees', label: 'Employees', open: () => showPage('win-employees') },
                 { key: 'stations', label: 'Counters', open: () => showPage('win-config') },
                 { key: 'calendar', label: 'Time Off & Office Calendar', open: clickOpener('btn-office-calendar') }
             ] },
             analytics: { tabs: [
                 { key: 'counters', label: 'Assignment Counters', open: clickOpener('btn-duty-counters') },
+                { key: 'hourly', label: 'Hourly Assignments', open: clickOpener('btn-hourly') },
                 { key: 'appointments', label: 'Appointments to Publish', open: clickOpener('btn-appointments') },
                 { key: 'history', label: 'Work History', open: () => openWorkHistory() }
             ] },
@@ -8399,20 +8474,20 @@
         };
 
         // The tab last used in each category, so coming back to a category picks up where you left it
-        const lastTabOf = { home: 'overview', schedules: 'supervisor', rosters: 'employees', analytics: 'counters', settings: 'office' };
+        const lastTabOf = { home: 'overview', schedules: 'fourweek', rosters: 'supervisor', analytics: 'counters', settings: 'office' };
 
         // Where the screen is now, worked out from what is showing: { cat, tab }
         function currentNavPlace() {
             const open = [...document.querySelectorAll('.full-view')].find(v => !v.hidden);
             const byView = {
-                'home-view': ['home', 'overview'],
-                'fourweek-view': ['schedules', 'fourweek'], 'employee-view': ['schedules', 'employeeview'], 'hourly-view': ['schedules', 'hourly'],
+                'home-view': ['home', 'overview'], 'coverage-view': ['home', 'coverage'],
+                'fourweek-view': ['schedules', 'fourweek'], 'employee-view': ['schedules', 'employeeview'], 'hourly-view': ['analytics', 'hourly'],
                 'calendar-view': ['rosters', 'calendar'],
                 'counters-view': ['analytics', 'counters'], 'appointments-view': ['analytics', 'appointments'], 'history-view': ['analytics', 'history'],
                 'settings-view': ['settings', settingsScope], 'help-view': ['settings', 'help']
             };
-            const byPage = { 'win-schedule': ['schedules', 'supervisor'], 'win-employees': ['rosters', 'employees'], 'win-config': ['rosters', 'stations'] };
-            const [cat, tab] = open ? (byView[open.id] || ['schedules', 'supervisor']) : (byPage[document.body.dataset.page] || ['schedules', 'supervisor']);
+            const byPage = { 'win-schedule': ['rosters', 'supervisor'], 'win-employees': ['rosters', 'employees'], 'win-config': ['rosters', 'stations'] };
+            const [cat, tab] = open ? (byView[open.id] || ['rosters', 'supervisor']) : (byPage[document.body.dataset.page] || ['rosters', 'supervisor']);
             return { cat: cat, tab: tab };
         }
 
@@ -8497,19 +8572,94 @@
             renderHome();
         }
 
+        // ---- Hour-by-hour coverage ----
+        // The same figures as the Hourly Assignments counts (staff minutes in each 30 minutes, as people),
+        // drawn as one line per assignment plus the total, for one day of the schedule's week.
+        let coverageDay = 0;
+        const coverageHidden = new Set();
+        const COVERAGE_COLORS = ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#b45309', '#475569'];
+
+        function openCoverage() {
+            generateSchedule();
+            closeFullViews();
+            document.body.classList.add('full-view-open');
+            document.getElementById('coverage-view').hidden = false;
+            coverageDay = Math.max(0, DAYS_MAP.findIndex(d => d.key === document.getElementById('schedule-day').value));
+            renderCoverage();
+        }
+
+        function pickCoverageDay(index) {
+            coverageDay = index;
+            renderCoverage();
+        }
+
+        function toggleCoverageLine(key) {
+            if (coverageHidden.has(key)) coverageHidden.delete(key); else coverageHidden.add(key);
+            renderCoverage();
+        }
+
+        function renderCoverage() {
+            const day = buildHourlyDay(0, coverageDay);
+            document.getElementById('cv-sub').textContent = `${document.getElementById('office-select').value} · ${formatLongDate(day.iso)}. Staff on each assignment, 30 minutes at a time, after breaks, lunches and time off.`;
+            document.getElementById('cv-days').innerHTML = DAYS_MAP.map((d, i) =>
+                `<button class="ev-day${i === coverageDay ? ' active' : ''}" onclick="pickCoverageDay(${i})">${formatShortDate(addDaysISO(currentWeekStart, i))}</button>`).join('');
+            const legend = document.getElementById('cv-legend');
+            const chart = document.getElementById('cv-chart');
+            if (day.closed || day.missing || day.hours.length === 0) {
+                legend.innerHTML = '';
+                chart.innerHTML = `<div class="oc-none">${day.closed ? 'The office is closed on this day.' : 'There is no schedule for this day.'}</div>`;
+                return;
+            }
+
+            const people = minutes => (minutes || 0) / SLOT_MINUTES;
+            const rows = day.counts.filter(row => row.kind === 'duty' || row.kind === 'typing');
+            const series = rows.map((row, i) => ({ key: row.label, label: row.label, color: COVERAGE_COLORS[i % COVERAGE_COLORS.length], values: day.hours.map(h => people(row.minutes[h])) }));
+            series.push({ key: '__total', label: 'Total working', color: 'var(--text)', dashed: true, values: day.hours.map((h, i) => series.reduce((sum, s) => sum + s.values[i], 0)) });
+
+            legend.innerHTML = series.map(s => `
+                <label class="cv-key${coverageHidden.has(s.key) ? ' off' : ''}">
+                    <input type="checkbox" ${coverageHidden.has(s.key) ? '' : 'checked'} onchange="toggleCoverageLine('${escapeHTML(s.key).replace(/'/g, '&#39;')}')">
+                    <span class="cv-swatch${s.dashed ? ' dashed' : ''}" style="border-color: ${s.color};"></span>${escapeHTML(s.label)}
+                </label>`).join('');
+
+            const shown = series.filter(s => !coverageHidden.has(s.key));
+            const W = 960, H = 360, left = 44, right = 16, top = 16, bottom = 40;
+            const maxValue = Math.max(1, ...shown.flatMap(s => s.values));
+            const step = maxValue <= 6 ? 1 : (maxValue <= 15 ? 2 : (maxValue <= 40 ? 5 : 10));
+            const yMax = Math.ceil(maxValue / step) * step;
+            const n = day.hours.length;
+            const x = i => left + (n === 1 ? 0 : i * (W - left - right) / (n - 1));
+            const y = v => top + (H - top - bottom) * (1 - v / yMax);
+            const round = v => Math.round(v * 10) / 10;
+
+            let svg = '';
+            for (let v = 0; v <= yMax; v += step) {
+                svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" class="cv-grid"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end" class="cv-axis">${v}</text>`;
+            }
+            day.hours.forEach((h, i) => {
+                if ((h * SLOT_MINUTES) % 60 !== 0) return;
+                svg += `<line x1="${x(i)}" x2="${x(i)}" y1="${H - bottom}" y2="${H - bottom + 5}" class="cv-grid"/><text x="${x(i)}" y="${H - bottom + 20}" text-anchor="middle" class="cv-axis">${slotLabel(h).replace(':00', '')}</text>`;
+            });
+            shown.forEach(s => {
+                const points = s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+                svg += `<polyline points="${points}" fill="none" stroke="${s.color}" stroke-width="${s.dashed ? 2 : 2.5}" ${s.dashed ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round"/>`;
+                svg += s.values.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.color}"><title>${escapeHTML(s.label)} · ${slotLabel(day.hours[i])}: ${round(v)} staff</title></circle>`).join('');
+            });
+            chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Staff on each assignment through the day">${svg}</svg>`;
+        }
+
         function renderHome() {
             const dayKey = document.getElementById('schedule-day').value;
             const iso = scheduleDateOf(dayKey);
-            const hour = new Date().getHours();
-            document.getElementById('home-greeting').textContent = `${hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening')} 👋`;
             document.getElementById('home-sub').textContent = `${document.getElementById('office-select').value} · week of ${formatWeekRange(currentWeekStart, true)}`;
             document.getElementById('home-day-label').textContent = formatLongDate(iso);
 
-            const positions = employees.map(e => activeAssignments[e.id] || '');
+            const staff = scheduledStaff();
+            const positions = staff.map(e => activeAssignments[e.id] || '');
             const out = positions.filter(p => p.startsWith('Out')).length;
-            const partOff = employees.filter(e => !(activeAssignments[e.id] || '').startsWith('Out') && partialOutOf(e, iso).length > 0).length;
+            const partOff = staff.filter(e => !(activeAssignments[e.id] || '').startsWith('Out') && partialOutOf(e, iso).length > 0).length;
             const unassigned = positions.filter(p => p.startsWith('Unassigned')).length;
-            const working = employees.length - out;
+            const working = staff.length - out;
             const roleRows = primaryRoles().map(r => {
                 const rules = getRoleRules(r.name);
                 const people = employees.filter(e => getPositionRole(activeAssignments[e.id]) === r.name);
@@ -8550,25 +8700,6 @@
             }
             document.getElementById('home-upcoming').innerHTML = items.length === 0 ? '<div class="oc-none">Nothing booked in the next two weeks.</div>' : items.join('');
 
-            const links = [
-                ['📅', 'Supervisor View', 'Today\'s assignments, breaks and swaps', 'schedules', 'supervisor'],
-                ['🗓️', '4-Week View', 'This week and the next three', 'schedules', 'fourweek'],
-                ['🧾', 'Employee View', 'The staff schedule to print and post', 'schedules', 'employeeview'],
-                ['⏱️', 'Hourly Assignments', 'Where everyone is, 30 minutes at a time', 'schedules', 'hourly'],
-                ['👥', 'Employees', 'Titles, assignments and notes', 'rosters', 'employees'],
-                ['🪑', 'Stations', 'Who sits where', 'rosters', 'stations'],
-                ['🌴', 'Time Off & Calendar', 'Staff time off and office closures', 'rosters', 'calendar'],
-                ['📊', 'Assignment Counters', 'How often everyone has had each assignment', 'analytics', 'counters'],
-                ['📈', 'Appointments to Publish', 'How many appointments to post', 'analytics', 'appointments'],
-                ['📜', 'Work History', 'Where someone worked, day by day', 'analytics', 'history'],
-                ['⚙️', 'Settings', 'Assignments, swaps and hours', 'settings', 'office']
-            ];
-            document.getElementById('home-links').innerHTML = links.map(([icon, title, text, cat, tab]) => `
-                <button type="button" class="home-link" onclick="openNavTab('${cat}', '${tab}')">
-                    <span class="home-link-icon">${icon}</span>
-                    <strong>${title}</strong>
-                    <span>${text}</span>
-                </button>`).join('');
         }
 
         // ---- Admin mode: Alt + right-click on Settings ----
@@ -10092,7 +10223,7 @@
             countRows.unassigned = { label: 'Unassigned', kind: 'un', minutes: {} };
             countRows.supervisory = { label: 'Supervisory', kind: 'un', minutes: {} };
 
-            result.people = employees.map(emp => {
+            result.people = scheduledStaff().map(emp => {
                 const worked = new Set();
                 const cells = result.hours.map(h => {
                     // Runs of the same thing within the 30 minutes, and the minutes spent on each
@@ -10337,6 +10468,8 @@
 
         function recordDutyLog(iso, assignments) {
             if (isOfficeClosed(iso)) return;
+            // Supervisory staff are not recorded
+            assignments = Object.fromEntries(Object.entries(assignments).filter(([id]) => !isSupervisory(employees.find(e => e.id === id))));
 
             const day = {};
             employees.forEach(emp => {
@@ -10596,7 +10729,7 @@
 
             const query = document.getElementById('dc-search').value.trim().toLowerCase();
             // Inactive people are listed too when they worked in the days shown
-            const roster = employees.concat(inactiveEmployees.filter(emp => tally[emp.id]));
+            const roster = scheduledStaff().concat(inactiveEmployees.filter(emp => tally[emp.id]));
             const shown = roster.filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
 
             const sort = dutyCounterSort;
@@ -10886,7 +11019,7 @@
                 .join('');
 
             const query = document.getElementById('ev-search').value.trim().toLowerCase();
-            const shown = employees.filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
+            const shown = scheduledStaff().filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
             const showGeneralNotes = shown.some(emp => emp.publicNotes);
 
             let headHTML = '<tr><th>Employee</th>';
@@ -11027,7 +11160,7 @@
             };
 
             const query = document.getElementById('fw-search').value.trim().toLowerCase();
-            const shown = employees.filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
+            const shown = scheduledStaff().filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
 
             const tbody = document.getElementById('fw-tbody');
             tbody.innerHTML = '';
@@ -11155,12 +11288,15 @@
                 const stationText = stationNumber ? (customCounterName(stationNumber) || `Counter ${stationNumber}`) : '';
                 const roleName = getPositionRole(row.pos);
                 const doing = row.altLabel || (roleName ? roleName : (row.pos.startsWith('Counter') ? 'Typing' : displayPosition(row.pos)));
+                const rowEmp = employees.find(e => e.id === row.id);
+                // Supervisory staff are listed only for their breaks and lunch
+                const tools = isSupervisory(rowEmp) ? '' : `<button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button><button class="ov-btn freeze-btn ${rowEmp.frozen ? 'active' : ''}" title="${rowEmp.frozen ? 'Frozen: keeps this assignment and station until unfrozen. Click to unfreeze.' : 'Freeze: keep this assignment and station until unfrozen'}" aria-pressed="${rowEmp.frozen ? 'true' : 'false'}" onclick="updateToggle('${row.id}', 'frozen', ${rowEmp.frozen ? 'false' : 'true'})">${rowEmp.frozen ? '🔒' : '🔓'}</button>${secondaryTagHTML(rowEmp)}`;
                 if (heading) tbody.insertAdjacentHTML('beforeend', heading);
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
                     <td style="white-space: nowrap; font-size: 0.85rem;">${stationText ? escapeHTML(stationText) : '<span style="color: var(--border);">-</span>'}</td>
-                    <td style="white-space: nowrap;"><span class="${row.altLabel ? 'badge alt-task' : row.badgeClass}">${escapeHTML(doing)}</span><button class="ov-btn ${row.overrideText ? 'active' : ''}" title="${escapeHTML(row.overrideText || 'Override this person\'s duty')}" onclick="openOverrideDialog('${row.id}')">✎</button>${secondaryTagHTML(employees.find(e => e.id === row.id))}</td>
+                    <td style="white-space: nowrap;"><span class="${row.altLabel ? 'badge alt-task' : row.badgeClass}">${escapeHTML(doing)}</span>${tools}</td>
                     <td style="font-size: 0.8rem;">${row.swapHTML}</td>
                     <td style="font-size: 0.8rem; white-space: nowrap;">${row.nextHTML}</td>
                     <td style="color: var(--text-muted); font-size: 0.8rem;">${row.amText}</td>
@@ -11622,6 +11758,7 @@
                             emp.classCM = emp.classC;
                         }
                         if (emp.publicNotes === undefined) emp.publicNotes = emp.notes || '';
+                        if (LEGACY_TITLES[emp.title]) emp.title = LEGACY_TITLES[emp.title];
                         if (emp.privateNotes === undefined) emp.privateNotes = '';
                         if (emp.training === undefined) emp.training = false;
                         if (emp.testing === undefined) emp.testing = false;
@@ -11991,6 +12128,7 @@
                             emp.classCM = emp.classC;
                         }
                         if (emp.publicNotes === undefined) emp.publicNotes = emp.notes || '';
+                        if (LEGACY_TITLES[emp.title]) emp.title = LEGACY_TITLES[emp.title];
                         if (emp.privateNotes === undefined) emp.privateNotes = '';
                         if (emp.training === undefined) emp.training = false;
                         if (emp.testing === undefined) emp.testing = false;
@@ -12245,8 +12383,8 @@
                     employees.push({
                         id: 'test_emp_' + idx,
                         name: fullName,
-                        // Sample titles: 2 supervisors, 4 leads, 6 hearing officers, everyone else LPS
-                        title: idx % 32 === 0 ? 'Supervisor' : (idx % 16 === 8 ? 'Lead' : (idx % 11 === 3 ? 'Hearing Officer' : 'LPS')),
+                        // Sample titles: 2 supervisors, then LPS IIII, LPS III, LPS II and LPS I
+                        title: idx % 32 === 0 ? 'Supervisor' : (idx % 16 === 8 ? 'LPS IIII' : (idx % 11 === 3 ? 'LPS III' : (idx % 5 === 1 ? 'LPS II' : 'LPS I'))),
                         breakGroup: groups[groupOrder.indexOf(idx) % 3],
                         outDays: outDaysByIdx[idx] || { mon: false, tue: false, wed: false, thu: false, fri: false },
                         plannedWeeks: plannedByIdx[idx] || {},
@@ -12389,7 +12527,7 @@
         // The people and counter lists always match the numbers chosen, keeping whatever was typed
         function fitSetupLists() {
             const d = setupDraft;
-            while (d.people.length < d.count) d.people.push({ last: '', first: '', title: 'LPS', perms: { typing: true } });
+            while (d.people.length < d.count) d.people.push({ last: '', first: '', title: 'LPS I', perms: { typing: true } });
             d.people.length = d.count;
 
             // Info desks that come first at #1 push the other counters along, unless a start was typed in
@@ -12778,7 +12916,7 @@
             const lines = document.getElementById('setup-paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const people = lines.map(line => {
                 const [last, first] = line.split(',').map(part => (part || '').trim());
-                return { last: last || '', first: first || '', title: 'LPS', perms: { typing: true } };
+                return { last: last || '', first: first || '', title: 'LPS I', perms: { typing: true } };
             });
             if (people.length === 0) return;
             setupDraft.people = people;
