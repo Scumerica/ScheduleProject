@@ -1621,6 +1621,19 @@
         .role-row { grid-template-columns: 28px 1.3fr 0.7fr 0.7fr 0.7fr 124px 76px; }
         .role-blocks { margin: -2px 0 12px 52px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg); font-size: 0.8rem; }
         .rb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .sg-wrap { overflow-x: auto; }
+        .sg-table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+        .sg-table th, .sg-table td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; text-align: left; }
+        .sg-table thead th { background: var(--summary-bg); font-size: 0.8rem; }
+        .sg-group span { display: block; font-weight: normal; color: var(--text-muted); font-size: 0.75rem; }
+        .sg-cell select { width: auto; min-width: 70px; margin: 0; }
+        .sg-cell.set { background: rgba(79, 163, 164, 0.12); }
+        .sg-cell.short { background: rgba(220, 38, 38, 0.1); }
+        .sg-rest { margin-left: 6px; font-weight: 600; }
+        .sg-warn { display: block; font-size: 0.75rem; color: #dc2626; }
+        .sg-req input { width: 64px; margin: 0; }
+        .sg-ok { color: var(--text-muted); }
+        .sg-bad { color: #dc2626; font-weight: 600; }
         .rb-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
         .rb-table th { text-align: left; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; padding: 2px 4px; }
         .rb-table td { padding: 2px 4px; }
@@ -2045,17 +2058,14 @@
             width: auto;
             padding: 3px 4px;
         }
-        .ar-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--border); }
-        .ar-sub input[type="text"] { width: 160px; margin: 0; }
-        .ar-step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 700; }
-        .ar-roles { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
-        .ar-chip { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8rem; font-weight: normal; cursor: pointer; }
-        .ar-chip input { margin: 0; width: auto; }
+        .counter-card.counter-inactive { opacity: 0.6; }
+        .counter-card.counter-inactive .card-header { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(127, 127, 127, 0.12) 8px 16px); }
+        .btn-secondary-dim { background-color: #64748b; }
         .rg-override-row td { border-top: none !important; padding-top: 0 !important; }
         .rg-override { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; padding: 6px 8px; border: 1px dashed var(--border); border-radius: 6px; font-size: 0.8rem; }
         .rg-override label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: normal; }
         .rg-override input[type="time"] { width: 110px; }
-        .rg-override input[type="date"] { width: 150px; flex: 0 0 auto; margin: 0; }
+        .rg-override select { width: auto; flex: 0 0 auto; margin: 0; }
         .rg-override-label { font-weight: 600; }
         .fw-chip.shift-override { border-color: #d97706; }
         .rg-section {
@@ -3379,7 +3389,7 @@
                     Required is staff per <strong>day</strong>. Max Rotation and Break Rotation are both in <strong>days</strong> (5 = one work week). Assignments are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the rest. Enter <strong>-1</strong> for no limit.
                 </small>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    The list order is the role hierarchy: assignments higher up are staffed first when staff are short. Drag ⠿ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two assignments to make them equal priority. Every assignment can be renamed (✎) and removed (✕). <strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station; a <em>no station</em> (non-typing) assignment gets only the assignment; <em>info desk</em> works the information desks. A station ticked for an assignment on Counter Cards always goes to whoever is on that assignment. <strong>Seats last</strong> seats a typing-station assignment after the typing staff. 👥 sets how many come from each group.
+                    The list order is the role hierarchy: assignments higher up are staffed first when staff are short. Drag ⠿ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two assignments to make them equal priority. Every assignment can be renamed (✎) and removed (✕). <strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station; a <em>no station</em> (non-typing) assignment gets only the assignment; <em>info desk</em> works the information desks. A station ticked for an assignment on Counter Cards always goes to whoever is on that assignment. <strong>Seats last</strong> seats a typing-station assignment after the typing staff. Which rotation group works each assignment is set in <strong>Staffing by group</strong> below.
                 </small>
                 <div id="office-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                 <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
@@ -3438,13 +3448,9 @@
             </div>
 
             <div class="help-card settings-wide" data-scope="office">
-                <h2>Assignment rotations</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">An assignment rotation is made of assignment groups, each with set assignments. Give it to a rotation group above (the <strong>Assignment rotation</strong> column) and everyone in that group moves on to the next assignment group each week, in the order listed here. Within their assignment group the usual fairness rules pick the assignment. Quotas still come first: if a Required place would be left empty, someone from another assignment group can be used. Each person's assignment group this week shows on their Employee Card, where it can be changed.</small>
-                <div id="settings-assignment-rotations"></div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-                    <button onclick="addAssignmentRotation()">Add Assignment Rotation</button>
-                    <button class="setup-secondary" onclick="replanThisWeek()" title="Choose this week's assignments again using the rotations as they are now">Apply to this week now</button>
-                </div>
+                <h2>Staffing by group</h2>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Which rotation group works each assignment. For each assignment, give a group a <strong>number</strong> to have it always staff exactly that many each day, or <strong>Rest</strong> to have it cover whatever Required still needs. Leave a whole row at — for anyone, from any group, whoever is fairest. Within a group, people take turns on that group's assignments by the usual fairness rules. For example, Group B: 2 Information Desk and 1 of each examiner; Group A: Rest.</small>
+                <div id="settings-staffing-grid"></div>
             </div>
 
             <div class="help-card" data-scope="office">
@@ -4244,15 +4250,44 @@
         syncRotationGroups();
 
         // ---- Shift overrides: a group's own hours, breaks and lunch for one date ----
-        // group.overrides = [{ id, date: 'YYYY-MM-DD', start, end ('HH:MM'), am, lunch, pm ('9:00 AM') }]; a blank
+        // group.overrides = [{ id, day: 'mon'..'fri', start, end ('HH:MM'), am, lunch, pm ('9:00 AM') }]: every week on that
+        // weekday the group keeps these times instead (overrides saved before were for one date, read as that weekday). A blank
         // field keeps the group's usual time for that part of the day.
         function cleanShiftOverrides(list) {
-            return (Array.isArray(list) ? list : []).filter(o => o && /^\d{4}-\d{2}-\d{2}$/.test(o.date || '')).map(o => ({
+            const weekdayOf = o => {
+                if (o.day && DAYS_MAP.some(d => d.key === o.day)) return o.day;
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date || '')) return null;
+                const n = parseISODate(o.date).getDay();
+                return n >= 1 && n <= 5 ? DAYS_MAP[n - 1].key : null;
+            };
+            const seen = new Set();
+            return (Array.isArray(list) ? list : []).filter(o => {
+                const day = o && weekdayOf(o);
+                if (!day || seen.has(day)) return false;
+                seen.add(day);
+                return true;
+            }).map(o => ({
                 id: String(o.id || ('so_' + Math.random().toString(36).slice(2, 9))),
-                date: o.date,
+                day: weekdayOf(o),
                 start: o.start || '', end: o.end || '',
                 am: clockTo24(o.am) ? o.am : '', lunch: clockTo24(o.lunch) ? o.lunch : '', pm: clockTo24(o.pm) ? o.pm : ''
-            })).sort((a, b) => a.date.localeCompare(b.date));
+            })).sort((a, b) => weekdayIndex(a.day) - weekdayIndex(b.day));
+        }
+
+        function weekdayIndex(key) {
+            return DAYS_MAP.findIndex(d => d.key === key);
+        }
+
+        // 'mon' for a weekday date, or null at the weekend
+        function weekdayKeyOf(iso) {
+            const n = parseISODate(iso).getDay();
+            return n >= 1 && n <= 5 ? DAYS_MAP[n - 1].key : null;
+        }
+
+        // "Mondays"
+        function weekdayPlural(key) {
+            const d = DAYS_MAP.find(x => x.key === key);
+            return d ? `${d.full}s` : key;
         }
 
         // A group's times on a date, with that date's override (if any) laid over its usual ones.
@@ -4260,7 +4295,8 @@
         function groupTimesOn(id, iso) {
             const group = BREAK_SCHEDULES[id];
             if (!group) return null;
-            const o = iso ? (group.overrides || []).find(x => x.date === iso) : null;
+            const day = iso ? weekdayKeyOf(iso) : null;
+            const o = day ? (group.overrides || []).find(x => x.day === day) : null;
             if (!o) return group;
             return { ...group, start: o.start || group.start, end: o.end || group.end, am: o.am || group.am, lunch: o.lunch || group.lunch, pm: o.pm || group.pm, overridden: o };
         }
@@ -4275,14 +4311,19 @@
             return `${group.name}${group.title ? ` (${titleGroupName(group.title)})` : ''}: ${parts.length > 0 ? parts.join(' · ') : 'usual times'}`;
         }
 
-        // Every override from startISO for the given number of days, as { date, group, override }
+        // Every override that falls on a day from startISO for the given number of days, once each, weekday order:
+        // { day, group, override }
         function shiftOverridesInRange(startISO, dayCount) {
-            const endISO = addDaysISO(startISO, dayCount - 1);
+            const days = new Set();
+            for (let i = 0; i < Math.min(dayCount, 7); i++) {
+                const key = weekdayKeyOf(addDaysISO(startISO, i));
+                if (key) days.add(key);
+            }
             const found = [];
             rotationGroups.forEach(g => (g.overrides || []).forEach(o => {
-                if (o.date >= startISO && o.date <= endISO) found.push({ date: o.date, group: g, override: o });
+                if (days.has(o.day)) found.push({ day: o.day, group: g, override: o });
             }));
-            return found.sort((a, b) => a.date.localeCompare(b.date));
+            return found.sort((a, b) => weekdayIndex(a.day) - weekdayIndex(b.day));
         }
 
         function cleanRotationGroups(list) {
@@ -4295,7 +4336,6 @@
                 am: clockTo24(g.am) ? g.am : '9:00 AM',
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
                 pm: clockTo24(g.pm) ? g.pm : '3:00 PM',
-                assignmentRotation: typeof g.assignmentRotation === 'string' ? g.assignmentRotation : '',
                 overrides: cleanShiftOverrides(g.overrides)
             }));
             // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
@@ -4312,77 +4352,6 @@
         function rotationGroupName(id) {
             const group = rotationGroups.find(g => g.id === id);
             return group ? group.name : id;
-        }
-
-        // ---- Assignment rotations ----
-        // assignmentRotations = [{ id, name, subGroups: [{ id, name, roles: [role ids, or 'typing'] }] }]
-        // A shift rotation group can follow one (group.assignmentRotation = its id). Each week everyone in that group
-        // moves on to the next assignment group, and is preferred for that assignment group's assignments; which one is picked by the
-        // usual fairness rules. Quotas still come first: someone from another assignment group is used if a place would
-        // otherwise go unfilled. emp.rotationSlot is where a person started, so they keep their place week to week.
-        let assignmentRotations = [];
-
-        function newRotationId(prefix) {
-            return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        }
-
-        function cleanAssignmentRotations(list) {
-            return (Array.isArray(list) ? list : []).filter(r => r && r.id).map(r => ({
-                id: String(r.id),
-                name: String(r.name || 'Rotation').slice(0, 40),
-                subGroups: (Array.isArray(r.subGroups) ? r.subGroups : []).filter(s => s && s.id).map(s => ({
-                    id: String(s.id),
-                    name: String(s.name || 'Assignment group').slice(0, 40),
-                    roles: Array.isArray(s.roles) ? s.roles.map(String) : []
-                }))
-            }));
-        }
-
-        // The assignment rotation a person follows in a week, and the assignment group they are in: { rotation, sub, index } or null
-        function rotationPlace(emp, weekNum) {
-            const group = rotationGroups.find(g => g.id === getEmployeeActiveGroup(emp, weekNum));
-            const rotation = group && group.assignmentRotation ? assignmentRotations.find(r => r.id === group.assignmentRotation) : null;
-            if (!rotation || rotation.subGroups.length === 0) return null;
-            const n = rotation.subGroups.length;
-            const slot = Number.isInteger(emp.rotationSlot) ? emp.rotationSlot : 0;
-            const index = ((slot + weekNum - 1) % n + n) % n;
-            return { rotation: rotation, sub: rotation.subGroups[index], index: index };
-        }
-
-        // Anyone on a rotation without a starting place is put in the assignment group with the fewest people that week
-        function assignRotationSlots(weekNum) {
-            assignmentRotations.forEach(rotation => {
-                const n = rotation.subGroups.length;
-                if (n === 0) return;
-                const members = employees.filter(e => {
-                    const group = rotationGroups.find(g => g.id === getEmployeeActiveGroup(e, weekNum));
-                    return group && group.assignmentRotation === rotation.id;
-                });
-                const counts = new Array(n).fill(0);
-                members.filter(e => Number.isInteger(e.rotationSlot)).forEach(e => counts[rotationPlace(e, weekNum).index]++);
-                members.filter(e => !Number.isInteger(e.rotationSlot))
-                    .sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)))
-                    .forEach(e => {
-                        const index = counts.indexOf(Math.min(...counts));
-                        e.rotationSlot = ((index - (weekNum - 1)) % n + n) % n;
-                        counts[index]++;
-                    });
-            });
-        }
-
-        // How strongly a person is wanted for an assignment by their rotation: 0 = it is in their assignment group this week,
-        // 1 = they follow no rotation, 2 = their assignment group this week has other assignments
-        function rotationRank(emp, roleName, weekNum) {
-            const place = rotationPlace(emp, weekNum);
-            if (!place) return 1;
-            const role = roles.find(r => r.name === roleName);
-            return role && place.sub.roles.includes(role.id) ? 0 : 2;
-        }
-
-        // "Front line: Assignment group 2 (Class C/M, CDL)"
-        function subGroupText(sub) {
-            const names = sub.roles.map(id => id === 'typing' ? 'Typing' : (roles.find(r => r.id === id) || {}).label).filter(Boolean);
-            return `${sub.name} (${names.join(', ') || 'no assignments'})`;
         }
 
         // Puts anyone without a valid group for their title into the rotating group of their title with fewest people
@@ -5083,7 +5052,7 @@
                         <span>${displayName}${titleOf(emp) ? ` <span class="title-tag">${escapeHTML(titleOf(emp))}</span>` : ''} <span class="roster-status active" title="${escapeHTML(rosterHistoryText(emp))}">Active</span></span>
                         <div style="display: flex; gap: 4px;" onclick="event.stopPropagation();">
                             <button class="btn-warning" onclick="clearEmployeeDuties('${emp.id}')">Clear</button>
-                            <button class="btn-danger" title="Remove from active roster and move to inactive roster" onclick="removeEmployee('${emp.id}')">Remove</button>
+                            <button class="btn-warning" title="Take off the schedule and move to the inactive roster; their history is kept" onclick="removeEmployee('${emp.id}')">Make Inactive</button>
                         </div>
                     </summary>
 
@@ -5118,20 +5087,6 @@
                                 </select>
                             </div>
                         </div>
-
-                        ${(() => {
-                            const place = rotationPlace(emp, currentWeekNum);
-                            if (!place) return '';
-                            return `
-                        <div class="toggle-group-row">
-                            <span class="toggle-group-label" title="The assignment group of ${escapeHTML(place.rotation.name)} this person is in this week; they move on to the next one each week">${escapeHTML(place.rotation.name)} (active week):</span>
-                            <div class="toggle-group-items">
-                                <select onchange="setRotationSubGroup('${emp.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;">
-                                    ${place.rotation.subGroups.map((sub, i) => `<option value="${i}" ${i === place.index ? 'selected' : ''}>${escapeHTML(subGroupText(sub))}</option>`).join('')}
-                                </select>
-                            </div>
-                        </div>`;
-                        })()}
 
                         <div class="toggle-group-row">
                             <span class="toggle-group-label" title="Time off is added and removed on the Office Calendar">Time Off (${planLabel}):</span>
@@ -5402,13 +5357,30 @@
         ];
 
         // Whether someone working prop may sit at a station at all
+        // Stations that can be used: one marked inactive (not in service) is left out of every line-up
+        function stationsInService() {
+            return counterStations.filter(c => !c.inactive);
+        }
+
+        function setCounterInactive(id, inactive) {
+            const cntr = counterStations.find(c => c.id === id);
+            if (!cntr) return;
+            if (inactive && !confirm(`Make ${counterName(cntr)} inactive?\n\nIt is taken out of service: nobody is seated there until it is made active again. Anyone seated there now moves to another station.`)) return;
+            cntr.inactive = !!inactive;
+            // Nobody keeps an inactive station for the week
+            if (inactive) employees.forEach(e => { if (e.weekStation === cntr.number) e.weekStation = ''; });
+            sortAndRenderCounters();
+            sortAndRenderEmployees();
+            generateSchedule();
+        }
+
         function seatAllowed(station, prop) {
             return !!station && (!!station.allowed[prop] || (isPreferenceSeat(prop) && !!station.allowed.counter));
         }
 
         // The best free station for someone working prop, or undefined
         function pickStation(prop, isFree) {
-            const free = counterStations.filter(isFree);
+            const free = stationsInService().filter(isFree);
             const plainTyping = free.find(c => c.allowed.counter && !isDutyPreferred(c));
             if (prop === 'counter') return plainTyping || free.find(c => c.allowed.counter);
             if (!isPreferenceSeat(prop)) return free.find(c => c.allowed[prop]);
@@ -5539,7 +5511,8 @@
             // Unnumbered desks first, then the counters by number
             counterStations.sort((a, b) => ((a.label ? 0 : 1) - (b.label ? 0 : 1)) || (a.number - b.number));
             
-            document.getElementById('summary-counter-config').textContent = `Counter Seating (who can sit where): ${counterStations.length}`;
+            const inactiveCount = counterStations.filter(c => c.inactive).length;
+            document.getElementById('summary-counter-config').textContent = `Counter Seating (who can sit where): ${counterStations.length}${inactiveCount > 0 ? ` (${inactiveCount} inactive)` : ''}`;
 
             // Redrawing must not collapse the station cards that are open or move the list
             const listEl = document.getElementById('counter-list');
@@ -5556,7 +5529,7 @@
 
             counterStations.forEach(cntr => {
                 const card = document.createElement('details');
-                card.className = 'counter-card';
+                card.className = 'counter-card' + (cntr.inactive ? ' counter-inactive' : '');
                 card.dataset.counterId = cntr.id;
                 card.open = openIds.has(cntr.id);
                 const seats = mustTicks.filter(s => cntr.allowed[s.prop]).map(s => s.label);
@@ -5567,6 +5540,8 @@
                     <summary class="card-header">
                         <span>${escapeHTML(counterName(cntr))}${cntr.label ? ' <span class="counter-seats">(no number)</span>' : (String(cntr.name || '').trim() ? ` <span class="counter-seats">(#${cntr.number})</span>` : '')} <span class="counter-seats">Primary assignment: ${escapeHTML(seatsText)}</span></span>
                         <div style="display: flex; gap: 4px;" onclick="event.stopPropagation();">
+                            ${cntr.inactive ? '<span class="roster-status inactive" title="Not in service: nobody is seated here">Inactive</span>' : ''}
+                            <button class="${cntr.inactive ? '' : 'btn-secondary-dim'}" title="${cntr.inactive ? 'Put this station back in service' : 'Take this station out of service; nobody is seated here until it is made active'}" onclick="setCounterInactive('${cntr.id}', ${cntr.inactive ? 'false' : 'true'})">${cntr.inactive ? 'Make Active' : 'Make Inactive'}</button>
                             <button class="btn-warning" title="Remove everything from this counter" onclick="clearCounterTypes('${cntr.id}')">Clear</button>
                             <button class="btn-danger" onclick="removeCounter('${cntr.id}')">Remove</button>
                         </div>
@@ -5669,10 +5644,22 @@
         // place is filled only by someone in that rotation group that week (so 1 from A, 2 from B and 1 from C stays
         // that way, however the fairness order falls). They hold the assignment all day. This is the office's own setting.
         // roleBlocks gives one { group, need } per group with a count, in group order.
+        // A group's cell is a count, or 'rest': that group fills whatever Required still needs after the counts.
+        // With no group filling the rest, Required is the sum of the counts.
         function roleBlocks(role) {
             if (!role || !role.useGroups || !role.groupNeeds) return null;
-            const list = rotationGroups.filter(g => (parseInt(role.groupNeeds[g.id]) || 0) > 0).map(g => ({ group: g.id, need: parseInt(role.groupNeeds[g.id]) }));
-            return list.length > 0 ? list : null;
+            const fixed = rotationGroups.filter(g => role.groupNeeds[g.id] !== 'rest' && (parseInt(role.groupNeeds[g.id]) || 0) > 0)
+                .map(g => ({ group: g.id, need: parseInt(role.groupNeeds[g.id]) }));
+            const restGroup = rotationGroups.find(g => role.groupNeeds[g.id] === 'rest');
+            if (!restGroup) return fixed.length > 0 ? fixed : null;
+            const left = Math.max(0, (parseInt(role.req) || 0) - fixed.reduce((sum, b) => sum + b.need, 0));
+            const list = left > 0 ? fixed.concat({ group: restGroup.id, need: left, rest: true }) : fixed;
+            return list.length > 0 ? list : [];
+        }
+
+        // Whether Required is set by hand: always, unless the groups' counts make it up with no group taking the rest
+        function requiredByCounts(role) {
+            return !!roleBlocks(role) && !rotationGroups.some(g => (role.groupNeeds || {})[g.id] === 'rest');
         }
 
         function blockGroupIds(block) {
@@ -5688,73 +5675,70 @@
             return g.start && g.end ? `${formatClock(g.start)}–${formatClock(g.end)}` : '';
         }
 
-        const openBlockPanels = new Set();
-
-        function toggleRoleBlocksPanel(id) {
-            if (openBlockPanels.has(id)) openBlockPanels.delete(id); else openBlockPanels.add(id);
-            renderRoleConfig();
-        }
-
-        // The editor under an assignment's quota row: a switch, then a count for each rotation group
-        function roleBlocksHTML(role) {
-            const on = !!role.useGroups;
-            const needs = role.groupNeeds || {};
-            const total = (roleBlocks(role) || []).reduce((sum, b) => sum + b.need, 0);
-            const qualified = g => employees.filter(e => !isSupervisory(e) && e[role.prop] && getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
-            const rows = rotationGroups.map(g => {
-                const n = parseInt(needs[g.id]) || 0;
-                const have = qualified(g);
-                return `
-                    <tr>
-                        <td><strong>${escapeHTML(g.name)}</strong></td>
-                        <td class="rb-shift">${groupShiftText(g)}</td>
-                        <td><input type="number" min="0" value="${n}" aria-label="${escapeHTML(role.label)} from ${escapeHTML(g.name)}" onchange="updateRoleGroupNeed('${role.id}', '${g.id}', this.value)"></td>
-                        <td class="rb-shift${n > have ? ' bad' : ''}">${have} qualified this week${n > have ? ', fewer than needed' : ''}</td>
-                    </tr>`;
+        // ---- Staffing by group: one grid, an assignment per row and a rotation group per column ----
+        function staffingGridHTML() {
+            const list = primaryRoles();
+            if (list.length === 0) return '<div class="oc-none">Add assignments first.</div>';
+            const qualified = (role, g) => employees.filter(e => !isSupervisory(e) && e[role.prop] && getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
+            const head = rotationGroups.map(g => `<th class="sg-group"><strong>${escapeHTML(g.name)}</strong>${g.title ? `<span>${escapeHTML(titleGroupName(g.title))} only</span>` : ''}<span>${groupShiftText(g) || 'hours not set'}</span></th>`).join('');
+            const rows = list.map(role => {
+                const needs = role.useGroups ? (role.groupNeeds || {}) : {};
+                const blocks = roleBlocks(role);
+                const split = !!blocks;
+                const req = getRoleRules(role.name).req;
+                const fixedSum = rotationGroups.reduce((sum, g) => sum + (needs[g.id] !== 'rest' ? (parseInt(needs[g.id]) || 0) : 0), 0);
+                const restGroup = rotationGroups.find(g => needs[g.id] === 'rest');
+                const cells = rotationGroups.map(g => {
+                    const v = needs[g.id] === 'rest' ? 'rest' : String(parseInt(needs[g.id]) || 0);
+                    const share = (blocks || []).find(b => b.group === g.id);
+                    const short = share && share.need > qualified(role, g);
+                    const options = [`<option value="0" ${v === '0' ? 'selected' : ''}>—</option>`, `<option value="rest" ${v === 'rest' ? 'selected' : ''}>Rest</option>`]
+                        .concat(Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${v === String(i + 1) ? 'selected' : ''}>${i + 1}</option>`)).join('');
+                    return `<td class="sg-cell${v !== '0' ? ' set' : ''}${short ? ' short' : ''}">
+                        <select aria-label="${escapeHTML(role.label)} from ${escapeHTML(g.name)}" onchange="setStaffingCell('${role.id}', '${g.id}', this.value)">${options}</select>
+                        ${v === 'rest' ? `<span class="sg-rest">= ${share ? share.need : 0}</span>` : ''}
+                        ${short ? `<span class="sg-warn" title="Only ${qualified(role, g)} ticked for ${escapeHTML(role.label)} in ${escapeHTML(g.name)} this week">⚠️ ${qualified(role, g)} qualified</span>` : ''}
+                    </td>`;
+                }).join('');
+                let check;
+                if (!split && !restGroup) check = '<span class="sg-ok">Any group: whoever is fairest</span>';
+                else if (restGroup && fixedSum > (parseInt(role.req) || 0)) check = `<span class="sg-bad">The counts add up to ${fixedSum}, more than Required (${parseInt(role.req) || 0}); ${escapeHTML(restGroup.name)} gets none</span>`;
+                else check = `<span class="sg-ok">${(blocks || []).map(b => `${escapeHTML((rotationGroups.find(g => g.id === b.group) || {}).name || b.group)} ${b.need}`).join(' · ') || 'nobody'}</span>`;
+                return `<tr>
+                    <td class="sg-role"><strong>${escapeHTML(role.label)}</strong></td>
+                    <td class="sg-req">${requiredByCounts(role)
+                        ? `<span title="The total of the counts, as no group takes the rest">${req}</span>`
+                        : `<input type="number" min="0" value="${parseInt(role.req) || 0}" aria-label="Required ${escapeHTML(role.label)} per day" onchange="updateRoleSetting('${role.id}', 'req', this.value); renderRoleConfig(); renderStaffingGrid();">`}</td>
+                    ${cells}
+                    <td class="sg-check">${check}</td>
+                </tr>`;
             }).join('');
-            return `
-                <div class="role-blocks">
-                    <div class="rb-head">
-                        <label class="switch">
-                            <input type="checkbox" ${on ? 'checked' : ''} onchange="setRoleUseGroups('${role.id}', this.checked)">
-                            <span class="switch-track"></span>
-                            <span>Set how many ${escapeHTML(role.label)} come from each group</span>
-                        </label>
-                        ${on ? '' : `<button class="role-btn" title="Close" onclick="toggleRoleBlocksPanel('${role.id}')">✕</button>`}
-                    </div>
-                    ${!on ? '<div class="rb-hint">Off: Required per day can be filled from any group, whoever is fairest.</div>' : `
-                    <table class="rb-table">
-                        <thead><tr><th>Group</th><th>Shift</th><th>How many</th><th></th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                    <div class="rb-hint${total === 0 ? ' bad' : ''}">${total === 0 ? 'Set at least one group above 0, or nobody will be picked.' : `${total} ${total === 1 ? 'person' : 'people'} a day. Each place is filled only from its own group, and the fairest person in that group is picked.`}</div>`}
-                </div>`;
+            return `<div class="sg-wrap"><table class="sg-table">
+                <thead><tr><th>Assignment</th><th>Required<br>per day</th>${head}<th>Who works it each day</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table></div>`;
         }
 
-        // Turning it on for the first time spreads Required over the groups that have qualified people
-        function setRoleUseGroups(id, on) {
-            const role = roles.find(r => r.id === id);
+        function renderStaffingGrid() {
+            const box = document.getElementById('settings-staffing-grid');
+            if (box) box.innerHTML = staffingGridHTML();
+        }
+
+        // A count, '0' for none, or 'rest'. Only one group per assignment can take the rest.
+        function setStaffingCell(roleId, groupId, value) {
+            const role = roles.find(r => r.id === roleId);
             if (!role) return;
-            role.useGroups = !!on;
-            if (on && !roleBlocks(role)) {
-                const withPeople = rotationGroups.filter(g => employees.some(e => !isSupervisory(e) && e[role.prop] && getEmployeeActiveGroup(e, currentWeekNum) === g.id));
-                // The groups for everyone come first; groups for one title only if nobody else has qualified people
-                const general = withPeople.filter(g => !g.title);
-                const groups = general.length > 0 ? general : (withPeople.length > 0 ? withPeople : rotationGroups);
-                const req = Math.max(1, parseInt(role.req) || 1);
-                role.groupNeeds = {};
-                groups.forEach((g, i) => role.groupNeeds[g.id] = Math.floor(req / groups.length) + (i < req % groups.length ? 1 : 0));
+            if (!role.useGroups || !role.groupNeeds) role.groupNeeds = {};
+            if (value === 'rest') {
+                Object.keys(role.groupNeeds).forEach(id => { if (role.groupNeeds[id] === 'rest') role.groupNeeds[id] = 0; });
+                role.groupNeeds[groupId] = 'rest';
+            } else {
+                role.groupNeeds[groupId] = Math.max(0, parseInt(value) || 0);
             }
-            if (!on) openBlockPanels.add(id);
+            // A row with nothing set goes back to "any group"
+            role.useGroups = rotationGroups.some(g => role.groupNeeds[g.id] === 'rest' || (parseInt(role.groupNeeds[g.id]) || 0) > 0);
             refreshAfterRoleChange();
-        }
-
-        function updateRoleGroupNeed(id, groupId, value) {
-            const role = roles.find(r => r.id === id);
-            if (!role) return;
-            if (!role.groupNeeds) role.groupNeeds = {};
-            role.groupNeeds[groupId] = Math.max(0, parseInt(value) || 0);
-            refreshAfterRoleChange();
+            renderStaffingGrid();
         }
 
         // ==========================================
@@ -5779,9 +5763,9 @@
             const roles = primaryRoles();   // the hierarchy is made of main positions only
 
             const settingInputs = (id, cfg) => ['req', 'rot', 'brk'].map(field => {
-                const byBlocks = field === 'req' && id !== 'typing' && roleBlocks(cfg);
+                const byBlocks = field === 'req' && id !== 'typing' && requiredByCounts(cfg);
                 const value = byBlocks ? getRoleRules(cfg.name).req : parseInt(cfg[field]);
-                return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="Set by the group counts below"' : ''} oninput="updateRoleSetting('${id}', '${field}', this.value)">`;
+                return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" ${byBlocks ? 'disabled title="The total of the counts in Staffing by group"' : ''} oninput="updateRoleSetting('${id}', '${field}', this.value)">`;
             }).join('');
             const flags = role => `
                     <div class="role-flags">
@@ -5793,7 +5777,6 @@
                     </div>`;
             const actions = role => `
                     <div class="role-actions">
-                        ${role.secondary ? '' : `<button class="role-btn ${role.useGroups ? 'tied' : ''}" title="How many from each group" onclick="toggleRoleBlocksPanel('${role.id}')">👥</button>`}
                         <button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>
                         <button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>
                     </div>`;
@@ -5825,7 +5808,6 @@
                     ${actions(role)}
                 `;
                 listEl.appendChild(row);
-                if (role.useGroups || openBlockPanels.has(role.id)) listEl.insertAdjacentHTML('beforeend', roleBlocksHTML(role));
             });
             enableDragReorder(listEl, (dragId, targetId, after) => reorderRole(dragId, targetId, after), id => moveRole(id, -1), id => moveRole(id, 1));
 
@@ -6183,7 +6165,6 @@
             configState.appointments = { groups: appointmentGroups, split: appointmentSplit, hours: appointmentHours, breakMinutes: breakMinutes, taper: appointmentTaper, taperSlots: SLOT_MINUTES, presets: appointmentPresets };
             configState.shiftHours = shiftHours;
             configState.rotationGroups = rotationGroups;
-            configState.assignmentRotations = assignmentRotations;
             configState.restUnit = 'days';
             return configState;
         }
@@ -6212,7 +6193,7 @@
                         enabled: r.enabled !== false, noStation: !!r.noStation, infoDesk: r.infoDesk === undefined ? r.id === 'info' : !!r.infoDesk,
                         seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast,
                         useGroups: !!r.useGroups,
-                        groupNeeds: r.groupNeeds && typeof r.groupNeeds === 'object' ? Object.fromEntries(Object.entries(r.groupNeeds).map(([g, n]) => [String(g), Math.max(0, parseInt(n) || 0)])) : {}
+                        groupNeeds: r.groupNeeds && typeof r.groupNeeds === 'object' ? Object.fromEntries(Object.entries(r.groupNeeds).map(([g, n]) => [String(g), n === 'rest' ? 'rest' : Math.max(0, parseInt(n) || 0)])) : {}
                     }));
                 normalizeRoleOrder();
             } else if (data.config) {
@@ -6243,7 +6224,6 @@
 
                 // Settings page values
                 // Rotation groups. Files saved before they existed had groups A, B and C for everyone.
-                assignmentRotations = cleanAssignmentRotations(data.config.assignmentRotations);
                 if (Array.isArray(data.config.rotationGroups)) {
                     rotationGroups = cleanRotationGroups(data.config.rotationGroups);
                 } else {
@@ -6332,7 +6312,7 @@
             diagnosticPanel.innerHTML = '';
 
             const activeEmps = scheduledStaff().filter(e => !isEmployeeOutToday(e, selectedDay));
-            const activeCounters = counterStations.filter(cntr => Object.values(cntr.allowed).some(v => v === true));
+            const activeCounters = stationsInService().filter(cntr => Object.values(cntr.allowed).some(v => v === true));
 
             let hasGroupCoverageError = false;
             let errorMessages = [];
@@ -6429,9 +6409,8 @@
         let planNotices = [];
 
         function ensureWeekPlan(weekNum = currentWeekNum) {
-            assignRotationSlots(weekNum);
             const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
-            const stationByNumber = num => counterStations.find(c => c.number === num);
+            const stationByNumber = num => stationsInService().find(c => c.number === num);
             const QUOTA_ROLES = getRoleNames();
 
             // Vacancies are listed in hierarchy order
@@ -6499,10 +6478,6 @@
             // position, then fewest duty days overall, then longest since this role.
             const cannotType = e => e.typing === false;
             const byFairness = role => (a, b) => {
-                // People whose assignment rotation puts them on this assignment this week come first, and people
-                // whose rotation has them elsewhere come last
-                const rankA = rotationRank(a, role, weekNum), rankB = rotationRank(b, role, weekNum);
-                if (rankA !== rankB) return rankA - rankB;
                 if (cannotType(a) !== cannotType(b)) return cannotType(a) ? -1 : 1;
                 const heldA = a.shiftsSinceHeld || 0;
                 const heldB = b.shiftsSinceHeld || 0;
@@ -6610,8 +6585,6 @@
             employees.filter(e => cannotType(e) && isFree(e)).forEach(emp => {
                 const holder = employees.find(h => {
                     if (!h.weekRole || h.weekDuty || h.frozen || cannotType(h) || isSupervisory(h)) return false;
-                    // Someone on the assignment their rotation gives them keeps it over someone whose rotation does not
-                    if (rotationRank(h, h.weekRole, weekNum) < rotationRank(emp, h.weekRole, weekNum)) return false;
                     const rules = getRoleRules(h.weekRole);
                     if (!rules || !emp[rules.toggleProp]) return false;
                     return !h.weekBlock || shiftCoversBlock(emp, weekNum, { group: h.weekBlock.group });
@@ -6648,7 +6621,7 @@
             [true, false].forEach(ownOnly => holdersHere.forEach(e => {
                 if (settled.has(e.id)) return;
                 const own = e.weekStation ? stationByNumber(e.weekStation) : null;
-                const station = tickedFor(e, own) ? own : (ownOnly ? null : counterStations.find(c => tickedFor(e, c)));
+                const station = tickedFor(e, own) ? own : (ownOnly ? null : stationsInService().find(c => tickedFor(e, c)));
                 if (!station) return;
                 e.weekStation = station.number;
                 ownerOf.set(station.id, e.id);
@@ -6682,7 +6655,7 @@
                 const station = e.weekStation ? stationByNumber(e.weekStation) : null;
                 const keep = canUse(e, station) && (e.weekRole || !neededByDuty(station))
                     // A duty keeps its seat only if it is one the duty prefers, or no preferred seat is free
-                    && (!e.weekRole || !isPreferenceSeat(wantedProp(e)) || station.allowed[wantedProp(e)] || !counterStations.some(c => canUse(e, c) && c.allowed[wantedProp(e)]));
+                    && (!e.weekRole || !isPreferenceSeat(wantedProp(e)) || station.allowed[wantedProp(e)] || !stationsInService().some(c => canUse(e, c) && c.allowed[wantedProp(e)]));
                 if (keep) {
                     ownerOf.set(station.id, e.id);
                     settled.add(e.id);
@@ -6706,7 +6679,7 @@
             seatAfter.forEach(e => {
                 const prop = wantedProp(e);
                 const own = e.weekStation ? stationByNumber(e.weekStation) : null;
-                let station = canUse(e, own) && own.allowed[prop] ? own : counterStations.find(c => canUse(e, c) && c.allowed[prop]);
+                let station = canUse(e, own) && own.allowed[prop] ? own : stationsInService().find(c => canUse(e, c) && c.allowed[prop]);
                 if (!station) station = canUse(e, own) ? own : pickStation(prop, c => canUse(e, c));
                 e.weekStation = station ? station.number : '';
                 if (station) ownerOf.set(station.id, e.id);
@@ -6802,7 +6775,7 @@
                     occupiedCounters.add(station.id);
                     item.seated = true;
                 };
-                const preferredOf = item => item.preferredNumber ? counterStations.find(c => c.number === item.preferredNumber) : null;
+                const preferredOf = item => item.preferredNumber ? stationsInService().find(c => c.number === item.preferredNumber) : null;
                 // 1. Stations ticked for an assignment: its people sit there, keeping their own such station first
                 seatQueue.forEach(item => {
                     const own = preferredOf(item);
@@ -6810,7 +6783,7 @@
                 });
                 seatQueue.forEach(item => {
                     if (item.seated) return;
-                    const station = counterStations.find(c => isFree(c) && c.allowed[item.rules.toggleProp]);
+                    const station = stationsInService().find(c => isFree(c) && c.allowed[item.rules.toggleProp]);
                     if (station) seat(item, station);
                 });
                 // 2. The rest: non-typing and info desk assignments go without; typing ones take a typing station
@@ -6824,7 +6797,7 @@
                     }
                     const own = preferredOf(item);
                     let station = isFree(own) && seatAllowed(own, rules.toggleProp) ? own : null;
-                    if (!station && emp.fixedCounter) station = counterStations.find(c => c.number === emp.fixedCounter && isFree(c) && seatAllowed(c, rules.toggleProp));
+                    if (!station && emp.fixedCounter) station = stationsInService().find(c => c.number === emp.fixedCounter && isFree(c) && seatAllowed(c, rules.toggleProp));
                     if (!station) station = pickStation(rules.toggleProp, isFree);
                     if (station) seat(item, station);
                 });
@@ -6842,7 +6815,7 @@
                         let stationNum = counterMatch ? parseInt(counterMatch[1]) : null;
 
                         if (stationNum) {
-                            const targetStation = counterStations.find(c => c.number === stationNum && !occupiedCounters.has(c.id));
+                            const targetStation = stationsInService().find(c => c.number === stationNum && !occupiedCounters.has(c.id));
                             if (targetStation) {
                                 let matchedRole = QUOTA_ROLES.find(r => getPositionRole(posStr) === r && seatAllowed(targetStation, getRoleRules(r).toggleProp));
                                 if (matchedRole) {
@@ -6959,7 +6932,7 @@
             // Typing staff keep their station for the week
             leftoverEmps.forEach(emp => {
                 if (emp.weekRole || !emp.weekStation) return;
-                const station = counterStations.find(cntr => cntr.number === emp.weekStation);
+                const station = stationsInService().find(cntr => cntr.number === emp.weekStation);
                 if (station && !occupiedCounters.has(station.id)) {
                     assignments[emp.id] = `Counter ${station.number}`;
                     occupiedCounters.add(station.id);
@@ -6989,9 +6962,9 @@
             seatLater.forEach(({ emp, role, rules, preferredNumber }) => {
                 const prop = rules.toggleProp;
                 const isFree = c => !!c && !occupiedCounters.has(c.id);
-                const preferred = preferredNumber ? counterStations.find(c => c.number === preferredNumber) : null;
+                const preferred = preferredNumber ? stationsInService().find(c => c.number === preferredNumber) : null;
                 // A seat the duty prefers (their own first), else their own, else whatever is free
-                let station = isFree(preferred) && preferred.allowed[prop] ? preferred : counterStations.find(c => isFree(c) && c.allowed[prop]);
+                let station = isFree(preferred) && preferred.allowed[prop] ? preferred : stationsInService().find(c => isFree(c) && c.allowed[prop]);
                 if (!station) station = isFree(preferred) && seatAllowed(preferred, prop) ? preferred : pickStation(prop, isFree);
                 if (station) {
                     assignments[emp.id] = `${role} (Counter ${station.number})`;
@@ -7445,7 +7418,7 @@
             return calendarEntriesInRange(startISO, dayCount)
                 .map(item => `<span class="fw-chip oc-${item.entry.type}">📅 <strong>${formatShortDate(item.date)}</strong> · ${escapeHTML(describeCalendarEntry(item.entry))}</span>`)
                 .concat(shiftOverridesInRange(startISO, dayCount).map(item =>
-                    `<span class="fw-chip shift-override">🕑 <strong>${formatShortDate(item.date)}</strong> · Shift change: ${escapeHTML(describeShiftOverride(item.group, item.override))}</span>`))
+                    `<span class="fw-chip shift-override">🕑 <strong>${weekdayPlural(item.day)}</strong> · Shift change: ${escapeHTML(describeShiftOverride(item.group, item.override))}</span>`))
                 .join('');
         }
 
@@ -7455,7 +7428,7 @@
             document.getElementById('day-notices').innerHTML =
                 `<div class="day-date">${formatLongDate(iso)}</div>` +
                 getCalendarEntries(iso).map(entry => `<div class="alert-box calendar">📅 ${escapeHTML(describeCalendarEntry(entry))}</div>`).join('') +
-                shiftOverridesInRange(iso, 1).map(item => `<div class="alert-box calendar">🕑 Shift change today: ${escapeHTML(describeShiftOverride(item.group, item.override))}</div>`).join('');
+                shiftOverridesInRange(iso, 1).map(item => `<div class="alert-box calendar">🕑 Shift change on ${weekdayPlural(item.day)}: ${escapeHTML(describeShiftOverride(item.group, item.override))}</div>`).join('');
         }
 
         function renderOfficeCalendar() {
@@ -8574,7 +8547,7 @@
 
         function renderSettingsPage() {
             renderLunchSwapRules();
-            renderAssignmentRotations();
+            renderStaffingGrid();
             renderStorageFolder();
             renderRotationGroups();
 
@@ -8614,12 +8587,6 @@
                         <td><input type="time" value="${g.start}" onchange="updateRotationGroup('${g.id}', 'start', this.value)"></td>
                         ${['am', 'lunch', 'pm'].map(slot => `<td><input type="time" value="${clockTo24(g[slot])}" onchange="updateRotationGroup('${g.id}', '${slot}', this.value)"></td>`).join('')}
                         <td><input type="time" value="${g.end}" onchange="updateRotationGroup('${g.id}', 'end', this.value)"></td>
-                        <td>
-                            <select onchange="setGroupAssignmentRotation('${g.id}', this.value)" title="The assignment rotation this group's people follow">
-                                <option value="">None</option>
-                                ${assignmentRotations.map(r => `<option value="${r.id}" ${g.assignmentRotation === r.id ? 'selected' : ''}>${escapeHTML(r.name)}</option>`).join('')}
-                            </select>
-                        </td>
                         <td style="white-space: nowrap;">
                             <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', -1)">▲</button>
                             <button class="ag-icon" title="Move down" ${i === groups.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', 1)">▼</button>
@@ -8627,17 +8594,19 @@
                         </td>
                     </tr>
                     <tr class="rg-override-row">
-                        <td colspan="9">
+                        <td colspan="8">
                             ${(g.overrides || []).map(o => `
                                 <div class="rg-override">
-                                    <span class="rg-override-label">🕑 Override for</span>
-                                    <input type="date" value="${o.date}" aria-label="Date" onchange="updateShiftOverride('${g.id}', '${o.id}', 'date', this.value)">
+                                    <span class="rg-override-label">🕑 Override every</span>
+                                    <select aria-label="Day of the week" onchange="updateShiftOverride('${g.id}', '${o.id}', 'day', this.value)">
+                                        ${DAYS_MAP.map(d => `<option value="${d.key}" ${o.day === d.key ? 'selected' : ''}>${d.full}</option>`).join('')}
+                                    </select>
                                     <label>Start <input type="time" value="${o.start}" onchange="updateShiftOverride('${g.id}', '${o.id}', 'start', this.value)"></label>
                                     ${['am', 'lunch', 'pm'].map(slot => `<label>${{ am: 'AM break', lunch: 'Lunch', pm: 'PM break' }[slot]} <input type="time" value="${clockTo24(o[slot]) || ''}" onchange="updateShiftOverride('${g.id}', '${o.id}', '${slot}', this.value)"></label>`).join('')}
                                     <label>End <input type="time" value="${o.end}" onchange="updateShiftOverride('${g.id}', '${o.id}', 'end', this.value)"></label>
                                     <button class="ag-icon ag-remove" title="Remove this override" onclick="removeShiftOverride('${g.id}', '${o.id}')">✕</button>
                                 </div>`).join('')}
-                            <button class="ag-link" title="Change this group's hours, breaks or lunch on one date" onclick="addShiftOverride('${g.id}')">+ Shift override for a day</button>
+                            <button class="ag-link" title="Change this group's hours, breaks or lunch on one day of every week" onclick="addShiftOverride('${g.id}')">+ Shift override for a weekday</button>
                             ${(g.overrides || []).length > 0 ? '<span class="ag-caption">Blank boxes keep the group\'s usual time.</span>' : ''}
                         </td>
                     </tr>`).join('');
@@ -8651,148 +8620,11 @@
                         </div>
                         ${groups.length === 0 ? '' : `
                             <table class="settings-table rg-table">
-                                <thead><tr><th>Name</th><th>Type</th><th>Shift start</th><th>AM break</th><th>Lunch</th><th>PM break</th><th>Shift end</th><th>Assignment rotation</th><th></th></tr></thead>
+                                <thead><tr><th>Name</th><th>Type</th><th>Shift start</th><th>AM break</th><th>Lunch</th><th>PM break</th><th>Shift end</th><th></th></tr></thead>
                                 <tbody>${rows}</tbody>
                             </table>`}
                     </div>`;
             }).join('');
-        }
-
-        // ---- The Assignment rotations card ----
-        function renderAssignmentRotations() {
-            const box = document.getElementById('settings-assignment-rotations');
-            if (!box) return;
-            const choices = primaryRoles().map(r => ({ id: r.id, label: r.label })).concat([{ id: 'typing', label: 'Typing' }]);
-            box.innerHTML = assignmentRotations.length === 0
-                ? '<div class="oc-none">No assignment rotations yet.</div>'
-                : assignmentRotations.map(rotation => {
-                    const usedBy = rotationGroups.filter(g => g.assignmentRotation === rotation.id).map(g => g.name + (g.title ? ` (${titleGroupName(g.title)})` : ''));
-                    const subs = rotation.subGroups.map((sub, i) => `
-                        <div class="ar-sub">
-                            <span class="ar-step">${i + 1}</span>
-                            <input type="text" maxlength="40" value="${escapeHTML(sub.name)}" aria-label="Assignment group name" onchange="updateSubGroup('${rotation.id}', '${sub.id}', this.value)">
-                            <span class="ar-roles">${choices.map(c => `<label class="ar-chip"><input type="checkbox" ${sub.roles.includes(c.id) ? 'checked' : ''} onchange="toggleSubGroupRole('${rotation.id}', '${sub.id}', '${c.id}', this.checked)">${escapeHTML(c.label)}</label>`).join('')}</span>
-                            <span style="white-space: nowrap;">
-                                <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveSubGroup('${rotation.id}', '${sub.id}', -1)">▲</button>
-                                <button class="ag-icon" title="Move down" ${i === rotation.subGroups.length - 1 ? 'disabled' : ''} onclick="moveSubGroup('${rotation.id}', '${sub.id}', 1)">▼</button>
-                                <button class="ag-icon ag-remove" title="Remove this assignment group" onclick="removeSubGroup('${rotation.id}', '${sub.id}')">✕</button>
-                            </span>
-                        </div>`).join('');
-                    return `
-                        <div class="rg-section">
-                            <div class="rg-head">
-                                <input type="text" maxlength="40" value="${escapeHTML(rotation.name)}" aria-label="Rotation name" style="max-width: 240px; font-weight: 600;" onchange="renameAssignmentRotation('${rotation.id}', this.value)">
-                                <span class="ag-caption">${usedBy.length > 0 ? 'Used by ' + escapeHTML(usedBy.join(', ')) : 'Not used by any rotation group yet'} · ${rotation.subGroups.length} assignment group${rotation.subGroups.length === 1 ? '' : 's'}</span>
-                                <button class="ag-link" onclick="addSubGroup('${rotation.id}')">+ Add assignment group</button>
-                                <button class="ag-icon ag-remove" title="Remove this rotation" onclick="removeAssignmentRotation('${rotation.id}')">✕</button>
-                            </div>
-                            ${subs || '<div class="oc-none">Add an assignment group and tick its assignments.</div>'}
-                        </div>`;
-                }).join('');
-        }
-
-        function findRotation(id) {
-            return assignmentRotations.find(r => r.id === id);
-        }
-
-        function afterAssignmentRotationChange() {
-            renderAssignmentRotations();
-            renderRotationGroups();
-            sortAndRenderEmployees();
-            generateSchedule();
-        }
-
-        function addAssignmentRotation() {
-            const n = assignmentRotations.length + 1;
-            assignmentRotations.push({ id: newRotationId('ar_'), name: `Rotation ${n}`, subGroups: [
-                { id: newRotationId('as_'), name: 'Assignment group 1', roles: [] },
-                { id: newRotationId('as_'), name: 'Assignment group 2', roles: [] }
-            ] });
-            afterAssignmentRotationChange();
-        }
-
-        function renameAssignmentRotation(id, name) {
-            const rotation = findRotation(id);
-            if (rotation) rotation.name = String(name).trim().slice(0, 40) || rotation.name;
-            afterAssignmentRotationChange();
-        }
-
-        function removeAssignmentRotation(id) {
-            const rotation = findRotation(id);
-            if (!rotation) return;
-            const usedBy = rotationGroups.filter(g => g.assignmentRotation === id);
-            if (!confirm(`Remove the assignment rotation "${rotation.name}"?${usedBy.length > 0 ? ` ${usedBy.map(g => g.name).join(', ')} will no longer follow it.` : ''}`)) return;
-            usedBy.forEach(g => g.assignmentRotation = '');
-            assignmentRotations = assignmentRotations.filter(r => r !== rotation);
-            afterAssignmentRotationChange();
-        }
-
-        function addSubGroup(id) {
-            const rotation = findRotation(id);
-            if (!rotation) return;
-            rotation.subGroups.push({ id: newRotationId('as_'), name: `Assignment group ${rotation.subGroups.length + 1}`, roles: [] });
-            afterAssignmentRotationChange();
-        }
-
-        function updateSubGroup(id, subId, name) {
-            const sub = (findRotation(id) || { subGroups: [] }).subGroups.find(s => s.id === subId);
-            if (sub) sub.name = String(name).trim().slice(0, 40) || sub.name;
-            afterAssignmentRotationChange();
-        }
-
-        function toggleSubGroupRole(id, subId, roleId, on) {
-            const sub = (findRotation(id) || { subGroups: [] }).subGroups.find(s => s.id === subId);
-            if (!sub) return;
-            sub.roles = sub.roles.filter(r => r !== roleId).concat(on ? [roleId] : []);
-            afterAssignmentRotationChange();
-        }
-
-        function moveSubGroup(id, subId, delta) {
-            const rotation = findRotation(id);
-            if (!rotation) return;
-            const i = rotation.subGroups.findIndex(s => s.id === subId);
-            const j = i + delta;
-            if (i < 0 || j < 0 || j >= rotation.subGroups.length) return;
-            [rotation.subGroups[i], rotation.subGroups[j]] = [rotation.subGroups[j], rotation.subGroups[i]];
-            afterAssignmentRotationChange();
-        }
-
-        function removeSubGroup(id, subId) {
-            const rotation = findRotation(id);
-            if (!rotation) return;
-            const sub = rotation.subGroups.find(s => s.id === subId);
-            if (!sub || !confirm(`Remove the assignment group "${sub.name}" from ${rotation.name}?`)) return;
-            rotation.subGroups = rotation.subGroups.filter(s => s !== sub);
-            afterAssignmentRotationChange();
-        }
-
-        function setGroupAssignmentRotation(groupId, rotationId) {
-            const group = rotationGroups.find(g => g.id === groupId);
-            if (!group) return;
-            group.assignmentRotation = rotationId || '';
-            afterAssignmentRotationChange();
-        }
-
-        // Chooses this week's assignments again: assignments the scheduler picked are let go and picked anew. Ones a
-        // supervisor assigned for the week, and frozen ones, stay.
-        function replanThisWeek() {
-            if (!confirm('Choose this week\'s assignments again, using the assignment rotations as they are now?\n\nAssignments set for the week on a card, and frozen assignments, stay as they are.')) return;
-            employees.forEach(emp => {
-                if (emp.weekRole && !emp.weekDuty && !emp.frozen) releaseWeekRole(emp);
-            });
-            sortAndRenderEmployees();
-            generateSchedule();
-        }
-
-        // Puts a person in an assignment group of their rotation for the active week; they carry on from there
-        function setRotationSubGroup(empId, index) {
-            const emp = employees.find(e => e.id === empId);
-            const place = emp ? rotationPlace(emp, currentWeekNum) : null;
-            if (!place) return;
-            const n = place.rotation.subGroups.length;
-            emp.rotationSlot = ((parseInt(index) - (currentWeekNum - 1)) % n + n) % n;
-            sortAndRenderEmployees();
-            generateSchedule();
         }
 
         // After the groups change everyone is checked: a person whose group has gone is put in another of their title's
@@ -8800,6 +8632,7 @@
             syncRotationGroups();
             ensureGroupAssignments();
             renderRotationGroups();
+            renderStaffingGrid();
             sortAndRenderEmployees();
             generateSchedule();
         }
@@ -8827,11 +8660,13 @@
         function addShiftOverride(groupId) {
             const group = rotationGroups.find(g => g.id === groupId);
             if (!group) return;
-            // Starts on the day the schedule is on, or the next day without an override
-            let date = scheduleDateOf(document.getElementById('schedule-day').value);
-            while ((group.overrides || []).some(o => o.date === date)) date = addDaysISO(date, 1);
-            group.overrides = (group.overrides || []).concat({ id: 'so_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: date, start: group.start, end: group.end, am: group.am, lunch: group.lunch, pm: group.pm });
-            group.overrides.sort((a, b) => a.date.localeCompare(b.date));
+            // Starts on the weekday the schedule is on, or the next weekday without an override
+            const used = new Set((group.overrides || []).map(o => o.day));
+            const from = weekdayIndex(document.getElementById('schedule-day').value);
+            const free = DAYS_MAP.map((d, i) => DAYS_MAP[(Math.max(0, from) + i) % DAYS_MAP.length].key).find(key => !used.has(key));
+            if (!free) { alert(`${group.name} already has an override for every weekday.`); return; }
+            group.overrides = (group.overrides || []).concat({ id: 'so_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), day: free, start: group.start, end: group.end, am: group.am, lunch: group.lunch, pm: group.pm });
+            group.overrides.sort((a, b) => weekdayIndex(a.day) - weekdayIndex(b.day));
             afterRotationGroupChange();
         }
 
@@ -8839,15 +8674,14 @@
             const group = rotationGroups.find(g => g.id === groupId);
             const o = group && (group.overrides || []).find(x => x.id === overrideId);
             if (!o) return;
-            if (field === 'date') {
-                if (!value) { renderRotationGroups(); return; }
-                if (group.overrides.some(x => x !== o && x.date === value)) {
-                    alert(`${group.name} already has an override on ${formatLongDate(value)}.`);
+            if (field === 'day') {
+                if (group.overrides.some(x => x !== o && x.day === value)) {
+                    alert(`${group.name} already has an override on ${weekdayPlural(value)}.`);
                     renderRotationGroups();
                     return;
                 }
-                o.date = value;
-                group.overrides.sort((a, b) => a.date.localeCompare(b.date));
+                o.day = value;
+                group.overrides.sort((a, b) => weekdayIndex(a.day) - weekdayIndex(b.day));
             } else if (['am', 'lunch', 'pm'].includes(field)) {
                 o[field] = value ? formatClock(value) : '';
             } else {
@@ -8876,7 +8710,6 @@
             rotationGroups.push({
                 ...model,
                 overrides: [],
-                assignmentRotation: '',
                 id: 'rg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 title: title,
                 name: `${title ? title + ' ' : ''}Group ${own.length + 1}`
@@ -12013,7 +11846,7 @@
             });
 
             // Stations nobody is at today get a heading of their own, which folds away like the title groups
-            const emptyStations = counterStations.filter(cntr => !occupiedCounters.has(cntr.id));
+            const emptyStations = stationsInService().filter(cntr => !occupiedCounters.has(cntr.id));
             const emptyKey = '__empty';
             const emptyCollapsed = collapsedScheduleGroups.has(emptyKey);
             if (emptyStations.length > 0) {
@@ -12208,7 +12041,7 @@
             rows.push([`Generated: ${new Date().toLocaleDateString()}`]);
             rows.push([`Schedule date: ${formatLongDate(scheduleDateOf(dayKey))}`]);
             getCalendarEntries(scheduleDateOf(dayKey)).forEach(entry => rows.push([`Calendar: ${describeCalendarEntry(entry)}`]));
-            shiftOverridesInRange(scheduleDateOf(dayKey), 1).forEach(item => rows.push([`Shift change: ${describeShiftOverride(item.group, item.override)}`]));
+            shiftOverridesInRange(scheduleDateOf(dayKey), 1).forEach(item => rows.push([`Shift change on ${weekdayPlural(item.day)}: ${describeShiftOverride(item.group, item.override)}`]));
             rows.push([]);
             rows.push(['Employee Name', 'Assignment', 'Swaps', 'AM Break', 'Lunch', 'PM Break', 'Notes']);
             const lunchSwaps = computeLunchSwaps(assignments, currentWeekNum, scheduleDateOf(dayKey));
@@ -12314,12 +12147,12 @@
         let changeCheckTimer = null;
         // Only what people set on a person is compared; the counts and plans the scheduler keeps for itself are not
         const CHANGE_PERSON_FIELDS = ['name', 'title', 'supervisory', 'breakGroup', 'typing', 'frozen', 'fixedCounter', 'publicNotes', 'privateNotes',
-            'secondaryRoles', 'outDays', 'weekDuty', 'plannedWeeks', 'partialOut', 'dayInfo', 'calAssign', 'timeOffSeries', 'rotationSlot'];
+            'secondaryRoles', 'outDays', 'weekDuty', 'plannedWeeks', 'partialOut', 'dayInfo', 'calAssign', 'timeOffSeries'];
         const CHANGE_FIELD_WORDS = { name: 'name', title: 'title', supervisory: 'supervisory', breakGroup: 'rotation group', typing: 'typing', frozen: 'frozen assignment',
             fixedCounter: 'fixed counter', publicNotes: 'public notes', privateNotes: 'private notes', secondaryRoles: 'secondary assignments' };
         const CHANGE_SETTING_WORDS = { typing: 'Typing quotas', maxAuxPerWeek: 'Fairness Assignment Limiter', lunchSwapRules: 'Assignment swaps', breakSchedules: 'Rotation groups',
             shiftHours: 'Rotation groups', rotationGroups: 'Rotation groups', roadTestHours: 'Road test hours', cdlTestHours: 'CDL road test hours',
-            transactionTimes: 'Transaction time limits', appointments: 'Appointment hours, groups and weights', assignmentRotations: 'Assignment rotations' };
+            transactionTimes: 'Transaction time limits', appointments: 'Appointment hours, groups and weights' };
 
         function changeSnapshot() {
             const hours = table => JSON.stringify(DAYS_MAP.map(d => dayBlocks(table[d.key])));
@@ -12340,6 +12173,7 @@
                 else settings[k] = JSON.stringify(config[k]);
             });
             settings.__roles = JSON.stringify(roles.map(r => [r.id, r.name, r.secondary]));
+            roles.forEach(r => settings['__staff_' + r.id] = JSON.stringify(r.useGroups ? r.groupNeeds || {} : {}));
             // Rotation groups are compared one by one, for a clearer log
             ['breakSchedules', 'shiftHours', 'rotationGroups'].forEach(k => delete settings[k]);
             const groups = {};
@@ -12431,13 +12265,6 @@
             else if (field === 'calAssign') datedChanges('assignment on the calendar', b, a);
             else if (field === 'weekDuty') out.push({ what: `${name}: assignment for this week set to ${a || 'automatic'}` });
             else if (field === 'timeOffSeries') out.push({ what: `${name}: repeating time off changed` });
-            else if (field === 'rotationSlot') {
-                // A first place given automatically is not a change anyone made
-                if (b === undefined) return out;
-                const person = employees.find(e => formatDisplayName(e.name) === name);
-                const place = person ? rotationPlace(person, currentWeekNum) : null;
-                out.push({ what: `${name}: moved to ${place ? `${place.sub.name} of ${place.rotation.name}` : 'another assignment group'} this week` });
-            }
             else if (field === 'breakGroup') out.push({ what: `${name}: rotation group ${groupName(b)} → ${groupName(a)}` });
             else if (typeof a === 'boolean' || typeof b === 'boolean') out.push({ what: `${name}: ${CHANGE_FIELD_WORDS[field] || field} ${a ? 'on' : 'off'}` });
             else if (Array.isArray(a) || Array.isArray(b)) out.push({ what: `${name}: ${CHANGE_FIELD_WORDS[field] || field} now ${(a || []).join(', ') || 'none'}` });
@@ -12480,13 +12307,21 @@
                     const role = roles.find(r => r.prop === k || r.id === k);
                     add(`${label}: ${a.allowed[k] ? 'now allows' : 'no longer allows'} ${role ? role.label : (k === 'counter' ? 'typing' : k)}`);
                 });
-                const rest = JSON.stringify({ ...a.counter, allowed: null }) !== JSON.stringify({ ...JSON.parse(b.json), allowed: null });
-                if (rest || allowedChanges.length === 0) add(`${label}: details changed (number, notes or status)`);
+                const wasInactive = !!JSON.parse(b.json).inactive;
+                if (wasInactive !== !!a.counter.inactive) add(`${label} made ${a.counter.inactive ? 'inactive (out of service)' : 'active (back in service)'}`);
+                const rest = JSON.stringify({ ...a.counter, allowed: null, inactive: null }) !== JSON.stringify({ ...JSON.parse(b.json), allowed: null, inactive: null });
+                if (rest || (allowedChanges.length === 0 && wasInactive === !!a.counter.inactive)) add(`${label}: details changed (number, notes or status)`);
             });
 
             Object.keys({ ...before.settings, ...now.settings }).forEach(k => {
                 if (before.settings[k] === now.settings[k]) return;
                 const role = roles.find(r => r.id === k);
+                if (k.startsWith('__staff_')) {
+                    const staffRole = roles.find(r => '__staff_' + r.id === k);
+                    const needs = staffRole && staffRole.useGroups ? staffRole.groupNeeds || {} : {};
+                    const parts = rotationGroups.filter(g => needs[g.id] === 'rest' || (parseInt(needs[g.id]) || 0) > 0).map(g => `${g.name} ${needs[g.id] === 'rest' ? 'rest' : needs[g.id]}`);
+                    return add(`Staffing by group: ${staffRole ? staffRole.label : 'an assignment'} now ${parts.length > 0 ? parts.join(', ') : 'any group'}`);
+                }
                 add(k === '__roles' ? 'Office settings: the list of assignments changed'
                     : `${role ? `Office settings: ${role.label} quotas` : `Office settings: ${CHANGE_SETTING_WORDS[k] || k}`} changed`);
             });
@@ -12503,17 +12338,13 @@
                     const show = v => (k === 'start' || k === 'end') ? (v ? formatClock(v) : 'none') : (v || 'none');
                     if ((b[k] || '') !== (a[k] || '')) add(`${label}: ${words} ${show(b[k])} → ${show(a[k])}`);
                 });
-                if ((b.assignmentRotation || '') !== (a.assignmentRotation || '')) {
-                    const rotationName = id => (findRotation(id) || {}).name || 'none';
-                    add(`${label}: assignment rotation ${rotationName(b.assignmentRotation)} → ${rotationName(a.assignmentRotation)}`);
-                }
                 const bo = {}, ao = {};
-                (b.overrides || []).forEach(o => bo[o.date] = o);
-                (a.overrides || []).forEach(o => ao[o.date] = o);
-                Object.keys({ ...bo, ...ao }).sort().forEach(date => {
-                    if (JSON.stringify({ ...bo[date], id: 0 }) === JSON.stringify({ ...ao[date], id: 0 })) return;
-                    add(ao[date] ? `Shift override ${bo[date] ? 'changed' : 'added'} for ${formatLongDate(date)}: ${describeShiftOverride(a, ao[date])}`
-                        : `Shift override for ${formatLongDate(date)} removed: ${a.name}`, date);
+                (b.overrides || []).forEach(o => bo[o.day] = o);
+                (a.overrides || []).forEach(o => ao[o.day] = o);
+                Object.keys({ ...bo, ...ao }).sort((x, y) => weekdayIndex(x) - weekdayIndex(y)).forEach(day => {
+                    if (JSON.stringify({ ...bo[day], id: 0 }) === JSON.stringify({ ...ao[day], id: 0 })) return;
+                    add(ao[day] ? `Shift override ${bo[day] ? 'changed' : 'added'} for ${weekdayPlural(day)}: ${describeShiftOverride(a, ao[day])}`
+                        : `Shift override for ${weekdayPlural(day)} removed: ${a.name}`);
                 });
             });
             if (JSON.stringify(Object.keys(before.groups)) !== JSON.stringify(Object.keys(now.groups)) && Object.keys(before.groups).length === Object.keys(now.groups).length) add('Rotation groups reordered');
@@ -13082,7 +12913,6 @@
             lunchSwapRules = [];
             document.getElementById('cfg-max-aux-week').value = 5;
             rotationGroups = defaultRotationGroups();
-            assignmentRotations = [];
             syncRotationGroups();
             [roadTestHours, cdlTestHours, appointmentHours].forEach(table => DAYS_MAP.forEach(d => table[d.key] = { start: '', end: '' }));
             transactionTimes = { short: '', long: '', roadTestC: '', roadTestCDL: '' };
@@ -13378,7 +13208,7 @@
                     roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours,
                     transactionTimes: transactionTimes, appointmentGroups: appointmentGroups, shiftHours: shiftHours,
                     appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
-                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups, assignmentRotations: assignmentRotations
+                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups
                 });
                 // A sample swap: Information Desk and Class C/M trade places at 1:30 PM
                 lunchSwapRules = [{ id: 'test_swap_1', time: '13:30', sides: [['info'], ['classcm']] }];
@@ -13488,7 +13318,6 @@
                     if (saved.appointmentSplit) appointmentSplit = saved.appointmentSplit;
                     if (saved.appointmentPresets) appointmentPresets = saved.appointmentPresets;
                     if (saved.lunchSwapRules) lunchSwapRules = saved.lunchSwapRules;
-                    assignmentRotations = cleanAssignmentRotations(saved.assignmentRotations);
                     testModeSavedTimes = null;
                 }
                 if (testModeSavedInactive) {
