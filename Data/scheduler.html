@@ -2045,6 +2045,12 @@
             width: auto;
             padding: 3px 4px;
         }
+        .ar-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--border); }
+        .ar-sub input[type="text"] { width: 160px; margin: 0; }
+        .ar-step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 700; }
+        .ar-roles { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+        .ar-chip { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8rem; font-weight: normal; cursor: pointer; }
+        .ar-chip input { margin: 0; width: auto; }
         .rg-override-row td { border-top: none !important; padding-top: 0 !important; }
         .rg-override { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; padding: 6px 8px; border: 1px dashed var(--border); border-radius: 6px; font-size: 0.8rem; }
         .rg-override label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: normal; }
@@ -3431,6 +3437,16 @@
                 <div id="settings-rotation-groups"></div>
             </div>
 
+            <div class="help-card settings-wide" data-scope="office">
+                <h2>Assignment rotations</h2>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">An assignment rotation is made of assignment groups, each with set assignments. Give it to a rotation group above (the <strong>Assignment rotation</strong> column) and everyone in that group moves on to the next assignment group each week, in the order listed here. Within their assignment group the usual fairness rules pick the assignment. Quotas still come first: if a Required place would be left empty, someone from another assignment group can be used. Each person's assignment group this week shows on their Employee Card, where it can be changed.</small>
+                <div id="settings-assignment-rotations"></div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                    <button onclick="addAssignmentRotation()">Add Assignment Rotation</button>
+                    <button class="setup-secondary" onclick="replanThisWeek()" title="Choose this week's assignments again using the rotations as they are now">Apply to this week now</button>
+                </div>
+            </div>
+
             <div class="help-card" data-scope="office">
                 <h2>Road test hours</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">When road tests take place on each day at this office. Appointments are only booked inside the blocks you set. To close part of the day, use two blocks: for example 9:00 AM–3:00 PM and 5:00 PM–9:40 PM means no road tests from 3:00 to 5:00 PM. Leave a day blank if none are given.</small>
@@ -4279,6 +4295,7 @@
                 am: clockTo24(g.am) ? g.am : '9:00 AM',
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
                 pm: clockTo24(g.pm) ? g.pm : '3:00 PM',
+                assignmentRotation: typeof g.assignmentRotation === 'string' ? g.assignmentRotation : '',
                 overrides: cleanShiftOverrides(g.overrides)
             }));
             // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
@@ -4295,6 +4312,77 @@
         function rotationGroupName(id) {
             const group = rotationGroups.find(g => g.id === id);
             return group ? group.name : id;
+        }
+
+        // ---- Assignment rotations ----
+        // assignmentRotations = [{ id, name, subGroups: [{ id, name, roles: [role ids, or 'typing'] }] }]
+        // A shift rotation group can follow one (group.assignmentRotation = its id). Each week everyone in that group
+        // moves on to the next assignment group, and is preferred for that assignment group's assignments; which one is picked by the
+        // usual fairness rules. Quotas still come first: someone from another assignment group is used if a place would
+        // otherwise go unfilled. emp.rotationSlot is where a person started, so they keep their place week to week.
+        let assignmentRotations = [];
+
+        function newRotationId(prefix) {
+            return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        function cleanAssignmentRotations(list) {
+            return (Array.isArray(list) ? list : []).filter(r => r && r.id).map(r => ({
+                id: String(r.id),
+                name: String(r.name || 'Rotation').slice(0, 40),
+                subGroups: (Array.isArray(r.subGroups) ? r.subGroups : []).filter(s => s && s.id).map(s => ({
+                    id: String(s.id),
+                    name: String(s.name || 'Assignment group').slice(0, 40),
+                    roles: Array.isArray(s.roles) ? s.roles.map(String) : []
+                }))
+            }));
+        }
+
+        // The assignment rotation a person follows in a week, and the assignment group they are in: { rotation, sub, index } or null
+        function rotationPlace(emp, weekNum) {
+            const group = rotationGroups.find(g => g.id === getEmployeeActiveGroup(emp, weekNum));
+            const rotation = group && group.assignmentRotation ? assignmentRotations.find(r => r.id === group.assignmentRotation) : null;
+            if (!rotation || rotation.subGroups.length === 0) return null;
+            const n = rotation.subGroups.length;
+            const slot = Number.isInteger(emp.rotationSlot) ? emp.rotationSlot : 0;
+            const index = ((slot + weekNum - 1) % n + n) % n;
+            return { rotation: rotation, sub: rotation.subGroups[index], index: index };
+        }
+
+        // Anyone on a rotation without a starting place is put in the assignment group with the fewest people that week
+        function assignRotationSlots(weekNum) {
+            assignmentRotations.forEach(rotation => {
+                const n = rotation.subGroups.length;
+                if (n === 0) return;
+                const members = employees.filter(e => {
+                    const group = rotationGroups.find(g => g.id === getEmployeeActiveGroup(e, weekNum));
+                    return group && group.assignmentRotation === rotation.id;
+                });
+                const counts = new Array(n).fill(0);
+                members.filter(e => Number.isInteger(e.rotationSlot)).forEach(e => counts[rotationPlace(e, weekNum).index]++);
+                members.filter(e => !Number.isInteger(e.rotationSlot))
+                    .sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)))
+                    .forEach(e => {
+                        const index = counts.indexOf(Math.min(...counts));
+                        e.rotationSlot = ((index - (weekNum - 1)) % n + n) % n;
+                        counts[index]++;
+                    });
+            });
+        }
+
+        // How strongly a person is wanted for an assignment by their rotation: 0 = it is in their assignment group this week,
+        // 1 = they follow no rotation, 2 = their assignment group this week has other assignments
+        function rotationRank(emp, roleName, weekNum) {
+            const place = rotationPlace(emp, weekNum);
+            if (!place) return 1;
+            const role = roles.find(r => r.name === roleName);
+            return role && place.sub.roles.includes(role.id) ? 0 : 2;
+        }
+
+        // "Front line: Assignment group 2 (Class C/M, CDL)"
+        function subGroupText(sub) {
+            const names = sub.roles.map(id => id === 'typing' ? 'Typing' : (roles.find(r => r.id === id) || {}).label).filter(Boolean);
+            return `${sub.name} (${names.join(', ') || 'no assignments'})`;
         }
 
         // Puts anyone without a valid group for their title into the rotating group of their title with fewest people
@@ -5030,6 +5118,20 @@
                                 </select>
                             </div>
                         </div>
+
+                        ${(() => {
+                            const place = rotationPlace(emp, currentWeekNum);
+                            if (!place) return '';
+                            return `
+                        <div class="toggle-group-row">
+                            <span class="toggle-group-label" title="The assignment group of ${escapeHTML(place.rotation.name)} this person is in this week; they move on to the next one each week">${escapeHTML(place.rotation.name)} (active week):</span>
+                            <div class="toggle-group-items">
+                                <select onchange="setRotationSubGroup('${emp.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;">
+                                    ${place.rotation.subGroups.map((sub, i) => `<option value="${i}" ${i === place.index ? 'selected' : ''}>${escapeHTML(subGroupText(sub))}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>`;
+                        })()}
 
                         <div class="toggle-group-row">
                             <span class="toggle-group-label" title="Time off is added and removed on the Office Calendar">Time Off (${planLabel}):</span>
@@ -6081,6 +6183,7 @@
             configState.appointments = { groups: appointmentGroups, split: appointmentSplit, hours: appointmentHours, breakMinutes: breakMinutes, taper: appointmentTaper, taperSlots: SLOT_MINUTES, presets: appointmentPresets };
             configState.shiftHours = shiftHours;
             configState.rotationGroups = rotationGroups;
+            configState.assignmentRotations = assignmentRotations;
             configState.restUnit = 'days';
             return configState;
         }
@@ -6140,6 +6243,7 @@
 
                 // Settings page values
                 // Rotation groups. Files saved before they existed had groups A, B and C for everyone.
+                assignmentRotations = cleanAssignmentRotations(data.config.assignmentRotations);
                 if (Array.isArray(data.config.rotationGroups)) {
                     rotationGroups = cleanRotationGroups(data.config.rotationGroups);
                 } else {
@@ -6325,6 +6429,7 @@
         let planNotices = [];
 
         function ensureWeekPlan(weekNum = currentWeekNum) {
+            assignRotationSlots(weekNum);
             const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
             const stationByNumber = num => counterStations.find(c => c.number === num);
             const QUOTA_ROLES = getRoleNames();
@@ -6394,6 +6499,10 @@
             // position, then fewest duty days overall, then longest since this role.
             const cannotType = e => e.typing === false;
             const byFairness = role => (a, b) => {
+                // People whose assignment rotation puts them on this assignment this week come first, and people
+                // whose rotation has them elsewhere come last
+                const rankA = rotationRank(a, role, weekNum), rankB = rotationRank(b, role, weekNum);
+                if (rankA !== rankB) return rankA - rankB;
                 if (cannotType(a) !== cannotType(b)) return cannotType(a) ? -1 : 1;
                 const heldA = a.shiftsSinceHeld || 0;
                 const heldB = b.shiftsSinceHeld || 0;
@@ -6501,6 +6610,8 @@
             employees.filter(e => cannotType(e) && isFree(e)).forEach(emp => {
                 const holder = employees.find(h => {
                     if (!h.weekRole || h.weekDuty || h.frozen || cannotType(h) || isSupervisory(h)) return false;
+                    // Someone on the assignment their rotation gives them keeps it over someone whose rotation does not
+                    if (rotationRank(h, h.weekRole, weekNum) < rotationRank(emp, h.weekRole, weekNum)) return false;
                     const rules = getRoleRules(h.weekRole);
                     if (!rules || !emp[rules.toggleProp]) return false;
                     return !h.weekBlock || shiftCoversBlock(emp, weekNum, { group: h.weekBlock.group });
@@ -8463,6 +8574,7 @@
 
         function renderSettingsPage() {
             renderLunchSwapRules();
+            renderAssignmentRotations();
             renderStorageFolder();
             renderRotationGroups();
 
@@ -8502,6 +8614,12 @@
                         <td><input type="time" value="${g.start}" onchange="updateRotationGroup('${g.id}', 'start', this.value)"></td>
                         ${['am', 'lunch', 'pm'].map(slot => `<td><input type="time" value="${clockTo24(g[slot])}" onchange="updateRotationGroup('${g.id}', '${slot}', this.value)"></td>`).join('')}
                         <td><input type="time" value="${g.end}" onchange="updateRotationGroup('${g.id}', 'end', this.value)"></td>
+                        <td>
+                            <select onchange="setGroupAssignmentRotation('${g.id}', this.value)" title="The assignment rotation this group's people follow">
+                                <option value="">None</option>
+                                ${assignmentRotations.map(r => `<option value="${r.id}" ${g.assignmentRotation === r.id ? 'selected' : ''}>${escapeHTML(r.name)}</option>`).join('')}
+                            </select>
+                        </td>
                         <td style="white-space: nowrap;">
                             <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', -1)">▲</button>
                             <button class="ag-icon" title="Move down" ${i === groups.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', 1)">▼</button>
@@ -8509,7 +8627,7 @@
                         </td>
                     </tr>
                     <tr class="rg-override-row">
-                        <td colspan="8">
+                        <td colspan="9">
                             ${(g.overrides || []).map(o => `
                                 <div class="rg-override">
                                     <span class="rg-override-label">🕑 Override for</span>
@@ -8533,11 +8651,148 @@
                         </div>
                         ${groups.length === 0 ? '' : `
                             <table class="settings-table rg-table">
-                                <thead><tr><th>Name</th><th>Type</th><th>Shift start</th><th>AM break</th><th>Lunch</th><th>PM break</th><th>Shift end</th><th></th></tr></thead>
+                                <thead><tr><th>Name</th><th>Type</th><th>Shift start</th><th>AM break</th><th>Lunch</th><th>PM break</th><th>Shift end</th><th>Assignment rotation</th><th></th></tr></thead>
                                 <tbody>${rows}</tbody>
                             </table>`}
                     </div>`;
             }).join('');
+        }
+
+        // ---- The Assignment rotations card ----
+        function renderAssignmentRotations() {
+            const box = document.getElementById('settings-assignment-rotations');
+            if (!box) return;
+            const choices = primaryRoles().map(r => ({ id: r.id, label: r.label })).concat([{ id: 'typing', label: 'Typing' }]);
+            box.innerHTML = assignmentRotations.length === 0
+                ? '<div class="oc-none">No assignment rotations yet.</div>'
+                : assignmentRotations.map(rotation => {
+                    const usedBy = rotationGroups.filter(g => g.assignmentRotation === rotation.id).map(g => g.name + (g.title ? ` (${titleGroupName(g.title)})` : ''));
+                    const subs = rotation.subGroups.map((sub, i) => `
+                        <div class="ar-sub">
+                            <span class="ar-step">${i + 1}</span>
+                            <input type="text" maxlength="40" value="${escapeHTML(sub.name)}" aria-label="Assignment group name" onchange="updateSubGroup('${rotation.id}', '${sub.id}', this.value)">
+                            <span class="ar-roles">${choices.map(c => `<label class="ar-chip"><input type="checkbox" ${sub.roles.includes(c.id) ? 'checked' : ''} onchange="toggleSubGroupRole('${rotation.id}', '${sub.id}', '${c.id}', this.checked)">${escapeHTML(c.label)}</label>`).join('')}</span>
+                            <span style="white-space: nowrap;">
+                                <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveSubGroup('${rotation.id}', '${sub.id}', -1)">▲</button>
+                                <button class="ag-icon" title="Move down" ${i === rotation.subGroups.length - 1 ? 'disabled' : ''} onclick="moveSubGroup('${rotation.id}', '${sub.id}', 1)">▼</button>
+                                <button class="ag-icon ag-remove" title="Remove this assignment group" onclick="removeSubGroup('${rotation.id}', '${sub.id}')">✕</button>
+                            </span>
+                        </div>`).join('');
+                    return `
+                        <div class="rg-section">
+                            <div class="rg-head">
+                                <input type="text" maxlength="40" value="${escapeHTML(rotation.name)}" aria-label="Rotation name" style="max-width: 240px; font-weight: 600;" onchange="renameAssignmentRotation('${rotation.id}', this.value)">
+                                <span class="ag-caption">${usedBy.length > 0 ? 'Used by ' + escapeHTML(usedBy.join(', ')) : 'Not used by any rotation group yet'} · ${rotation.subGroups.length} assignment group${rotation.subGroups.length === 1 ? '' : 's'}</span>
+                                <button class="ag-link" onclick="addSubGroup('${rotation.id}')">+ Add assignment group</button>
+                                <button class="ag-icon ag-remove" title="Remove this rotation" onclick="removeAssignmentRotation('${rotation.id}')">✕</button>
+                            </div>
+                            ${subs || '<div class="oc-none">Add an assignment group and tick its assignments.</div>'}
+                        </div>`;
+                }).join('');
+        }
+
+        function findRotation(id) {
+            return assignmentRotations.find(r => r.id === id);
+        }
+
+        function afterAssignmentRotationChange() {
+            renderAssignmentRotations();
+            renderRotationGroups();
+            sortAndRenderEmployees();
+            generateSchedule();
+        }
+
+        function addAssignmentRotation() {
+            const n = assignmentRotations.length + 1;
+            assignmentRotations.push({ id: newRotationId('ar_'), name: `Rotation ${n}`, subGroups: [
+                { id: newRotationId('as_'), name: 'Assignment group 1', roles: [] },
+                { id: newRotationId('as_'), name: 'Assignment group 2', roles: [] }
+            ] });
+            afterAssignmentRotationChange();
+        }
+
+        function renameAssignmentRotation(id, name) {
+            const rotation = findRotation(id);
+            if (rotation) rotation.name = String(name).trim().slice(0, 40) || rotation.name;
+            afterAssignmentRotationChange();
+        }
+
+        function removeAssignmentRotation(id) {
+            const rotation = findRotation(id);
+            if (!rotation) return;
+            const usedBy = rotationGroups.filter(g => g.assignmentRotation === id);
+            if (!confirm(`Remove the assignment rotation "${rotation.name}"?${usedBy.length > 0 ? ` ${usedBy.map(g => g.name).join(', ')} will no longer follow it.` : ''}`)) return;
+            usedBy.forEach(g => g.assignmentRotation = '');
+            assignmentRotations = assignmentRotations.filter(r => r !== rotation);
+            afterAssignmentRotationChange();
+        }
+
+        function addSubGroup(id) {
+            const rotation = findRotation(id);
+            if (!rotation) return;
+            rotation.subGroups.push({ id: newRotationId('as_'), name: `Assignment group ${rotation.subGroups.length + 1}`, roles: [] });
+            afterAssignmentRotationChange();
+        }
+
+        function updateSubGroup(id, subId, name) {
+            const sub = (findRotation(id) || { subGroups: [] }).subGroups.find(s => s.id === subId);
+            if (sub) sub.name = String(name).trim().slice(0, 40) || sub.name;
+            afterAssignmentRotationChange();
+        }
+
+        function toggleSubGroupRole(id, subId, roleId, on) {
+            const sub = (findRotation(id) || { subGroups: [] }).subGroups.find(s => s.id === subId);
+            if (!sub) return;
+            sub.roles = sub.roles.filter(r => r !== roleId).concat(on ? [roleId] : []);
+            afterAssignmentRotationChange();
+        }
+
+        function moveSubGroup(id, subId, delta) {
+            const rotation = findRotation(id);
+            if (!rotation) return;
+            const i = rotation.subGroups.findIndex(s => s.id === subId);
+            const j = i + delta;
+            if (i < 0 || j < 0 || j >= rotation.subGroups.length) return;
+            [rotation.subGroups[i], rotation.subGroups[j]] = [rotation.subGroups[j], rotation.subGroups[i]];
+            afterAssignmentRotationChange();
+        }
+
+        function removeSubGroup(id, subId) {
+            const rotation = findRotation(id);
+            if (!rotation) return;
+            const sub = rotation.subGroups.find(s => s.id === subId);
+            if (!sub || !confirm(`Remove the assignment group "${sub.name}" from ${rotation.name}?`)) return;
+            rotation.subGroups = rotation.subGroups.filter(s => s !== sub);
+            afterAssignmentRotationChange();
+        }
+
+        function setGroupAssignmentRotation(groupId, rotationId) {
+            const group = rotationGroups.find(g => g.id === groupId);
+            if (!group) return;
+            group.assignmentRotation = rotationId || '';
+            afterAssignmentRotationChange();
+        }
+
+        // Chooses this week's assignments again: assignments the scheduler picked are let go and picked anew. Ones a
+        // supervisor assigned for the week, and frozen ones, stay.
+        function replanThisWeek() {
+            if (!confirm('Choose this week\'s assignments again, using the assignment rotations as they are now?\n\nAssignments set for the week on a card, and frozen assignments, stay as they are.')) return;
+            employees.forEach(emp => {
+                if (emp.weekRole && !emp.weekDuty && !emp.frozen) releaseWeekRole(emp);
+            });
+            sortAndRenderEmployees();
+            generateSchedule();
+        }
+
+        // Puts a person in an assignment group of their rotation for the active week; they carry on from there
+        function setRotationSubGroup(empId, index) {
+            const emp = employees.find(e => e.id === empId);
+            const place = emp ? rotationPlace(emp, currentWeekNum) : null;
+            if (!place) return;
+            const n = place.rotation.subGroups.length;
+            emp.rotationSlot = ((parseInt(index) - (currentWeekNum - 1)) % n + n) % n;
+            sortAndRenderEmployees();
+            generateSchedule();
         }
 
         // After the groups change everyone is checked: a person whose group has gone is put in another of their title's
@@ -8621,6 +8876,7 @@
             rotationGroups.push({
                 ...model,
                 overrides: [],
+                assignmentRotation: '',
                 id: 'rg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 title: title,
                 name: `${title ? title + ' ' : ''}Group ${own.length + 1}`
@@ -12058,12 +12314,12 @@
         let changeCheckTimer = null;
         // Only what people set on a person is compared; the counts and plans the scheduler keeps for itself are not
         const CHANGE_PERSON_FIELDS = ['name', 'title', 'supervisory', 'breakGroup', 'typing', 'frozen', 'fixedCounter', 'publicNotes', 'privateNotes',
-            'secondaryRoles', 'outDays', 'weekDuty', 'plannedWeeks', 'partialOut', 'dayInfo', 'calAssign', 'timeOffSeries'];
+            'secondaryRoles', 'outDays', 'weekDuty', 'plannedWeeks', 'partialOut', 'dayInfo', 'calAssign', 'timeOffSeries', 'rotationSlot'];
         const CHANGE_FIELD_WORDS = { name: 'name', title: 'title', supervisory: 'supervisory', breakGroup: 'rotation group', typing: 'typing', frozen: 'frozen assignment',
             fixedCounter: 'fixed counter', publicNotes: 'public notes', privateNotes: 'private notes', secondaryRoles: 'secondary assignments' };
         const CHANGE_SETTING_WORDS = { typing: 'Typing quotas', maxAuxPerWeek: 'Fairness Assignment Limiter', lunchSwapRules: 'Assignment swaps', breakSchedules: 'Rotation groups',
             shiftHours: 'Rotation groups', rotationGroups: 'Rotation groups', roadTestHours: 'Road test hours', cdlTestHours: 'CDL road test hours',
-            transactionTimes: 'Transaction time limits', appointments: 'Appointment hours, groups and weights' };
+            transactionTimes: 'Transaction time limits', appointments: 'Appointment hours, groups and weights', assignmentRotations: 'Assignment rotations' };
 
         function changeSnapshot() {
             const hours = table => JSON.stringify(DAYS_MAP.map(d => dayBlocks(table[d.key])));
@@ -12175,6 +12431,13 @@
             else if (field === 'calAssign') datedChanges('assignment on the calendar', b, a);
             else if (field === 'weekDuty') out.push({ what: `${name}: assignment for this week set to ${a || 'automatic'}` });
             else if (field === 'timeOffSeries') out.push({ what: `${name}: repeating time off changed` });
+            else if (field === 'rotationSlot') {
+                // A first place given automatically is not a change anyone made
+                if (b === undefined) return out;
+                const person = employees.find(e => formatDisplayName(e.name) === name);
+                const place = person ? rotationPlace(person, currentWeekNum) : null;
+                out.push({ what: `${name}: moved to ${place ? `${place.sub.name} of ${place.rotation.name}` : 'another assignment group'} this week` });
+            }
             else if (field === 'breakGroup') out.push({ what: `${name}: rotation group ${groupName(b)} → ${groupName(a)}` });
             else if (typeof a === 'boolean' || typeof b === 'boolean') out.push({ what: `${name}: ${CHANGE_FIELD_WORDS[field] || field} ${a ? 'on' : 'off'}` });
             else if (Array.isArray(a) || Array.isArray(b)) out.push({ what: `${name}: ${CHANGE_FIELD_WORDS[field] || field} now ${(a || []).join(', ') || 'none'}` });
@@ -12240,6 +12503,10 @@
                     const show = v => (k === 'start' || k === 'end') ? (v ? formatClock(v) : 'none') : (v || 'none');
                     if ((b[k] || '') !== (a[k] || '')) add(`${label}: ${words} ${show(b[k])} → ${show(a[k])}`);
                 });
+                if ((b.assignmentRotation || '') !== (a.assignmentRotation || '')) {
+                    const rotationName = id => (findRotation(id) || {}).name || 'none';
+                    add(`${label}: assignment rotation ${rotationName(b.assignmentRotation)} → ${rotationName(a.assignmentRotation)}`);
+                }
                 const bo = {}, ao = {};
                 (b.overrides || []).forEach(o => bo[o.date] = o);
                 (a.overrides || []).forEach(o => ao[o.date] = o);
@@ -12815,6 +13082,7 @@
             lunchSwapRules = [];
             document.getElementById('cfg-max-aux-week').value = 5;
             rotationGroups = defaultRotationGroups();
+            assignmentRotations = [];
             syncRotationGroups();
             [roadTestHours, cdlTestHours, appointmentHours].forEach(table => DAYS_MAP.forEach(d => table[d.key] = { start: '', end: '' }));
             transactionTimes = { short: '', long: '', roadTestC: '', roadTestCDL: '' };
@@ -13110,7 +13378,7 @@
                     roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours,
                     transactionTimes: transactionTimes, appointmentGroups: appointmentGroups, shiftHours: shiftHours,
                     appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
-                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups
+                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups, assignmentRotations: assignmentRotations
                 });
                 // A sample swap: Information Desk and Class C/M trade places at 1:30 PM
                 lunchSwapRules = [{ id: 'test_swap_1', time: '13:30', sides: [['info'], ['classcm']] }];
@@ -13220,6 +13488,7 @@
                     if (saved.appointmentSplit) appointmentSplit = saved.appointmentSplit;
                     if (saved.appointmentPresets) appointmentPresets = saved.appointmentPresets;
                     if (saved.lunchSwapRules) lunchSwapRules = saved.lunchSwapRules;
+                    assignmentRotations = cleanAssignmentRotations(saved.assignmentRotations);
                     testModeSavedTimes = null;
                 }
                 if (testModeSavedInactive) {
