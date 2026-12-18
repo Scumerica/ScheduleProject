@@ -5,26 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SWIFT Sync</title>
     <style>
-        /* Calm slate and teal: soft backgrounds, strong text contrast, one quiet accent colour */
+        /* Light: Texas DPS navy and gold on soft grey-blue, a step darker than white to be easier on the eyes */
         :root {
-            --bg-color: #eef2f4;
-            --panel-bg: #fcfdfd;
-            --card-bg: #f5f8f9;
-            --summary-bg: #f0f4f6;
-            --summary-hover: #e4ecef;
-            --primary: #2c7a7b;
-            --primary-hover: #236465;
-            --border: #d7e0e4;
-            --text: #1f2f38;
-            --text-muted: #5b6e78;
-            --label-color: #415560;
-            --header-bg: #233a45;
-            --banner-bg: #1d313b;
-            --table-th-bg: #eef3f5;
-            --stat-tag-bg: #e1e9ec;
-            --stat-tag-text: #2e434d;
-            --input-bg: #ffffff;
+            --bg-color: #d9dfe7;
+            --panel-bg: #edf0f4;
+            --card-bg: #e4e9ef;
+            --summary-bg: #e0e6ed;
+            --summary-hover: #d2dae4;
+            --primary: #1d3f6e;
+            --primary-hover: #152f54;
+            --border: #c0cad6;
+            --text: #16202c;
+            --text-muted: #4a586a;
+            --label-color: #2f4059;
+            --header-bg: #0c2340;
+            --banner-bg: #0a1d36;
+            --table-th-bg: #dbe2ea;
+            --stat-tag-bg: #d0d9e4;
+            --stat-tag-text: #1f3048;
+            --input-bg: #f5f7fa;
+            --accent-rgb: 29, 63, 110;
+            --accent-deep-rgb: 12, 35, 64;
+            --gold: #c4a052;
         }
+        :root:not([data-theme="dark"]) #app-header-bar { border-bottom: 3px solid var(--gold); }
+        /* The header bar is dark in both themes, so the office name on it is always light */
+        #app-header-bar .office-name { color: #f2f5f9; }
+        #app-header-bar .office-region { color: #b9c4d2; }
 
         [data-theme="dark"] {
             --bg-color: #1a2125;
@@ -34,6 +41,9 @@
             --summary-hover: #334047;
             --primary: #4fa3a4;
             --primary-hover: #3f8f90;
+            --accent-rgb: 79, 163, 164;
+            --accent-deep-rgb: 44, 122, 123;
+            --gold: #4fa3a4;
             --border: #33414a;
             --text: #e3eaed;
             --text-muted: #98a9b1;
@@ -149,7 +159,7 @@
         }
         /* The category of the page on screen */
         .menu.nav-active .menu-toggle.nav-toggle {
-            background-color: rgba(79, 163, 164, 0.28);
+            background-color: rgba(var(--accent-rgb), 0.28);
             color: #ffffff;
             box-shadow: inset 0 -2px 0 #6cc3c4;
         }
@@ -178,8 +188,8 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: radial-gradient(circle at 20% 10%, rgba(79, 163, 164, 0.35), transparent 55%),
-                        radial-gradient(circle at 85% 90%, rgba(44, 122, 123, 0.3), transparent 50%),
+            background: radial-gradient(circle at 20% 10%, rgba(var(--accent-rgb), 0.35), transparent 55%),
+                        radial-gradient(circle at 85% 90%, rgba(var(--accent-deep-rgb), 0.3), transparent 50%),
                         rgba(18, 28, 33, 0.88);
             backdrop-filter: blur(3px);
         }
@@ -301,7 +311,7 @@
         }
         .setup-choice.featured {
             border-color: var(--primary);
-            background: linear-gradient(160deg, rgba(79, 163, 164, 0.14), transparent 70%), var(--card-bg);
+            background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.14), transparent 70%), var(--card-bg);
         }
         .setup-footer {
             display: flex;
@@ -519,7 +529,7 @@
             color: #ffffff;
         }
         .nav-cat.active {
-            background-color: rgba(79, 163, 164, 0.3);
+            background-color: rgba(var(--accent-rgb), 0.3);
             color: #ffffff;
             box-shadow: inset 0 -2px 0 #6cc3c4;
         }
@@ -618,7 +628,7 @@
             margin-bottom: 18px;
             padding: 22px 24px;
             border-radius: 14px;
-            background: linear-gradient(135deg, rgba(79, 163, 164, 0.22), rgba(44, 122, 123, 0.06));
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-deep-rgb), 0.06));
             border: 1px solid var(--border);
         }
         .cv-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 0 10px; font-size: 0.85rem; }
@@ -910,8 +920,8 @@
             animation: nav-flash 1.6s ease-out;
         }
         @keyframes nav-flash {
-            0% { box-shadow: 0 0 0 4px rgba(79, 163, 164, 0.7); }
-            100% { box-shadow: 0 0 0 4px rgba(79, 163, 164, 0); }
+            0% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.7); }
+            100% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0); }
         }
 
         /* Top bar drop-down menus */
@@ -1624,9 +1634,9 @@
         .gt-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid var(--border); }
         #settings-group-tabs .gt-tab { background: transparent; color: var(--text); border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0; padding: 6px 14px; margin: 0 0 -2px; text-align: left; box-shadow: none; }
         #settings-group-tabs .gt-tab span { display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: normal; }
-        #settings-group-tabs .gt-tab.active { background: var(--summary-bg); border: 2px solid #4fa3a4; border-bottom: 2px solid var(--summary-bg); }
+        #settings-group-tabs .gt-tab.active { background: var(--summary-bg); border: 2px solid var(--primary); border-bottom: 2px solid var(--summary-bg); }
         .gq-table input { width: 72px; margin: 0; }
-        .gq-table tr.gq-on td:first-child { box-shadow: inset 3px 0 0 #4fa3a4; }
+        .gq-table tr.gq-on td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
         .gq-short { color: #dc2626; font-weight: 600; }
         .role-total { font-size: 0.85rem; align-self: center; padding: 0 4px; }
         .role-total small { display: block; font-size: 0.72rem; color: var(--text-muted); }
@@ -2008,7 +2018,7 @@
             margin-bottom: 8px;
             padding: 8px 10px;
             border: 1px solid var(--border);
-            border-left: 4px solid #0d9488;
+            border-left: 4px solid var(--primary);
             border-radius: 6px;
             background-color: var(--panel-bg);
         }
@@ -2056,7 +2066,7 @@
             padding: 3px 4px;
         }
         .counter-card.counter-inactive { opacity: 0.6; }
-        .roster-status.priority-staff { background: #4fa3a4; color: #fff; }
+        .roster-status.priority-staff { background: var(--primary); color: #fff; }
         .counter-priority-toggle { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer; }
         .counter-card.counter-inactive .card-header { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(127, 127, 127, 0.12) 8px 16px); }
         .btn-secondary-dim { background-color: #64748b; }
@@ -2654,7 +2664,7 @@
             padding: 10px 20px;
             border-radius: 10px;
             font-size: 1rem;
-            box-shadow: 0 4px 14px rgba(44, 122, 123, 0.35);
+            box-shadow: 0 4px 14px rgba(var(--accent-deep-rgb), 0.35);
         }
         /* Add to Calendar pop-up */
         .cw-people {
@@ -2678,7 +2688,7 @@
         }
         .cw-person.on {
             border-color: var(--primary);
-            background-color: rgba(79, 163, 164, 0.12);
+            background-color: rgba(var(--accent-rgb), 0.12);
         }
         .cw-dates,
         .cw-times {
@@ -3214,8 +3224,11 @@
                     <button id="btn-export-daily" title="Download the selected day as a spreadsheet">Daily schedule (CSV)</button>
                     <button id="btn-export-weekly" title="Download Monday to Friday as a spreadsheet">Weekly schedule (CSV)</button>
                     <div class="menu-divider"></div>
+                    <button id="btn-storage-folder" title="The folder this computer uses for SWIFT Sync files: Save writes the schedule there, and backups and CSV exports are saved there instead of downloaded" onclick="chooseStorageFolder()">📁 Choose storage folder…</button>
+                    <button id="btn-storage-forget" title="Stop using the storage folder: saves stay in this browser and exports download" onclick="forgetStorageFolder()" hidden>Stop using storage folder</button>
+                    <div class="menu-divider"></div>
                     <button id="btn-run-setup" title="Go through the setup steps again">🚀 Run Initial Setup…</button>
-                    <button id="btn-test-mode" title="Load or remove the sample office">🧪 Test Mode</button>
+                    <button id="btn-test-mode" title="Load or remove the sample office" hidden>🧪 Test Mode</button>
                     <button id="btn-theme-toggle" title="Switch between the light and dark themes">🌙 Dark theme</button>
                 </div>
             </div>
@@ -3385,32 +3398,21 @@
 
             <div class="help-card settings-wide" data-scope="office" data-gtab="group">
                 <h2><span class="gt-name"></span>: assignments and quotas</h2>
-                $1Create assignments, set priority order, enter daily staffing needs, and define max rotation and break days.$2
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Enter daily staffing needs and define max rotation and break days.</small>
                 <div id="settings-group-quotas"></div>
             </div>
 
             <div class="help-card settings-wide" data-scope="office" data-gtab="group">
                 <h2><span class="gt-name"></span>: assignment swaps</h2>
-                $1Left and right sides swap spots at the set time. Anyone left out gets an assignment from a supervisor.$2
+                <small style="display: block; color: var(--text-muted); font-size: 0.8rem;">Left and right sides swap spots at the set time. Anyone left out gets an assignment from a supervisor.</small>
                 <div id="settings-lunch-swaps" style="margin-top: 8px;"></div>
                 <button onclick="addLunchSwapRule()" style="margin-top: 6px;">Add Swap</button>
-            </div>
-
-            <div class="help-card" data-scope="office">
-                <h2>Storage folder</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">The folder this computer uses for SWIFT Sync files. <strong>Save</strong> writes the schedule there, backups and CSV exports are saved there instead of to Downloads, and <strong>Open schedule</strong> and <strong>Import backup</strong> start there.</small>
-                <div id="settings-storage-folder"></div>
             </div>
 
 
             <div class="help-card settings-wide" data-scope="office">
                 <h2>Assignments</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    The office's assignments, shared by every rotation group. How many of each group work an assignment, and the group's Max Rotation and Break Rotation, are set on <strong>that group's tab</strong> at the top; Required here is the office's total. Secondary roles keep their quotas here.
-                </small>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    The list order is the role hierarchy: assignments higher up are staffed first when staff are short. Drag ⠿ to reorder and the <strong>&gt;</strong> / <strong>=</strong> button between two assignments to make them equal priority. Every assignment can be renamed (✎) and removed (✕). <strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station; a <em>no station</em> (non-typing) assignment gets only the assignment; <em>info desk</em> works the information desks. A station ticked for an assignment on Counter Cards always goes to whoever is on that assignment. <strong>Seats last</strong> seats a typing-station assignment after the typing staff.
-                </small>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Create assignments and set priority order</small>
                 <div id="office-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
                 <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
                     <span></span>
@@ -3864,7 +3866,7 @@
         <div class="ev-header">
             <div>
                 <div id="hp-title" class="ev-title"></div>
-                $1Each cell displays the primary assignment for that hour.$2
+                <div class="ev-subtitle">Each cell displays the primary assignment for that hour.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <select id="hp-week" style="width: auto;" title="Select week view"></select>
@@ -3906,7 +3908,7 @@
         <div class="ev-header">
             <div>
                 <div id="ap-title" class="ev-title"></div>
-                $1Projected Appointments, breaks, lunches, time-off and assignment swaps are taken into consideration.$2
+                <div class="ev-subtitle">Projected Appointments, breaks, lunches, time-off and assignment swaps are taken into consideration.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <select id="ap-week" style="width: auto;" title="Which week to show"></select>
@@ -8858,7 +8860,7 @@
                 </tr>`;
             return `${inGroup.length === 0 ? `<div class="oc-none" style="margin-bottom: 8px;">Nobody is in ${escapeHTML(g.name)} this week.</div>` : ''}
                 <table class="settings-table gq-table">
-                    <thead><tr><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Ticked for it in ${escapeHTML(g.name)} this week</th><th>Office total</th></tr></thead>
+                    <thead><tr><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th>Office total</th></tr></thead>
                     <tbody>${list.length === 0 ? '<tr><td colspan="6">No assignments yet: add them on the Office tab.</td></tr>' : rows}${typingRow}</tbody>
                 </table>`;
         }
@@ -9521,8 +9523,15 @@
             return H.map(v => v.toString(16).padStart(8, '0')).join('');
         }
 
+        // Test Mode is offered only in admin mode, or while it is on so it can be switched off
+        function refreshTestModeButton() {
+            const button = document.getElementById('btn-test-mode');
+            if (button) button.hidden = !document.body.classList.contains('admin-on') && !document.body.classList.contains('test-on');
+        }
+
         function applyAdminMode() {
             document.body.classList.toggle('admin-on', adminMode);
+            refreshTestModeButton();
             document.getElementById('admin-chip').hidden = !adminMode;
             if (!adminMode && settingsScope === 'admin') {
                 settingsScope = 'office';
@@ -12288,20 +12297,17 @@
             renderStorageFolder();
         }
 
+        // The menu shows the folder in use, with a way to stop using it
         async function renderStorageFolder() {
-            const box = document.getElementById('settings-storage-folder');
-            if (!box) return;
+            const choose = document.getElementById('btn-storage-folder');
+            const forget = document.getElementById('btn-storage-forget');
+            if (!choose || !forget) return;
             let dir = null;
             try { dir = await getDirHandle(); } catch (err) { dir = null; }
-            box.innerHTML = dir
-                ? `<div class="storage-folder">📁 <strong>${escapeHTML(dir.name)}</strong></div>
-                   <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-                       <button onclick="chooseStorageFolder()">Change Folder</button>
-                       <button class="setup-secondary" onclick="forgetStorageFolder()">Stop Using This Folder</button>
-                   </div>`
-                : `<div class="oc-none">No folder chosen. Saves stay in this browser, and exports download to your Downloads folder.</div>
-                   <button style="margin-top: 8px;" onclick="chooseStorageFolder()">Choose Folder</button>`;
+            choose.textContent = dir ? `📁 Storage folder: ${dir.name}…` : '📁 Choose storage folder…';
+            forget.hidden = !dir;
         }
+        renderStorageFolder();
 
         function downloadCSV(csvContent, filename) {
             saveOrDownload(csvContent, filename, 'text/csv;charset=utf-8;');
@@ -13352,6 +13358,10 @@
 
         /* TEST MODE */
         let testModeActive = false;
+        document.getElementById('btn-test-mode').addEventListener('click', () => setTimeout(() => {
+            document.body.classList.toggle('test-on', testModeActive);
+            refreshTestModeButton();
+        }, 0));
         let testModeSavedRoles = null;
         let testModeSavedCalendar = null;
         let testModeSavedLog = null;
