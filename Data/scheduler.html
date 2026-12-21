@@ -2646,8 +2646,8 @@
         }
         /* Viewing another date on the Office Schedule hides the live day */
         #win-schedule.viewing-date .window-body > :not(.schedule-controls):not(#schedule-date-view) { display: none !important; }
-        .sup-break-toggles { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: flex-end; font-size: 0.85rem; }
-        .sup-break-toggles label { display: inline-flex; gap: 5px; align-items: center; margin: 0; cursor: pointer; font-weight: normal; }
+        .group-break-toggles { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 0.85rem; }
+        .group-break-toggles label { display: inline-flex; gap: 5px; align-items: center; margin: 0; cursor: pointer; font-weight: normal; }
         .view-date-nav { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
         .view-date-nav button { padding: 6px 10px; }
         .view-date-nav input[type="date"] { width: auto; }
@@ -4150,12 +4150,6 @@
                         <button id="btn-advance-week" style="background-color: #10b981;">Advance Week</button>
                     </div>
                 </div>
-                <div class="sup-break-toggles" title="Show or hide each break time for supervisory staff on the schedules, prints and exports">
-                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Supervisory staff on the schedule:</span>
-                    <label><input type="checkbox" id="sup-show-am" checked onchange="setSupervisoryBreak('am', this.checked)"> AM break</label>
-                    <label><input type="checkbox" id="sup-show-lunch" checked onchange="setSupervisoryBreak('lunch', this.checked)"> Lunch</label>
-                    <label><input type="checkbox" id="sup-show-pm" checked onchange="setSupervisoryBreak('pm', this.checked)"> PM break</label>
-                </div>
             </div>
 
             <div id="schedule-date-view"></div>
@@ -4446,7 +4440,8 @@
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
                 pm: clockTo24(g.pm) ? g.pm : '3:00 PM',
                 overrides: cleanShiftOverrides(g.overrides),
-                ...(Number.isInteger(g.maxAuxPerWeek) ? { maxAuxPerWeek: Math.max(-1, g.maxAuxPerWeek) } : {})
+                ...(Number.isInteger(g.maxAuxPerWeek) ? { maxAuxPerWeek: Math.max(-1, g.maxAuxPerWeek) } : {}),
+                ...(g.hideBreaks && ['am', 'lunch', 'pm'].some(s => g.hideBreaks[s]) ? { hideBreaks: Object.fromEntries(['am', 'lunch', 'pm'].filter(s => g.hideBreaks[s]).map(s => [s, true])) } : {})
             }));
             // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
             groups.splice(0, groups.length, ...groups.filter(g => g.title !== null));
@@ -4807,23 +4802,20 @@
         // appointment figures, the counters and the work history.
         const SUPERVISORY_POSITION = 'Supervisory';
 
-        // Which of their break times supervisory staff have shown on the schedules; each is switched on its own
-        let supervisoryBreaks = { am: true, lunch: true, pm: true };
-
-        function breakShownFor(emp, slot) {
-            return !emp || !isSupervisory(emp) || supervisoryBreaks[slot] !== false;
+        // A rotation group can leave any of its AM break, lunch and PM break off the schedules (g.hideBreaks)
+        function breakShownFor(groupId, slot) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            return !(g && g.hideBreaks && g.hideBreaks[slot]);
         }
 
-        function setSupervisoryBreak(slot, shown) {
-            supervisoryBreaks = { ...supervisoryBreaks, [slot]: !!shown };
+        function setGroupBreakShown(groupId, slot, shown) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            if (!g) return;
+            const hide = { ...(g.hideBreaks || {}) };
+            if (shown) delete hide[slot]; else hide[slot] = true;
+            if (Object.keys(hide).length > 0) g.hideBreaks = hide; else delete g.hideBreaks;
+            renderGroupTab();
             generateSchedule();
-        }
-
-        function syncSupervisoryBreakToggles() {
-            ['am', 'lunch', 'pm'].forEach(slot => {
-                const box = document.getElementById('sup-show-' + slot);
-                if (box) box.checked = supervisoryBreaks[slot] !== false;
-            });
         }
         function isSupervisory(emp) {
             return !!(emp && emp.supervisory);
@@ -6398,7 +6390,6 @@
             });
             configState.typing = { ...typingConfig };
             configState.maxAuxPerWeek = getMaxAuxPerWeek();
-            configState.supervisoryBreaks = { ...supervisoryBreaks };
             configState.lunchSwapRules = lunchSwapRules;
             configState.breakSchedules = BREAK_SCHEDULES;
             configState.roadTestHours = roadTestHours;
@@ -6461,9 +6452,6 @@
                 typingConfig.groupRules = cleanGroupRules((data.config.typing || {}).groupRules);
                 if (!typingConfig.groupRules) delete typingConfig.groupRules;
 
-                const sb = data.config.supervisoryBreaks || {};
-                supervisoryBreaks = { am: sb.am !== false, lunch: sb.lunch !== false, pm: sb.pm !== false };
-                syncSupervisoryBreakToggles();
                 if (data.config.maxAuxPerWeek !== undefined) {
                     document.getElementById('cfg-max-aux-week').value = data.config.maxAuxPerWeek;
                 }
@@ -7626,11 +7614,11 @@
                     name: displayName,
                     pos: pos,
                     badgeClass: badgeClass,
-                    amText: breakInfo && breakShownFor(emp, 'am') ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
-                    lunchText: breakInfo && breakShownFor(emp, 'lunch') ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
-                    pmText: breakInfo && breakShownFor(emp, 'pm') ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
+                    amText: breakInfo && breakShownFor(grp, 'am') ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
+                    lunchText: breakInfo && breakShownFor(grp, 'lunch') ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
+                    pmText: breakInfo && breakShownFor(grp, 'pm') ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
                     // A hidden time sorts after the shown ones
-                    breakTimes: breakInfo ? Object.fromEntries(['am', 'lunch', 'pm'].map(slot => [slot, breakShownFor(emp, slot) ? timeToMinutes(breakInfo[slot]) : 24 * 60 + 1])) : null,
+                    breakTimes: breakInfo ? Object.fromEntries(['am', 'lunch', 'pm'].map(slot => [slot, breakShownFor(grp, slot) ? timeToMinutes(breakInfo[slot]) : 24 * 60 + 1])) : null,
                     // The notes of the counter they are at today go with them
                     publicNotes: joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes'), assignmentNoteText(pos, 'publicNotes')),
                     privateNotes: joinNotes(employeeNoteText(emp, 'privateNotes'), counterNoteText(counterOfPosition(pos), 'privateNotes'), assignmentNoteText(pos, 'privateNotes'))
@@ -9104,7 +9092,12 @@
                         </td>
                     </tr>
                     </tbody>
-                </table>`;
+                </table>
+                <div class="group-break-toggles" title="Untick a time to leave it off the schedules, prints and exports for this group's people">
+                    <span class="ag-caption">Show on the schedule:</span>
+                    ${[['am', 'AM break'], ['lunch', 'Lunch'], ['pm', 'PM break']].map(([slot, words]) =>
+                        `<label><input type="checkbox" ${breakShownFor(g.id, slot) ? 'checked' : ''} onchange="setGroupBreakShown('${g.id}', '${slot}', this.checked)"> ${words}</label>`).join('')}
+                </div>`;
         }
 
         function groupQuotasHTML(g) {
@@ -12131,7 +12124,7 @@
                 : `Week of ${formatWeekRange(firstShown, true)}: your main assignment and rotation group, with notes on any changes.`;
 
             document.getElementById('ev-groups').innerHTML = rotationGroups
-                .map(g => `<span class="fw-chip"><strong>${escapeHTML(g.name)}</strong>${g.title ? ` (${escapeHTML(titleGroupName(g.title))})` : ''} · AM break ${g.am} · Lunch ${g.lunch} · PM break ${g.pm}</span>`)
+                .map(g => `<span class="fw-chip"><strong>${escapeHTML(g.name)}</strong>${g.title ? ` (${escapeHTML(titleGroupName(g.title))})` : ''}${[['am', 'AM break'], ['lunch', 'Lunch'], ['pm', 'PM break']].filter(([s]) => breakShownFor(g.id, s)).map(([s, words]) => ` · ${words} ${g[s]}`).join('')}</span>`)
                 .join('');
 
             const query = document.getElementById('ev-search').value.trim().toLowerCase();
@@ -12797,9 +12790,9 @@
                     displayName,
                     displayPosition(pos),
                     lunchSwapStepsText(lunchSwaps[emp.id], step => `${displayPosition(step.position)} (swap with ${step.partnerName})`),
-                    breakInfo && breakShownFor(emp, 'am') ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
-                    breakInfo && breakShownFor(emp, 'lunch') ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
-                    breakInfo && breakShownFor(emp, 'pm') ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
+                    breakInfo && breakShownFor(grp, 'am') ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
+                    breakInfo && breakShownFor(grp, 'lunch') ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
+                    breakInfo && breakShownFor(grp, 'pm') ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
                     joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes'), assignmentNoteText(pos, 'publicNotes'))
                 ]);
             });
@@ -12878,7 +12871,7 @@
             'secondaryRoles', 'outDays', 'weekDuty', 'plannedWeeks', 'partialOut', 'dayInfo', 'calAssign', 'timeOffSeries'];
         const CHANGE_FIELD_WORDS = { name: 'name', title: 'title', supervisory: 'supervisory', breakGroup: 'rotation group', typing: 'typing', frozen: 'frozen assignment',
             fixedCounter: 'fixed counter', publicNotes: 'public notes', privateNotes: 'private notes', secondaryRoles: 'secondary assignments' };
-        const CHANGE_SETTING_WORDS = { supervisoryBreaks: 'Supervisory break times shown on the schedule', typing: 'Typing quotas', maxAuxPerWeek: 'Fairness Assignment Limiter', lunchSwapRules: 'Assignment swaps', breakSchedules: 'Rotation groups',
+        const CHANGE_SETTING_WORDS = { typing: 'Typing quotas', maxAuxPerWeek: 'Fairness Assignment Limiter', lunchSwapRules: 'Assignment swaps', breakSchedules: 'Rotation groups',
             shiftHours: 'Rotation groups', rotationGroups: 'Rotation groups', roadTestHours: 'Road test hours', cdlTestHours: 'CDL road test hours',
             transactionTimes: 'Transaction time limits', appointments: 'Appointment hours, groups and weights' };
 
@@ -13086,6 +13079,9 @@
                 if (!a) return add(`${label} removed`);
                 if (b.name !== a.name) add(`Rotation group ${b.name} renamed ${a.name}`);
                 if (b.rotating !== a.rotating) add(`${label}: now ${a.rotating ? 'rotating' : 'static'}`);
+                [['am', 'AM break'], ['lunch', 'lunch'], ['pm', 'PM break']].forEach(([s, words]) => {
+                    if (!!(b.hideBreaks || {})[s] !== !!(a.hideBreaks || {})[s]) add(`${label}: ${words} ${(a.hideBreaks || {})[s] ? 'hidden on' : 'shown on'} the schedule`);
+                });
                 if (b.maxAuxPerWeek !== a.maxAuxPerWeek) add(`${label}: Fairness Assignment Limiter ${a.maxAuxPerWeek === undefined ? 'back to the office default' : (a.maxAuxPerWeek === -1 ? 'set to no limit' : `set to ${a.maxAuxPerWeek}`)}`);
                 [['start', 'shift start'], ['am', 'AM break'], ['lunch', 'lunch'], ['pm', 'PM break'], ['end', 'shift end']].forEach(([k, words]) => {
                     const show = v => (k === 'start' || k === 'end') ? (v ? formatClock(v) : 'none') : (v || 'none');
@@ -13668,8 +13664,6 @@
             stateHistoryStack = [];
             lunchSwapRules = [];
             document.getElementById('cfg-max-aux-week').value = 5;
-            supervisoryBreaks = { am: true, lunch: true, pm: true };
-            syncSupervisoryBreakToggles();
             rotationGroups = defaultRotationGroups();
             syncRotationGroups();
             [roadTestHours, cdlTestHours, appointmentHours].forEach(table => DAYS_MAP.forEach(d => table[d.key] = { start: '', end: '' }));
@@ -13972,7 +13966,7 @@
                     roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours,
                     transactionTimes: transactionTimes, appointmentGroups: appointmentGroups, shiftHours: shiftHours,
                     appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
-                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups, supervisoryBreaks: supervisoryBreaks
+                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups
                 });
                 // A sample swap: Information Desk and Class C/M trade places at 1:30 PM
                 lunchSwapRules = [{ id: 'test_swap_1', time: '13:30', sides: [['info'], ['classcm']] }];
@@ -14082,7 +14076,6 @@
                     if (saved.appointmentSplit) appointmentSplit = saved.appointmentSplit;
                     if (saved.appointmentPresets) appointmentPresets = saved.appointmentPresets;
                     if (saved.lunchSwapRules) lunchSwapRules = saved.lunchSwapRules;
-                    if (saved.supervisoryBreaks) { supervisoryBreaks = saved.supervisoryBreaks; syncSupervisoryBreakToggles(); }
                     testModeSavedTimes = null;
                 }
                 if (testModeSavedInactive) {
