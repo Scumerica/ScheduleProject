@@ -253,6 +253,8 @@
         .setup-fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
         .setup-wizard { position: relative; width: 180px; height: 180px; image-rendering: pixelated; }
         .setup-hours input[type="time"] { width: 100%; min-width: 120px; }
+        .setup-blocks .hour-block input[type="time"] { width: 128px; min-width: 0; }
+        .setup-blocks .hour-blocks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .setup-shifts th, .setup-shifts td { padding-left: 4px; padding-right: 4px; }
         .setup-shifts input[type="time"] { width: 100%; min-width: 0; padding-left: 4px; padding-right: 2px; }
         .setup-shifts input[type="text"] { width: 100%; min-width: 120px; }
@@ -1722,6 +1724,8 @@
             background-color: rgba(139, 92, 246, 0.2);
             font-weight: 600;
         }
+        .badge.called-out { background-color: rgba(220, 38, 38, 0.16); color: #b91c1c; }
+        body.dark-theme .badge.called-out, [data-theme="dark"] .badge.called-out { color: #fca5a5; }
         .badge.alt-task {
             background-color: rgba(139, 92, 246, 0.2);
             color: #6d28d9;
@@ -2156,6 +2160,7 @@
             margin-bottom: 6px;
             font-size: 0.85rem;
         }
+        .swap-partners { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
         .swap-sides {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
@@ -2639,6 +2644,21 @@
         .oc-alt {
             background-color: rgba(139, 92, 246, 0.22);
         }
+        /* Viewing another date on the Office Schedule hides the live day */
+        #win-schedule.viewing-date .window-body > :not(.schedule-controls):not(#schedule-date-view) { display: none !important; }
+        .sup-break-toggles { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: flex-end; font-size: 0.85rem; }
+        .sup-break-toggles label { display: inline-flex; gap: 5px; align-items: center; margin: 0; cursor: pointer; font-weight: normal; }
+        .view-date-nav { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+        .view-date-nav button { padding: 6px 10px; }
+        .view-date-nav input[type="date"] { width: auto; }
+        .sv-banner { background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.4); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.9rem; }
+        .oc-callout {
+            background-color: rgba(220, 38, 38, 0.24);
+        }
+        .oc-add-open.oc-callout-open {
+            background-color: #b91c1c;
+            margin-right: 6px;
+        }
         .oc-assign {
             background-color: rgba(13, 148, 136, 0.24);
         }
@@ -2773,6 +2793,9 @@
         }
         .time-off-pill.alt {
             background-color: rgba(139, 92, 246, 0.22);
+        }
+        .time-off-pill.callout {
+            background-color: rgba(220, 38, 38, 0.24);
         }
         .time-off-none {
             color: var(--text-muted);
@@ -3359,6 +3382,12 @@
             </div>
             <div class="ev-controls ev-no-print">
                 <input type="text" id="ev-search" placeholder="Search...">
+                <span class="view-date-nav" title="The first week shown">
+                    <button type="button" class="vw-prev" style="background-color: #64748b;" title="One week earlier">◀</button>
+                    <input type="date" class="vw-date" title="Show the weeks starting with the week of this date">
+                    <button type="button" class="vw-next" style="background-color: #64748b;" title="One week later">▶</button>
+                    <button type="button" class="vw-today" hidden title="Back to this week">This week</button>
+                </span>
                 <select id="ev-weeks" title="Change week view" style="width: auto;"></select>
                 <button id="ev-print" style="background-color: #059669;">Print</button>
                 <button id="ev-close" style="background-color: #475569;">Office Schedule</button>
@@ -3390,6 +3419,11 @@
         <div class="settings-grid">
             <!-- ===== Office settings: the Office tab, then a tab for each rotation group ===== -->
             <div id="settings-group-tabs" class="gt-tabs" role="tablist" aria-label="Office or rotation group"></div>
+
+            <div class="help-card" data-scope="admin" data-gtab="group">
+                <h2><span class="gt-name"></span>: Fairness Assignment Limiter</h2>
+                <div id="settings-group-limiter"></div>
+            </div>
 
             <div class="help-card settings-wide" data-scope="office" data-gtab="group">
                 <h2><span class="gt-name"></span>: shift hours, breaks and lunch</h2>
@@ -3449,7 +3483,7 @@
                 <h2>Fairness Assignment Limiter</h2>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <label for="cfg-max-aux-week" style="flex: 1; margin-bottom: 0;">
-                        <strong>Fairness Assignment Limiter</strong> (days per 2 weeks)
+                        <strong>Fairness Assignment Limiter</strong> (days per 2 weeks, office default)
                         <small style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: normal;">Most days one person can work any special assignment (everything except Typing) in 10 work days. 5 = no assignment two weeks in a row. -1 = no limit.</small>
                     </label>
                     <input type="number" id="cfg-max-aux-week" value="5" min="-1" style="width: 80px;">
@@ -3463,7 +3497,7 @@
             </div>
 
             <div class="help-card" data-scope="office">
-                <h2>Road test hours</h2>
+                <h2>Class C/M road test hours</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">When road tests take place on each day at this office. Appointments are only booked inside the blocks you set. To close part of the day, use two blocks: for example 9:00 AM–3:00 PM and 5:00 PM–9:40 PM means no road tests from 3:00 to 5:00 PM. Leave a day blank if none are given.</small>
                 <table class="settings-table">
                     <thead><tr><th>Day</th><th>Open hours (appointments only inside these blocks; none in the gaps between them)</th></tr></thead>
@@ -3554,6 +3588,26 @@
     </div>
 
     <!-- Override dialog: set one person's assignment for a day or a week -->
+    <div id="add-group-dialog" class="modal-backdrop" hidden onclick="if (event.target === this) closeAddRotationGroup()"
+        onkeydown="if (event.key === 'Escape') closeAddRotationGroup(); if (event.key === 'Enter' && event.target.tagName === 'INPUT') { event.preventDefault(); submitAddRotationGroup(); }">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="arg-heading">
+            <div id="arg-heading" class="oc-heading" style="font-size: 1.1rem;">Add Rotation Group</div>
+            <div class="form-group">
+                <label for="arg-name">Name</label>
+                <input type="text" id="arg-name" maxlength="30" placeholder="e.g. Group D">
+            </div>
+            <div class="form-group">
+                <label for="arg-title">For title (optional)</label>
+                <input type="text" id="arg-title" maxlength="30" list="title-suggestions" placeholder="Everyone">
+            </div>
+            <div id="arg-error" class="swap-no-time" style="margin-bottom: 8px;"></div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" style="flex: 1;" onclick="submitAddRotationGroup()">Submit</button>
+                <button type="button" style="background-color: #475569;" onclick="closeAddRotationGroup()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <div id="override-dialog" class="modal-backdrop" hidden>
         <div class="modal-box">
             <div id="ov-title" class="oc-heading" style="font-size: 1.1rem;"></div>
@@ -3782,6 +3836,7 @@
             </div>
             <div class="ev-controls">
                 <button id="oc-close" style="background-color: #475569;">Office Schedule</button>
+                <button id="oc-callout-open" class="oc-add-open oc-callout-open" title="Record who called out, for the schedule's day or another date">📞 Called out</button>
                 <button id="oc-add-open" class="oc-add-open" title="Add office closures, staff time off or a secondary assignment">＋ Add to Calendar</button>
             </div>
         </div>
@@ -3840,6 +3895,12 @@
             </div>
             <div class="ev-controls ev-no-print">
                 <input type="text" id="fw-search" placeholder="Find a name...">
+                <span class="view-date-nav" title="The first week shown">
+                    <button type="button" class="vw-prev" style="background-color: #64748b;" title="One week earlier">◀</button>
+                    <input type="date" class="vw-date" title="Show the weeks starting with the week of this date">
+                    <button type="button" class="vw-next" style="background-color: #64748b;" title="One week later">▶</button>
+                    <button type="button" class="vw-today" hidden title="Back to this week">This week</button>
+                </span>
                 <button id="fw-print" style="background-color: #059669;">Print</button>
                 <button id="fw-close" style="background-color: #475569;">Office Schedule</button>
             </div>
@@ -4034,6 +4095,14 @@
             </details>
 
             <details open>
+                <summary id="summary-assignment-notes">Assignment Notes</summary>
+                <div class="collapsible-content">
+                    <div class="counter-seats-note" style="margin-bottom: 8px;">One card for each assignment other than Typing and Info Desk. Its notes go with whoever works that assignment: public notes are published on the schedules and exports, private notes show only on the Office Schedule.</div>
+                    <div id="assignment-note-list"></div>
+                </div>
+            </details>
+
+            <details open>
                 <summary id="summary-counter-config">Counter Seating (who can sit where): 0</summary>
                 <div class="collapsible-content">
                     <div id="counter-list"></div>
@@ -4049,7 +4118,16 @@
         </div>
         <div class="window-body">
             <!-- Schedule Controls Panel -->
-            <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div class="schedule-controls" style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">View date</span>
+                    <span class="view-date-nav">
+                        <button type="button" id="schedule-view-prev" style="background-color: #64748b;" title="The work day before">◀</button>
+                        <input type="date" id="schedule-view-date" title="Look at the schedule for any date: past days come from the record, later days are a forecast">
+                        <button type="button" id="schedule-view-next" style="background-color: #64748b;" title="The next work day">▶</button>
+                        <button type="button" id="schedule-view-today" hidden title="Back to the schedule you are working on">Back to the current schedule</button>
+                    </span>
+                </div>
                 <div style="display: flex; gap: 8px;">
                     <select id="schedule-day" style="flex: 1; padding: 8px 10px; font-size: 0.9rem; font-weight: 600;">
                         <option value="mon">Monday</option>
@@ -4072,8 +4150,15 @@
                         <button id="btn-advance-week" style="background-color: #10b981;">Advance Week</button>
                     </div>
                 </div>
+                <div class="sup-break-toggles" title="Show or hide each break time for supervisory staff on the schedules, prints and exports">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Supervisory staff on the schedule:</span>
+                    <label><input type="checkbox" id="sup-show-am" checked onchange="setSupervisoryBreak('am', this.checked)"> AM break</label>
+                    <label><input type="checkbox" id="sup-show-lunch" checked onchange="setSupervisoryBreak('lunch', this.checked)"> Lunch</label>
+                    <label><input type="checkbox" id="sup-show-pm" checked onchange="setSupervisoryBreak('pm', this.checked)"> PM break</label>
+                </div>
             </div>
 
+            <div id="schedule-date-view"></div>
             <div id="day-notices"></div>
             <div id="diagnostic-panel"></div>
 
@@ -4360,7 +4445,8 @@
                 am: clockTo24(g.am) ? g.am : '9:00 AM',
                 lunch: clockTo24(g.lunch) ? g.lunch : '12:00 PM',
                 pm: clockTo24(g.pm) ? g.pm : '3:00 PM',
-                overrides: cleanShiftOverrides(g.overrides)
+                overrides: cleanShiftOverrides(g.overrides),
+                ...(Number.isInteger(g.maxAuxPerWeek) ? { maxAuxPerWeek: Math.max(-1, g.maxAuxPerWeek) } : {})
             }));
             // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
             groups.splice(0, groups.length, ...groups.filter(g => g.title !== null));
@@ -4653,10 +4739,9 @@
 
         // ---- Titles: group people on the schedules, in title order, with anyone without one last ----
         // A title can be any text. The standard titles come first, most senior first; any others follow A to Z.
-        // Files from before these titles kept "LPS", which is read as LPS I.
         const EMPLOYEE_TITLES = ['Supervisor', 'LPS IIII', 'LPS III', 'LPS II', 'LPS I'];
         const TITLE_GROUP_NAMES = { 'Supervisor': 'Supervisors', '': 'No title' };
-        const LEGACY_TITLES = { 'LPS': 'LPS I' };
+        const LEGACY_TITLES = {};
         const TITLE_MAX = 30;
 
         function titleOf(emp) {
@@ -4697,6 +4782,15 @@
             return [...titles].sort(compareTitles);
         }
 
+        // The titles the office's people actually have (or that a rotation group is kept for), in order:
+        // the rotation group sections list only these, not every standard title
+        function titlesInUse() {
+            const titles = new Set();
+            employees.forEach(e => { if (titleOf(e)) titles.add(titleOf(e)); });
+            rotationGroups.forEach(g => { if (g.title) titles.add(g.title); });
+            return [...titles].sort(compareTitles);
+        }
+
         // The suggestions a title box offers as it is typed in
         function refreshTitleSuggestions(extra = []) {
             let list = document.getElementById('title-suggestions');
@@ -4712,6 +4806,25 @@
         // no assignment, station, swap or secondary role, and they are left out of every other view, the
         // appointment figures, the counters and the work history.
         const SUPERVISORY_POSITION = 'Supervisory';
+
+        // Which of their break times supervisory staff have shown on the schedules; each is switched on its own
+        let supervisoryBreaks = { am: true, lunch: true, pm: true };
+
+        function breakShownFor(emp, slot) {
+            return !emp || !isSupervisory(emp) || supervisoryBreaks[slot] !== false;
+        }
+
+        function setSupervisoryBreak(slot, shown) {
+            supervisoryBreaks = { ...supervisoryBreaks, [slot]: !!shown };
+            generateSchedule();
+        }
+
+        function syncSupervisoryBreakToggles() {
+            ['am', 'lunch', 'pm'].forEach(slot => {
+                const box = document.getElementById('sup-show-' + slot);
+                if (box) box.checked = supervisoryBreaks[slot] !== false;
+            });
+        }
         function isSupervisory(emp) {
             return !!(emp && emp.supervisory);
         }
@@ -5055,8 +5168,8 @@
                     // Alt tasks show their task in violet; time off stays pink
                     const info = absenceSpec((emp.dayInfo || {})[date]);
                     const tip = spec => 'Change on the office calendar.';
-                    if (planOut[d.key]) return `<span class="time-off-pill${info.type === 'alt' ? ' alt' : ''}" title="${escapeHTML(formatLongDate(date) + ': ' + tip(info))}">${d.label} · ${info.type === 'alt' ? escapeHTML(info.task || 'Secondary Assignment') : 'Out'}</span>`;
-                    return partialOutOf(emp, date).map(off => `<span class="time-off-pill part${absenceSpec(off).type === 'alt' ? ' alt' : ''}" title="${escapeHTML(`${formatLongDate(date)} ${formatClock(off.start)}–${formatClock(off.end)}: ${tip(off)}`)}">${d.label} · ${formatClock(off.start)}–${formatClock(off.end)}${absenceSpec(off).type === 'alt' ? ' ' + escapeHTML(off.task || 'Secondary Assignment') : ''}</span>`).join('');
+                    if (planOut[d.key]) return `<span class="time-off-pill${info.type !== 'off' ? ' ' + info.type : ''}" title="${escapeHTML(formatLongDate(date) + ': ' + tip(info))}">${d.label} · ${info.type === 'alt' ? escapeHTML(info.task || 'Secondary Assignment') : 'Out'}</span>`;
+                    return partialOutOf(emp, date).map(off => `<span class="time-off-pill part${absenceSpec(off).type !== 'off' ? ' ' + absenceSpec(off).type : ''}" title="${escapeHTML(`${formatLongDate(date)} ${formatClock(off.start)}–${formatClock(off.end)}: ${tip(off)}`)}">${d.label} · ${formatClock(off.start)}–${formatClock(off.end)}${absenceSpec(off).type === 'alt' ? ' ' + escapeHTML(off.task || 'Secondary Assignment') : ''}</span>`).join('');
                 }).filter(Boolean);
                 // The calendar opens on the first day off that week, or on the week's Monday
                 const firstOffIdx = DAYS_MAP.findIndex((d, i) => planOut[d.key] || partialOutOf(emp, addDaysISO(planWeekStart, i)).length > 0);
@@ -5451,6 +5564,54 @@
             return note ? `Counter note (${counterName(cntr)}): ${note}` : '';
         }
 
+        // An assignment (other than Typing and Info Desk) can carry notes too, which go with whoever works it that day:
+        // "Assignment note (CDL Examiner): Bring the CDL keys". '' when there is none.
+        function assignmentNoteRoles() {
+            return primaryRoles().filter(r => !r.infoDesk);
+        }
+
+        function assignmentNoteText(pos, kind) {
+            const roleName = getPositionRole(pos);
+            const role = roleName ? assignmentNoteRoles().find(r => r.name === roleName) : null;
+            const note = role ? String(role[kind] || '').trim() : '';
+            return note ? `Assignment note (${role.label}): ${note}` : '';
+        }
+
+        function updateAssignmentNote(roleId, kind, value) {
+            const role = roles.find(r => r.id === roleId);
+            if (!role || !['publicNotes', 'privateNotes'].includes(kind)) return;
+            role[kind] = String(value).trim();
+            renderAssignmentNotes();
+            generateSchedule();
+        }
+
+        function renderAssignmentNotes() {
+            const listEl = document.getElementById('assignment-note-list');
+            if (!listEl) return;
+            const openIds = new Set([...listEl.querySelectorAll('.counter-card[open]')].map(card => card.dataset.roleId));
+            const list = assignmentNoteRoles();
+            document.getElementById('summary-assignment-notes').textContent = `Assignment Notes: ${list.length}`;
+            listEl.innerHTML = list.length === 0 ? '<div class="counter-seats-note">No assignments yet besides Typing and Info Desk.</div>' : list.map(role => {
+                const preview = [role.publicNotes ? 'Public note' : '', role.privateNotes ? 'Private note' : ''].filter(Boolean).join(' · ') || 'No notes';
+                return `
+                <details class="counter-card" data-role-id="${role.id}" ${openIds.has(role.id) ? 'open' : ''}>
+                    <summary class="card-header">
+                        <div><strong>${escapeHTML(role.label)}</strong> <span class="counter-seats-note" style="display: inline;">${escapeHTML(preview)}</span></div>
+                    </summary>
+                    <div class="card-body">
+                        <div class="form-group" style="margin-bottom: 6px;">
+                            <label style="font-size: 0.75rem; color: #0284c7;">Public Notes (published with whoever works ${escapeHTML(role.label)}):</label>
+                            <input type="text" placeholder="Public assignment note..." value="${escapeHTML(role.publicNotes || '')}" onchange="updateAssignmentNote('${role.id}', 'publicNotes', this.value)">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 4px;">
+                            <label style="font-size: 0.75rem; color: #b45309;">Private Notes (Office Schedule only, never published):</label>
+                            <input type="text" placeholder="Private assignment note..." value="${escapeHTML(role.privateNotes || '')}" onchange="updateAssignmentNote('${role.id}', 'privateNotes', this.value)">
+                        </div>
+                    </div>
+                </details>`;
+            }).join('');
+        }
+
         function employeeNoteText(emp, kind) {
             const note = emp ? String(emp[kind] || '').trim() : '';
             return note ? `Employee note: ${note}` : '';
@@ -5612,6 +5773,7 @@
                 listEl.appendChild(card);
             });
 
+            renderAssignmentNotes();
             if (scrollBox) scrollBox.scrollTop = scrollTop;
         }
 
@@ -6236,6 +6398,7 @@
             });
             configState.typing = { ...typingConfig };
             configState.maxAuxPerWeek = getMaxAuxPerWeek();
+            configState.supervisoryBreaks = { ...supervisoryBreaks };
             configState.lunchSwapRules = lunchSwapRules;
             configState.breakSchedules = BREAK_SCHEDULES;
             configState.roadTestHours = roadTestHours;
@@ -6272,6 +6435,7 @@
                         enabled: r.enabled !== false, noStation: !!r.noStation, infoDesk: r.infoDesk === undefined ? r.id === 'info' : !!r.infoDesk,
                         seatsLast: r.seatsLast === undefined ? ['cdl', 'classcm', 'banker'].includes(r.id) : !!r.seatsLast,
                         groupRules: cleanGroupRules(r.groupRules),
+                        publicNotes: String(r.publicNotes || ''), privateNotes: String(r.privateNotes || ''),
                         useGroups: !!r.useGroups,
                         groupNeeds: r.groupNeeds && typeof r.groupNeeds === 'object' ? Object.fromEntries(Object.entries(r.groupNeeds).map(([g, n]) => [String(g), n === 'rest' ? 'rest' : Math.max(0, parseInt(n) || 0)])) : {}
                     }));
@@ -6297,6 +6461,9 @@
                 typingConfig.groupRules = cleanGroupRules((data.config.typing || {}).groupRules);
                 if (!typingConfig.groupRules) delete typingConfig.groupRules;
 
+                const sb = data.config.supervisoryBreaks || {};
+                supervisoryBreaks = { am: sb.am !== false, lunch: sb.lunch !== false, pm: sb.pm !== false };
+                syncSupervisoryBreakToggles();
                 if (data.config.maxAuxPerWeek !== undefined) {
                     document.getElementById('cfg-max-aux-week').value = data.config.maxAuxPerWeek;
                 }
@@ -6473,8 +6640,15 @@
             return (emp.recentAux || []).reduce((sum, v) => sum + v, 0);
         }
 
+        // The limit for a person: their rotation group's own, or the office default
+        function dutyLimitFor(emp) {
+            const groups = groupsForTitle(titleOf(emp));
+            const g = groups.find(x => x.id === emp.breakGroup) || groups[0];
+            return g && Number.isInteger(g.maxAuxPerWeek) ? g.maxAuxPerWeek : getMaxAuxPerWeek();
+        }
+
         function isUnderDutyLimit(emp) {
-            const maxAux = getMaxAuxPerWeek();
+            const maxAux = dutyLimitFor(emp);
             return maxAux === -1 || getRecentAuxCount(emp) < maxAux;
         }
 
@@ -7119,7 +7293,8 @@
         // ==========================================
         // AFTER-LUNCH SWAPS (sets of positions set up on the Settings page)
         // ==========================================
-        // lunchSwapRules = [{ id, group, time, sides: [[position ids], [position ids]] }], position ids being role ids
+        // lunchSwapRules = [{ id, group, time, sides: [[position ids], [position ids]], partnerGroups? }], position ids being role ids.
+        // partnerGroups: the rotation groups the other side's people may come from; left out, any group.
         // or 'typing'; group is the rotation group whose people are on the first side (the other side can be anyone)
         // or 'typing'. Anyone working a position on one side of a set trades places, one for one, with someone
         // on the other side: at its time ('HH:MM'), or when each person's lunch ends if time is ''. There are
@@ -7148,6 +7323,7 @@
                 id: rule.id || newAppointmentId(),
                 time: /^\d{2}:\d{2}$/.test(rule.time || '') ? rule.time : '',
                 ...(rule.group ? { group: String(rule.group) } : {}),
+                ...(Array.isArray(rule.partnerGroups) ? { partnerGroups: rule.partnerGroups.map(String) } : {}),
                 sides: rule.sides.map(side => (Array.isArray(side) ? side : []).map(String))
             }));
         }
@@ -7218,7 +7394,7 @@
                         .sort((a, b) => stationOf(a) - stationOf(b));
                     // The swap's own group is on the first side; the other side can be anyone, their own group first
                     const left = staffOn(sides[0]).filter(emp => !rule.group || getEmployeeActiveGroup(emp, weekNum) === rule.group);
-                    const right = staffOn(sides[1]).filter(emp => !left.includes(emp));
+                    const right = staffOn(sides[1]).filter(emp => !left.includes(emp) && swapPartnerAllowed(rule, getEmployeeActiveGroup(emp, weekNum)));
                     // Only the swap's own group is told when they have no partner: the other side is whoever is free
                     (rule.group ? left : left.concat(right)).forEach(emp => inASet.add(emp.id));
                     const canPair = (a, b) => qualifiedFor(a, positionOf(b)) && qualifiedFor(b, positionOf(a));
@@ -7273,7 +7449,7 @@
             const group = rotationGroups.find(g => g.id === settingsGroupTab);
             if (!box) return;
             box.innerHTML = !group ? '' : lunchSwapEditorHTML(lunchSwapRules.filter(rule => rule.group === group.id), lunchSwapChoices(),
-                { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule', groupName: group.name });
+                { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule', partners: 'toggleSwapPartnerGroup', groupName: group.name });
         }
 
         // The swap list, for Settings and for setup. choices: the assignments a side can hold. handlers: the names of
@@ -7290,7 +7466,7 @@
                     const sides = rule.sides.map(side => side.filter(id => valid.has(id)));
                     const sideHTML = s => `
                         <div class="swap-side">
-                            <div class="ag-caption">${s === 0 ? (handlers.groupName ? `${escapeHTML(handlers.groupName)} people on these` : 'These assignments') : (handlers.groupName ? `swap with anyone on these (${escapeHTML(handlers.groupName)} first)` : 'swap with these')}</div>
+                            <div class="ag-caption">${s === 0 ? (handlers.groupName ? `${escapeHTML(handlers.groupName)} people on these` : 'These assignments') : (handlers.groupName ? `swap with people on these from the groups ticked below (${escapeHTML(handlers.groupName)} first)` : 'swap with these')}</div>
                             ${choices.map(c => {
                                 const onOther = sides[1 - s].includes(c.id);
                                 return `<label class="ag-chip${onOther ? ' swap-chip-off' : ''}" ${onOther ? 'title="Already on the other side"' : ''}><input type="checkbox" ${sides[s].includes(c.id) ? 'checked' : ''} ${onOther ? 'disabled' : ''} onchange="${handlers.toggle}('${rule.id}', ${s}, '${c.id}', this.checked)"> ${escapeHTML(c.label)}</label>`;
@@ -7307,8 +7483,34 @@
                                 <button class="ag-icon ag-remove" title="Remove this swap" onclick="${handlers.remove}('${rule.id}')">✕</button>
                             </div>
                             <div class="swap-sides">${sideHTML(0)}<span class="swap-arrow">⇄</span>${sideHTML(1)}</div>
+                            ${handlers.partners ? (() => {
+                                const ticked = rotationGroups.filter(g => swapPartnerAllowed(rule, g.id));
+                                return `<div class="swap-partners">
+                                    <span class="ag-caption">Can swap with people in:</span>
+                                    ${rotationGroups.map(g => `<label class="ag-chip"><input type="checkbox" ${swapPartnerAllowed(rule, g.id) ? 'checked' : ''} onchange="${handlers.partners}('${rule.id}', '${g.id}', this.checked)"> ${escapeHTML(g.name)}${g.title ? ` <span class="ag-caption">(${escapeHTML(titleGroupName(g.title))})</span>` : ''}</label>`).join('')}
+                                    ${ticked.length === 0 ? '<span class="swap-no-time">⚠️ Tick at least one group, or nobody is paired</span>' : ''}
+                                </div>`;
+                            })() : ''}
                         </div>`;
                 }).join('');
+        }
+
+        function swapPartnerAllowed(rule, groupId) {
+            return !Array.isArray(rule.partnerGroups) || rule.partnerGroups.includes(groupId);
+        }
+
+        // Ticks or unticks a group the swap's other side can come from. With every group ticked the list is dropped,
+        // so a group added later is included too.
+        function toggleSwapPartnerGroup(ruleId, groupId, on) {
+            const rule = lunchSwapRules.find(r => r.id === ruleId);
+            if (!rule) return;
+            const all = rotationGroups.map(g => g.id);
+            let list = (Array.isArray(rule.partnerGroups) ? rule.partnerGroups : all).filter(id => all.includes(id) && id !== groupId);
+            if (on) list.push(groupId);
+            if (all.every(id => list.includes(id))) delete rule.partnerGroups;
+            else rule.partnerGroups = list;
+            renderLunchSwapRules();
+            generateSchedule();
         }
 
         function addLunchSwapRule() {
@@ -7376,7 +7578,9 @@
             activeAssignments = assignments;
             scheduleLunchSwaps = computeLunchSwaps(assignments, currentWeekNum, scheduleDateOf(selectedDay));
             scheduleForecast = forecastSchedule(selectedDay, currentWeekNum);
+            longForecast = null;
             renderScheduleTable(occupiedCounters, currentWeekNum);
+            renderScheduleDateView();
             refreshOpenFullView();
         }
 
@@ -7422,13 +7626,14 @@
                     name: displayName,
                     pos: pos,
                     badgeClass: badgeClass,
-                    amText: breakInfo ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
-                    lunchText: breakInfo ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
-                    pmText: breakInfo ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
-                    breakTimes: breakInfo ? { am: timeToMinutes(breakInfo.am), lunch: timeToMinutes(breakInfo.lunch), pm: timeToMinutes(breakInfo.pm) } : null,
+                    amText: breakInfo && breakShownFor(emp, 'am') ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
+                    lunchText: breakInfo && breakShownFor(emp, 'lunch') ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
+                    pmText: breakInfo && breakShownFor(emp, 'pm') ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
+                    // A hidden time sorts after the shown ones
+                    breakTimes: breakInfo ? Object.fromEntries(['am', 'lunch', 'pm'].map(slot => [slot, breakShownFor(emp, slot) ? timeToMinutes(breakInfo[slot]) : 24 * 60 + 1])) : null,
                     // The notes of the counter they are at today go with them
-                    publicNotes: joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes')),
-                    privateNotes: joinNotes(employeeNoteText(emp, 'privateNotes'), counterNoteText(counterOfPosition(pos), 'privateNotes'))
+                    publicNotes: joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes'), assignmentNoteText(pos, 'publicNotes')),
+                    privateNotes: joinNotes(employeeNoteText(emp, 'privateNotes'), counterNoteText(counterOfPosition(pos), 'privateNotes'), assignmentNoteText(pos, 'privateNotes'))
                 };
             });
         }
@@ -7637,7 +7842,9 @@
             const isAlt = off => off.allDay ? (off.day && off.day.type === 'alt') : off.parts.every(p => absenceSpec(p).type === 'alt');
             const chip = (list, cls, word) => list.length === 0 ? '' :
                 `<span class="oc-chip ${cls}" title="${escapeHTML(list.map(off => `${formatDisplayName(off.emp.name)}: ${describeStaffOff(off)}`).join('\n'))}">${list.length} ${word}</span>`;
-            return chip(staffOff.filter(off => !isAlt(off)), 'oc-staff', 'off') + chip(staffOff.filter(isAlt), 'oc-alt', 'secondary assignment' + (staffOff.filter(isAlt).length === 1 ? '' : 's'));
+            const isCallout = off => off.allDay ? (off.day && off.day.type === 'callout') : off.parts.some(p => absenceSpec(p).type === 'callout');
+            return chip(staffOff.filter(off => !isAlt(off) && !isCallout(off)), 'oc-staff', 'off') + chip(staffOff.filter(isCallout), 'oc-callout', 'called out')
+                + chip(staffOff.filter(off => isAlt(off) && !isCallout(off)), 'oc-alt', 'secondary assignment' + (staffOff.filter(isAlt).length === 1 ? '' : 's'));
         }
 
         // A day's chip for staff put on an assignment from the calendar, naming who on hover
@@ -7700,7 +7907,7 @@
         // fields on each part-day entry. A whole day or part with no type is time off.
 
         function absenceSpec(spec) {
-            return { type: spec && spec.type === 'alt' ? 'alt' : 'off', task: (spec && spec.task) || '', where: (spec && spec.where) || '', note: (spec && spec.note) || '' };
+            return { type: spec && (spec.type === 'alt' || spec.type === 'callout') ? spec.type : 'off', task: (spec && spec.task) || '', where: (spec && spec.where) || '', note: (spec && spec.note) || '' };
         }
 
         // What a whole day out is, or null when the person is not out all day
@@ -7717,6 +7924,7 @@
         // "Alt task: Training · Conference Room" or "Time off"
         function absenceLabel(spec) {
             const s = absenceSpec(spec);
+            if (s.type === 'callout') return 'Called out';
             if (s.type !== 'alt') return 'Time off';
             return `Secondary Assignment${s.task ? ': ' + s.task : ''}${s.where ? ' · ' + s.where : ''}`;
         }
@@ -7793,7 +8001,7 @@
                 : assignedHTML + (off.length === 0 ? (assigned.length > 0 ? '' : '<div class="oc-none">Nobody is away on this day.</div>') : off.map(item => {
                     const name = escapeHTML(formatDisplayName(item.emp.name));
                     // Time off and alt tasks in their own colours, with what and why
-                    const chipClass = spec => absenceSpec(spec).type === 'alt' ? 'oc-chip oc-alt' : 'oc-chip oc-staff';
+                    const chipClass = spec => ({ alt: 'oc-chip oc-alt', callout: 'oc-chip oc-callout' })[absenceSpec(spec).type] || 'oc-chip oc-staff';
                     const detail = spec => `${escapeHTML(absenceLabel(spec))}${absenceSpec(spec).note ? ` <span class="oc-note">— ${escapeHTML(absenceSpec(spec).note)}</span>` : ''}`;
                     // A repeating entry says how it repeats and can be stopped from this day on
                     const repeatBits = series => !series ? '' : ` <span class="oc-repeat" title="Repeats: ${REPEAT_LABELS[series.repeat]}${series.until ? ' until ' + formatShortDate(series.until) : ''}">↻ ${REPEAT_LABELS[series.repeat]}</span>`;
@@ -7967,14 +8175,16 @@
         function openCalendarWizard(preset = {}) {
             const day = officeCalendar.selected || scheduleDateOf(document.getElementById('schedule-day').value);
             cw = {
-                step: 0, mode: preset.empIds ? 'employee' : '', empIds: preset.empIds || [], search: '',
-                type: '', task: '', where: '', whereOther: '', role: '',
-                dateMode: 'one', from: day, to: day, repeat: 'weekly', until: '',
+                step: 0, mode: preset.empIds || preset.type ? 'employee' : '', empIds: preset.empIds || [], search: '',
+                type: preset.type || '', task: '', where: '', whereOther: '', role: '',
+                dateMode: 'one', from: preset.from || day, to: preset.from || day, repeat: 'weekly', until: '',
                 allDay: true, start: '09:00', end: '12:00', dayTimes: {}, note: '',
                 officeType: 'closed', half: 'pm', ostart: '13:00', oend: '15:00', error: ''
             };
             // Coming from an employee card, the first two answers are already known
             if (preset.empIds) cw.step = cwSteps().indexOf('what');
+            // Called out starts at who, for the schedule's day
+            else if (preset.type) cw.step = cwSteps().indexOf('who');
             document.getElementById('cw-overlay').hidden = false;
             renderCalendarWizard();
         }
@@ -8105,6 +8315,7 @@
                 <h1 id="cw-title">What type of time is this?</h1>
                 <div class="setup-choices">
                     ${cwChoice(cw.type === 'off', "cwPick('type', 'off')", '🌴', 'Time off', 'The employee is away, using their own accrued paid time off.')}
+                    ${cwChoice(cw.type === 'callout', "cwPick('type', 'callout')", '📞', 'Called out', 'The employee called in and is not coming in, or is coming in late or leaving early. Recorded in the change log and Work History.')}
                     ${cwChoice(cw.type === 'assign', "cwPick('type', 'assign')", '🎯', 'Assignment', 'Put them on a specific assignment, such as Class C/M or CDL, for the days and hours you choose.')}
                     ${cwChoice(cw.type === 'alt', "cwPick('type', 'alt')", '📋', 'Secondary Assignment', 'Anything that takes them away from their normal assignment during the work day, such as Homebound, Hearing Officer, Meetings, etc.')}
                 </div>
@@ -8255,7 +8466,7 @@
             } else {
                 const names = employees.filter(e => cw.empIds.includes(e.id)).map(e => formatDisplayName(e.name));
                 rows.push(['Who', names.join('; ')],
-                    ['What', cw.type === 'assign' ? `Assignment: ${roleLabelOf(cw.role)}` : (cw.type === 'alt' ? `Secondary Assignment${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : 'Time off')]);
+                    ['What', cw.type === 'assign' ? `Assignment: ${roleLabelOf(cw.role)}` : (cw.type === 'alt' ? `Secondary Assignment${cw.task.trim() ? ': ' + cw.task.trim() : ''}` : (cw.type === 'callout' ? 'Called out' : 'Time off'))]);
                 if (cw.type === 'alt') rows.push(['Where', cwWhereText() || 'Not set']);
                 // A repeat has one time; one day or a range lists each day with its own
                 const when = cw.dateMode === 'repeat'
@@ -8322,7 +8533,7 @@
         function cwValidate() {
             const key = cwSteps()[cw.step];
             if (key === 'who' && cw.empIds.length === 0) return 'Pick at least one person.';
-            if (key === 'what' && !cw.type) return 'Choose Time off, Assignment or Secondary Assignment.';
+            if (key === 'what' && !cw.type) return 'Choose Time off, Called out, Assignment or Secondary Assignment.';
             if (key === 'what' && cw.type === 'assign' && !cw.role) return 'Pick the assignment.';
             if (key === 'what' && cw.type === 'alt' && !cw.task.trim()) return 'Say what the secondary assignment is, for example Training.';
             if (key === 'where' && cw.where === '__other' && !cw.whereOther.trim()) return 'Say where they will be, or pick another option.';
@@ -8447,6 +8658,10 @@
             if (e.key === 'Escape') closeCalendarWizard();
         });
         document.getElementById('oc-add-open').addEventListener('click', () => openCalendarWizard());
+        document.getElementById('oc-callout-open').addEventListener('click', () => {
+            const today = scheduleDateOf(document.getElementById('schedule-day').value);
+            openCalendarWizard({ type: 'callout', from: officeCalendar.selected && officeCalendar.selected >= today ? officeCalendar.selected : today });
+        });
 
         function openOfficeCalendar() {
             officeCalendar = { month: null, selected: null };
@@ -8724,7 +8939,7 @@
             renderGroupTab();
             const box = document.getElementById('settings-rotation-groups');
             if (!box) return;
-            const sections = [{ title: '', label: 'Everyone' }].concat(officeTitles().map(t => ({ title: t, label: titleGroupName(t) })));
+            const sections = [{ title: '', label: 'Everyone' }].concat(titlesInUse().map(t => ({ title: t, label: titleGroupName(t) })));
             box.innerHTML = sections.map(section => {
                 const groups = rotationGroups.filter(g => g.title === section.title);
                 const people = employees.filter(e => section.title === '' ? !groupsForTitle(titleOf(e)).some(g => g.title !== '') : titleOf(e) === section.title).length;
@@ -8763,7 +8978,38 @@
                                 <tbody>${rows}</tbody>
                             </table>`}
                     </div>`;
-            }).join('');
+            }).join('') + `
+                <div class="rg-section rg-new-title">
+                    <button type="button" onclick="openAddRotationGroup()">+ Add Rotation Group</button>
+                </div>`;
+        }
+
+        // ---- The Add Rotation Group pop-up: a name, and optionally the title it is for ----
+        function openAddRotationGroup() {
+            refreshTitleSuggestions();
+            document.getElementById('arg-name').value = '';
+            document.getElementById('arg-title').value = '';
+            document.getElementById('arg-error').textContent = '';
+            document.getElementById('add-group-dialog').hidden = false;
+            document.getElementById('arg-name').focus();
+        }
+
+        function closeAddRotationGroup() {
+            document.getElementById('add-group-dialog').hidden = true;
+        }
+
+        function submitAddRotationGroup() {
+            const name = document.getElementById('arg-name').value.trim().replace(/\s+/g, ' ').slice(0, 30);
+            const title = cleanTitle(document.getElementById('arg-title').value);
+            if (!name) {
+                document.getElementById('arg-error').textContent = 'Give the group a name.';
+                document.getElementById('arg-name').focus();
+                return;
+            }
+            addRotationGroup(title);
+            rotationGroups[rotationGroups.length - 1].name = name;
+            afterRotationGroupChange();
+            closeAddRotationGroup();
         }
 
         // ---- Office Settings tabs: Office, then one per rotation group ----
@@ -8771,8 +9017,8 @@
             const strip = document.getElementById('settings-group-tabs');
             if (!strip) return;
             if (settingsGroupTab !== 'office' && !rotationGroups.some(g => g.id === settingsGroupTab)) settingsGroupTab = 'office';
-            strip.hidden = settingsScope !== 'office';
-            const tabs = [{ id: 'office', name: 'Office', sub: 'Assignments, groups, road tests' }]
+            strip.hidden = false;
+            const tabs = [{ id: 'office', name: 'Office', sub: settingsScope === 'admin' ? 'Defaults for every group' : 'Assignments, groups, road tests' }]
                 .concat(rotationGroups.map(g => ({ id: g.id, name: g.name, sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${groupShiftText(g) || 'whole day'}` })));
             strip.innerHTML = tabs.map(t => `<button type="button" role="tab" class="gt-tab${t.id === settingsGroupTab ? ' active' : ''}" aria-selected="${t.id === settingsGroupTab}" onclick="openSettingsGroupTab('${t.id}')"><strong>${escapeHTML(t.name)}</strong><span>${escapeHTML(t.sub)}</span></button>`).join('');
         }
@@ -8792,8 +9038,36 @@
             const quotas = document.getElementById('settings-group-quotas');
             if (!hours || !quotas) return;
             hours.innerHTML = g ? groupHoursHTML(g) : '';
+            const limiter = document.getElementById('settings-group-limiter');
+            if (limiter) limiter.innerHTML = g ? groupLimiterHTML(g) : '';
             quotas.innerHTML = g ? groupQuotasHTML(g) : '';
             renderLunchSwapRules();
+        }
+
+        // A group can have its own Fairness Assignment Limiter; blank uses the office default
+        function groupLimiterHTML(g) {
+            const office = getMaxAuxPerWeek();
+            const own = g.maxAuxPerWeek !== undefined && g.maxAuxPerWeek !== null;
+            return `
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label for="gl-${g.id}" style="flex: 1; margin-bottom: 0;">
+                        Days per 2 weeks for ${escapeHTML(g.name)}
+                        <small style="display: block; color: var(--text-muted); font-size: 0.8rem;">Leave blank to use the office default (${office === -1 ? 'no limit' : office}). -1 means no limit.</small>
+                    </label>
+                    <input type="number" id="gl-${g.id}" min="-1" style="width: 80px;" placeholder="${office}" value="${own ? g.maxAuxPerWeek : ''}" onchange="updateGroupLimiter('${g.id}', this.value)">
+                </div>
+                <p style="margin: 8px 0 0; font-size: 0.85rem;">${own ? `Using its own limit: <strong>${g.maxAuxPerWeek === -1 ? 'no limit' : g.maxAuxPerWeek}</strong>.` : 'Using the office default.'}</p>`;
+        }
+
+        function updateGroupLimiter(id, value) {
+            const g = rotationGroups.find(x => x.id === id);
+            if (!g) return;
+            const n = parseInt(value);
+            if (String(value).trim() === '' || isNaN(n)) delete g.maxAuxPerWeek;
+            else g.maxAuxPerWeek = Math.max(-1, n);
+            renderGroupTab();
+            sortAndRenderEmployees();
+            generateSchedule();
         }
 
         function groupHoursHTML(g) {
@@ -9280,8 +9554,8 @@
             document.querySelectorAll('#settings-view .help-card[data-scope]').forEach(card => {
                 // The secondary roles card appears only once an admin has switched a secondary role on
                 card.hidden = card.dataset.scope !== settingsScope || (card.dataset.requires === 'secondary' && secondaryRoles().length === 0)
-                    // Office Settings shows the Office tab's cards or the open group's
-                    || (settingsScope === 'office' && (card.dataset.gtab || 'office') !== (rotationGroups.some(g => g.id === settingsGroupTab) ? 'group' : 'office'));
+                    // Each settings page shows the Office tab's cards or the open group's
+                    || (card.dataset.gtab || 'office') !== (rotationGroups.some(g => g.id === settingsGroupTab) ? 'group' : 'office');
             });
             document.querySelector('#settings-view .ev-title').textContent = settingsScope === 'admin' ? 'Admin Settings' : 'Office Settings';
             if (settingsScope === 'admin') renderChangeLog();
@@ -11342,10 +11616,10 @@
             const also = secondaryLabelsFor(((day.__secondary || {})[emp.id] || []).map(id => (roles.find(r => r.id === id) || {}).name).filter(Boolean));
             // Part-day time off and alt tasks as recorded that day (or as planned, for days recorded before these were kept)
             const parts = (day.__parts || {})[emp.id] || partialOutOf(emp, date);
-            const partText = parts.map(off => `${absenceSpec(off).type === 'alt' ? absenceLabel(off) : 'Time off'} ${formatClock(off.start)}–${formatClock(off.end)}${off.note ? ' (' + off.note + ')' : ''}`);
+            const partText = parts.map(off => `${absenceLabel(off)} ${formatClock(off.start)}–${formatClock(off.end)}${off.note ? ' (' + off.note + ')' : ''}`);
             const wholeNote = ((day.__away || {})[emp.id] || {}).note;
             return { worked: worked, station: station, swaps: (day.__swaps || {})[emp.id] || '', also: also.concat(partText, wholeNote ? [wholeNote] : []).join(', '),
-                wholeOff: worked === 'Time off', offMinutes: timeOffMinutes(parts) };
+                wholeOff: worked === 'Time off' || worked === 'Called out', offMinutes: timeOffMinutes(parts) };
         }
 
         // Minutes of time off (not secondary assignments) in a day's part-day stretches
@@ -11361,7 +11635,7 @@
             const whole = allDayAbsence(emp, date);
             const parts = partialOutOf(emp, date);
             if (!whole && parts.length === 0) return null;
-            const partText = parts.map(off => `${absenceSpec(off).type === 'alt' ? absenceLabel(off) : 'Time off'} ${formatClock(off.start)}–${formatClock(off.end)}${off.note ? ' (' + off.note + ')' : ''}`);
+            const partText = parts.map(off => `${absenceLabel(off)} ${formatClock(off.start)}–${formatClock(off.end)}${off.note ? ' (' + off.note + ')' : ''}`);
             return {
                 worked: whole ? `${absenceLabel(whole)} (booked)` : 'Part of the day away (booked)',
                 station: '', swaps: '',
@@ -11660,7 +11934,7 @@
                         ${visibleRoles().map(r => { const rules = getRoleRules(r.name); return `<tr><td>${escapeHTML(r.name)}</td><td>${rules.req}</td><td>${show(rules.maxRot)}</td><td>${show(rules.breakRot)}</td></tr>`; }).join('')}
                     </tbody>
                 </table>
-                <p><strong>Fairness Assignment Limiter:</strong> ${dutyLimit === -1 ? 'off' : `${dutyLimit} special-assignment days in any ${DUTY_WINDOW_DAYS} work days`}.
+                <p><strong>Fairness Assignment Limiter:</strong> ${dutyLimit === -1 ? 'off' : `${dutyLimit} special-assignment days in any ${DUTY_WINDOW_DAYS} work days`}${rotationGroups.filter(g => Number.isInteger(g.maxAuxPerWeek)).map(g => `; ${escapeHTML(g.name)}: ${g.maxAuxPerWeek === -1 ? 'off' : g.maxAuxPerWeek}`).join('')}.
                    <strong>Assignment swaps:</strong> ${lunchSwapRules.length === 0 ? 'none set up' : lunchSwapRules.map(rule => { const sides = lunchSwapSides(rule); return `${rule.group ? `${escapeHTML(rotationGroupName(rule.group))}: ` : ''}${escapeHTML(lunchSwapSideText(sides[0]))} ⇄ ${escapeHTML(lunchSwapSideText(sides[1]))} ${rule.time ? `at ${formatClock(rule.time)}` : '(no time set, not made)'}`; }).join('; ')}.</p>
             `;
         }
@@ -11688,13 +11962,34 @@
 
         // grid[week][day] = that day's assignments for this week and the next three. Days already gone
         // this week are shown from the current plan; today onward comes from the forecast.
-        function buildFourWeekGrid() {
+        function buildFourWeekGrid(offset = 0) {
             const dayKeys = DAYS_MAP.map(d => d.key);
             const todayIdx = dayKeys.indexOf(document.getElementById('schedule-day').value);
 
             const grid = FOUR_WEEK_LABELS.map(() => []);
             // grid.secondary[week][day] = { empId: [secondary role names] } for the same days
             grid.secondary = FOUR_WEEK_LABELS.map(() => []);
+            // Starting on another week: past weeks from the record, later ones from the forecast
+            if (offset !== 0) {
+                const carriedNow = Object.fromEntries(employees.filter(e => (e.secondaryRoles || []).length > 0).map(e => [e.id, e.secondaryRoles.slice()]));
+                FOUR_WEEK_LABELS.forEach((label, w) => {
+                    const k = offset + w;
+                    dayKeys.forEach((key, i) => {
+                        const iso = addDaysISO(currentWeekStart, 7 * k + i);
+                        if (k < 0) {
+                            grid[w][i] = recordedAssignments(iso) || undefined;
+                            grid.secondary[w][i] = recordedSecondary(iso);
+                        } else if (k === 0 && i < todayIdx) {
+                            grid[w][i] = computeAssignmentsForDay(key, currentWeekNum).assignments;
+                            grid.secondary[w][i] = carriedNow;
+                        } else {
+                            const f = forecastDay(k, key);
+                            if (f) { grid[w][i] = f.assignments; grid.secondary[w][i] = f.secondary || {}; }
+                        }
+                    });
+                });
+                return grid;
+            }
             const carriedNow = Object.fromEntries(employees.filter(e => (e.secondaryRoles || []).length > 0).map(e => [e.id, e.secondaryRoles.slice()]));
             for (let i = 0; i < todayIdx; i++) {
                 grid[0][i] = computeAssignmentsForDay(dayKeys[i], currentWeekNum).assignments;
@@ -11757,13 +12052,13 @@
             // Part of a day away: time off or an alt task, with its times
             DAYS_MAP.forEach((d, i) => partialOutOf(emp, addDaysISO(weekStart, i)).forEach(off => {
                 const spec = absenceSpec(off);
-                notes.push(`${d.label} ${formatClock(off.start)}–${formatClock(off.end)}: ${spec.type === 'alt' ? absenceLabel(spec) : 'Time off'}`);
+                notes.push(`${d.label} ${formatClock(off.start)}–${formatClock(off.end)}: ${absenceLabel(spec)}`);
             }));
 
             // The public notes of the counters they are at this week
             const counterNotes = new Set();
             DAYS_MAP.forEach((d, i) => {
-                const note = weekDays[i] ? counterNoteText(counterOfPosition(weekDays[i][emp.id]), 'publicNotes') : '';
+                const note = weekDays[i] ? joinNotes(counterNoteText(counterOfPosition(weekDays[i][emp.id]), 'publicNotes'), assignmentNoteText(weekDays[i][emp.id], 'publicNotes')) : '';
                 if (note) counterNotes.add(note);
             });
             counterNotes.forEach(note => notes.push(note));
@@ -11818,20 +12113,21 @@
         }
 
         function renderEmployeeView() {
+            syncViewWeekControls();
             document.getElementById('ev-title').textContent = `${document.getElementById('office-select').value} Schedule`;
             // All four weeks, or one of them; printing prints what is shown
             const weekPicker = document.getElementById('ev-weeks');
             const picked = weekPicker.value;
             weekPicker.innerHTML = '<option value="all">All 4 weeks</option>' + FOUR_WEEK_LABELS.map((label, w) =>
-                `<option value="${w}">Week of ${formatWeekRange(addDaysISO(currentWeekStart, 7 * w))}</option>`).join('');
+                `<option value="${w}">Week of ${formatWeekRange(addDaysISO(viewWeekStart(), 7 * w))}</option>`).join('');
             weekPicker.value = [...weekPicker.options].some(o => o.value === picked) ? picked : 'all';
             const weeksShown = weekPicker.value === 'all' ? FOUR_WEEK_LABELS.map((label, w) => w) : [parseInt(weekPicker.value)];
-            const firstShown = addDaysISO(currentWeekStart, 7 * weeksShown[0]);
+            const firstShown = addDaysISO(viewWeekStart(), 7 * weeksShown[0]);
             // One week prints portrait, all four landscape
             document.getElementById('employee-view').classList.toggle('ev-single', weeksShown.length === 1);
 
             document.getElementById('ev-subtitle').textContent = weeksShown.length > 1
-                ? `Four weeks from ${formatWeekRange(currentWeekStart, true)}: your main assignment and rotation group each week, with notes on any changes.`
+                ? `Four weeks from ${formatWeekRange(viewWeekStart(), true)}: your main assignment and rotation group each week, with notes on any changes.`
                 : `Week of ${formatWeekRange(firstShown, true)}: your main assignment and rotation group, with notes on any changes.`;
 
             document.getElementById('ev-groups').innerHTML = rotationGroups
@@ -11844,7 +12140,7 @@
 
             let headHTML = '<tr><th>Employee</th>';
             weeksShown.forEach(w => {
-                const weekStart = addDaysISO(currentWeekStart, 7 * w);
+                const weekStart = addDaysISO(viewWeekStart(), 7 * w);
                 const weekNotes = calendarEntriesInRange(weekStart, 5)
                     .map(item => `<div class="ev-note">${formatShortDate(item.date).slice(0, 3)}: ${escapeHTML(describeCalendarEntry(item.entry))}</div>`)
                     .join('');
@@ -11854,10 +12150,10 @@
             document.getElementById('ev-thead').innerHTML = headHTML;
             document.getElementById('ev-calendar-notes').innerHTML = calendarNotesHTML(firstShown, 7 * weeksShown.length);
 
-            const grid = buildFourWeekGrid();
+            const grid = buildFourWeekGrid(viewWeekOffset);
             // After-lunch swaps for every day of the four weeks
             const swapsByWeek = FOUR_WEEK_LABELS.map((label, w) => DAYS_MAP.map((d, i) =>
-                grid[w][i] ? computeLunchSwaps(grid[w][i], currentWeekNum + w, addDaysISO(currentWeekStart, 7 * w + i)) : {}
+                grid[w][i] ? computeLunchSwaps(grid[w][i], currentWeekNum + viewWeekOffset + w, addDaysISO(viewWeekStart(), 7 * w + i)) : {}
             ));
             const tbody = document.getElementById('ev-tbody');
             tbody.innerHTML = '';
@@ -11868,8 +12164,8 @@
                 let rowHTML = `<td><strong>${escapeHTML(formatDisplayName(emp.name))}</strong></td>`;
 
                 weeksShown.forEach(w => {
-                    const week = summarizeWeekForStaff(emp, grid[w], addDaysISO(currentWeekStart, 7 * w), swapsByWeek[w], grid.secondary[w]);
-                    const group = getEmployeeActiveGroup(emp, currentWeekNum + w);
+                    const week = summarizeWeekForStaff(emp, grid[w], addDaysISO(viewWeekStart(), 7 * w), swapsByWeek[w], grid.secondary[w]);
+                    const group = getEmployeeActiveGroup(emp, currentWeekNum + viewWeekOffset + w);
                     const mainClass = week.isOut ? 'ev-main ev-out' : (week.isDuty ? 'ev-main ev-duty' : 'ev-main');
 
                     // Each week sits in its own box, with any notes set apart underneath
@@ -11919,10 +12215,153 @@
 
         const FOUR_WEEK_LABELS = ['This week', 'Next week', 'In 2 weeks', 'In 3 weeks'];
 
+        // ---- Looking at other dates ----
+        // The 4-Week View and Employee View can start on another week: viewWeekOffset counts weeks from the
+        // current one. Past weeks come from the duty record; later weeks are played forward as a forecast.
+        // The Office Schedule can show any single date the same way (scheduleViewDate; '' is the live day).
+        const VIEW_WEEKS_AHEAD = 26;
+        const VIEW_WEEKS_BACK = 52;
+        let viewWeekOffset = 0;
+        let scheduleViewDate = '';
+        let longForecast = null;
+
+        function weekOffsetOf(iso) {
+            return Math.round((parseISODate(weekStartOf(parseISODate(iso))) - parseISODate(currentWeekStart)) / (7 * 86400000));
+        }
+
+        function viewWeekStart(w = 0) {
+            return addDaysISO(currentWeekStart, 7 * (viewWeekOffset + w));
+        }
+
+        // A weekend date moves to the Monday after
+        function workdayOn(iso) {
+            const day = parseISODate(iso).getDay();
+            return day === 6 ? addDaysISO(iso, 2) : (day === 0 ? addDaysISO(iso, 1) : iso);
+        }
+
+        function stepWorkday(iso, step) {
+            let next = addDaysISO(iso, step);
+            while ([0, 6].includes(parseISODate(next).getDay())) next = addDaysISO(next, step);
+            return next;
+        }
+
+        // What was recorded for a past day: { empId: position }, or null when nothing was kept
+        function recordedAssignments(iso) {
+            const day = dutyLog[iso];
+            return day && day.__positions ? { ...day.__positions } : null;
+        }
+
+        function recordedSecondary(iso) {
+            const carried = (dutyLog[iso] || {}).__secondary || {};
+            return Object.fromEntries(Object.keys(carried).map(id => [id, carried[id].map(rid => (roles.find(r => r.id === rid) || {}).name).filter(Boolean)]));
+        }
+
+        // The forecast for a weekday some weeks ahead, playing further forward when the usual forecast stops short
+        function forecastDay(offset, dayKey) {
+            const find = f => f.days.find(d => d.weekOffset === offset && d.dayKey === dayKey);
+            const hit = find(scheduleForecast);
+            if (hit) return hit;
+            if (offset > VIEW_WEEKS_AHEAD + 3) return null;
+            const reach = f => f && f.days.length > 0 ? f.days[f.days.length - 1].weekOffset : -1;
+            if (reach(longForecast) <= offset) {
+                const weeks = Math.min(VIEW_WEEKS_AHEAD + 4, Math.max(offset + 2, reach(longForecast) + 6));
+                longForecast = forecastSchedule(document.getElementById('schedule-day').value, currentWeekNum, weeks * 5);
+            }
+            return find(longForecast) || null;
+        }
+
+        // ---- Office Schedule: one date ----
+        function setScheduleViewDate(iso) {
+            if (!iso) { scheduleViewDate = ''; renderScheduleDateView(); return; }
+            iso = workdayOn(iso);
+            const offset = weekOffsetOf(iso);
+            if (offset === 0) {
+                // A day in the current week is the live schedule for that day
+                scheduleViewDate = '';
+                document.getElementById('schedule-day').value = DAYS_MAP[(parseISODate(iso).getDay() + 6) % 7].key;
+                generateSchedule();
+                return;
+            }
+            if (offset > VIEW_WEEKS_AHEAD) { alert(`The schedule can be looked at up to ${VIEW_WEEKS_AHEAD} weeks ahead.`); renderScheduleDateView(); return; }
+            scheduleViewDate = iso;
+            renderScheduleDateView();
+        }
+
+        function renderScheduleDateView() {
+            const box = document.getElementById('schedule-date-view');
+            const input = document.getElementById('schedule-view-date');
+            if (!box || !input) return;
+            const viewing = !!scheduleViewDate;
+            document.getElementById('win-schedule').classList.toggle('viewing-date', viewing);
+            document.getElementById('schedule-view-today').hidden = !viewing;
+            const shownDate = viewing ? scheduleViewDate : scheduleDateOf(document.getElementById('schedule-day').value);
+            if (document.activeElement !== input) input.value = shownDate;
+            if (!viewing) { box.innerHTML = ''; return; }
+
+            const iso = scheduleViewDate;
+            const offset = weekOffsetOf(iso);
+            const dayKey = DAYS_MAP[(parseISODate(iso).getDay() + 6) % 7].key;
+            const past = offset < 0;
+            const forecast = past ? null : forecastDay(offset, dayKey);
+            const assignments = past ? recordedAssignments(iso) : (forecast ? forecast.assignments : null);
+            const carried = past ? recordedSecondary(iso) : ((forecast && forecast.secondary) || {});
+            let html = `<div class="sv-banner"><strong>${formatLongDate(iso)}</strong> · rotation week ${currentWeekNum + offset} · ${past
+                ? 'as it was recorded. Nothing here can be changed.'
+                : 'a forecast from today\'s settings, time off and planned weeks. It can change before then.'}</div>`;
+            const notes = getCalendarEntries(iso).map(describeCalendarEntry);
+            if (notes.length > 0) html += `<div class="sv-banner" style="background: transparent;">📅 ${escapeHTML(notes.join(' · '))}</div>`;
+            if (isOfficeClosed(iso)) {
+                html += '<p style="color: var(--text-muted);">The office is closed this day.</p>';
+            } else if (!assignments) {
+                html += `<p style="color: var(--text-muted);">${past ? 'No schedule was recorded for this day.' : 'This day is too far ahead to forecast.'}</p>`;
+            } else {
+                const rows = buildScheduleRows(assignments, currentWeekNum + offset, iso).filter(row => assignments[row.id] !== undefined);
+                sortScheduleRows(rows, scheduleSort);
+                html += `<table><thead><tr><th>Employee</th><th>Assignment</th><th>AM Break</th><th>Lunch</th><th>PM Break</th><th>Public Notes</th><th>Private Notes</th></tr></thead><tbody>${rows.map(row => {
+                    const emp = employees.find(e => e.id === row.id);
+                    const away = row.pos.startsWith('Out') ? allDayAbsence(emp, iso) : null;
+                    let doing = row.pos.startsWith('Out') ? (away ? absenceLabel(away) : 'Out') : describePositionForStaff(row.pos);
+                    if (!row.pos.startsWith('Out') && (carried[row.id] || []).length > 0) doing += ' + ' + secondaryLabelsFor(carried[row.id]).join(' + ');
+                    const parts = row.pos.startsWith('Out') ? '' : partialOutOf(emp, iso).map(off => `${absenceSpec(off).type === 'off' ? 'Off' : absenceLabel(off)} ${formatClock(off.start)}–${formatClock(off.end)}`).join(' · ');
+                    const cls = away && absenceSpec(away).type === 'callout' ? 'badge called-out' : row.badgeClass;
+                    return `<tr><td><strong>${escapeHTML(row.name)}</strong></td><td><span class="${cls}">${escapeHTML(doing)}</span></td><td>${escapeHTML(row.amText)}</td><td>${escapeHTML(row.lunchText)}</td><td>${escapeHTML(row.pmText)}</td>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">${escapeHTML(joinNotes(parts, row.publicNotes))}</td><td style="color: var(--text-muted); font-size: 0.85rem;">${escapeHTML(row.privateNotes)}</td></tr>`;
+                }).join('')}</tbody></table>`;
+            }
+            box.innerHTML = html;
+        }
+
+        document.getElementById('schedule-view-date').addEventListener('change', e => { if (e.target.value) setScheduleViewDate(e.target.value); });
+        document.getElementById('schedule-view-prev').addEventListener('click', () => setScheduleViewDate(stepWorkday(scheduleViewDate || scheduleDateOf(document.getElementById('schedule-day').value), -1)));
+        document.getElementById('schedule-view-next').addEventListener('click', () => setScheduleViewDate(stepWorkday(scheduleViewDate || scheduleDateOf(document.getElementById('schedule-day').value), 1)));
+        document.getElementById('schedule-view-today').addEventListener('click', () => setScheduleViewDate(''));
+
+        // ---- 4-Week View and Employee View: the first week shown ----
+        function setViewWeekOffset(offset) {
+            if (offset > VIEW_WEEKS_AHEAD) alert(`The schedule can be looked at up to ${VIEW_WEEKS_AHEAD} weeks ahead.`);
+            viewWeekOffset = Math.max(-VIEW_WEEKS_BACK, Math.min(VIEW_WEEKS_AHEAD, offset));
+            refreshOpenFullView();
+        }
+
+        function syncViewWeekControls() {
+            document.querySelectorAll('.vw-date').forEach(input => { if (document.activeElement !== input) input.value = viewWeekStart(); });
+            document.querySelectorAll('.vw-today').forEach(btn => btn.hidden = viewWeekOffset === 0);
+        }
+
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('.vw-prev, .vw-next, .vw-today');
+            if (!btn) return;
+            setViewWeekOffset(btn.classList.contains('vw-today') ? 0 : viewWeekOffset + (btn.classList.contains('vw-prev') ? -1 : 1));
+        });
+        document.addEventListener('change', e => {
+            if (e.target.classList && e.target.classList.contains('vw-date') && e.target.value) setViewWeekOffset(weekOffsetOf(e.target.value));
+        });
+
         function renderFourWeekView() {
+            syncViewWeekControls();
             const dayKeys = DAYS_MAP.map(d => d.key);
             const todayIdx = dayKeys.indexOf(document.getElementById('schedule-day').value);
-            const grid = buildFourWeekGrid();
+            const grid = buildFourWeekGrid(viewWeekOffset);
 
             const cellFor = pos => {
                 if (!pos) return { text: '', cls: '' };
@@ -11944,29 +12383,30 @@
 
             let headHTML = '<tr><th rowspan="2" class="fw-name">Employee</th>';
             FOUR_WEEK_LABELS.forEach((label, w) => {
-                const rotation = currentWeekNum + w;
-                headHTML += `<th colspan="5" class="fw-week-start">${formatWeekRange(addDaysISO(currentWeekStart, 7 * w))} <span class="fw-rotation">rotation week ${rotation}</span></th>`;
+                const rotation = currentWeekNum + viewWeekOffset + w;
+                headHTML += `<th colspan="5" class="fw-week-start">${formatWeekRange(addDaysISO(viewWeekStart(), 7 * w))} <span class="fw-rotation">rotation week ${rotation}</span></th>`;
             });
             headHTML += '</tr><tr>';
             FOUR_WEEK_LABELS.forEach((label, w) => {
                 DAYS_MAP.forEach((d, i) => {
                     // Days with a calendar entry are underlined; hovering shows what is set
-                    const entries = getCalendarEntries(addDaysISO(currentWeekStart, 7 * w + i));
-                    const classes = [i === 0 ? 'fw-week-start' : '', (w === 0 && i === todayIdx) ? 'fw-today' : '', entries.length > 0 ? 'fw-marked' : ''].join(' ').trim();
+                    const entries = getCalendarEntries(addDaysISO(viewWeekStart(), 7 * w + i));
+                    const classes = [i === 0 ? 'fw-week-start' : '', (viewWeekOffset + w === 0 && i === todayIdx) ? 'fw-today' : '', entries.length > 0 ? 'fw-marked' : ''].join(' ').trim();
                     const title = escapeHTML(entries.map(describeCalendarEntry).join('; '));
                     headHTML += `<th class="${classes}" title="${title}">${d.label}${entries.length > 0 ? ' 📅' : ''}</th>`;
                 });
             });
             headHTML += '</tr>';
             document.getElementById('fw-thead').innerHTML = headHTML;
-            document.getElementById('fw-calendar-notes').innerHTML = calendarNotesHTML(currentWeekStart, 28);
+            document.getElementById('fw-calendar-notes').innerHTML = calendarNotesHTML(viewWeekStart(), 28);
 
             // A day the office is closed shows as Closed for everyone
             const cellAt = (emp, w, i) => {
-                if (isOfficeClosed(addDaysISO(currentWeekStart, 7 * w + i))) return { text: 'Closed', cls: 'fw-closed' };
+                if (isOfficeClosed(addDaysISO(viewWeekStart(), 7 * w + i))) return { text: 'Closed', cls: 'fw-closed' };
                 const cell = cellFor(grid[w][i] ? grid[w][i][emp.id] : '');
                 // A whole-day alt task shows its task in place of "Out"
-                const dayISO = addDaysISO(currentWeekStart, 7 * w + i);
+                const dayISO = addDaysISO(viewWeekStart(), 7 * w + i);
+                if (cell.text === 'Out' && absenceSpec(allDayAbsence(emp, dayISO)).type === 'callout') return { text: 'Called out', cls: 'fw-out' };
                 if (cell.text === 'Out' && isAltTaskAllDay(emp, dayISO)) {
                     const alt = allDayAbsence(emp, dayISO);
                     return { text: alt.task ? `Secondary: ${alt.task}` : 'Secondary Assignment', cls: 'fw-alt' };
@@ -12063,13 +12503,14 @@
                 const partial = row.pos.startsWith('Out') ? [] : partialOutOf(emp, scheduleDateOf(document.getElementById('schedule-day').value));
                 row.partialHTML = partial.map(off => {
                     const spec = absenceSpec(off);
-                    const label = spec.type === 'alt' ? absenceLabel(spec) : 'Off';
+                    const label = spec.type === 'off' ? 'Off' : absenceLabel(spec);
                     return `<strong>${escapeHTML(label)} ${formatClock(off.start)}–${formatClock(off.end)}</strong>${spec.note ? ` <span class="next-duty-role">(${escapeHTML(spec.note)})</span>` : ''} `;
                 }).join('') + (row.pos.startsWith('Out') ? [] : calAssignParts(emp, scheduleDateOf(document.getElementById('schedule-day').value)))
                     .map(a => `<strong class="cal-assign-note">${escapeHTML(calAssignText(a))}</strong>${a.note ? ` <span class="next-duty-role">(${escapeHTML(a.note)})</span>` : ''} `).join('');
                 // A whole-day alt task shows what it is in place of "Out"
                 const today = scheduleDateOf(document.getElementById('schedule-day').value);
-                row.altLabel = row.pos.startsWith('Out') && isAltTaskAllDay(emp, today) ? absenceLabel(allDayAbsence(emp, today)) : '';
+                const wholeAway = row.pos.startsWith('Out') ? allDayAbsence(emp, today) : null;
+                row.altLabel = wholeAway && wholeAway.type !== 'off' ? absenceLabel(wholeAway) : '';
 
                 const steps = scheduleLunchSwaps[row.id] || [];
                 // The time is named only when it is not the usual after-lunch swap or there is more than one
@@ -12123,7 +12564,7 @@
                 tr.innerHTML = `
                     <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
                     <td style="white-space: nowrap; font-size: 0.85rem;">${stationText ? escapeHTML(stationText) : '<span style="color: var(--border);">-</span>'}</td>
-                    <td style="white-space: nowrap;"><span class="${row.altLabel ? 'badge alt-task' : row.badgeClass}">${escapeHTML(doing)}</span>${tools}</td>
+                    <td style="white-space: nowrap;"><span class="${row.altLabel ? (row.altLabel === 'Called out' ? 'badge called-out' : 'badge alt-task') : row.badgeClass}">${escapeHTML(doing)}</span>${tools}</td>
                     <td style="font-size: 0.8rem;">${row.swapHTML}</td>
                     <td style="font-size: 0.8rem; white-space: nowrap;">${row.nextHTML}</td>
                     <td style="color: var(--text-muted); font-size: 0.8rem;">${row.amText}</td>
@@ -12356,10 +12797,10 @@
                     displayName,
                     displayPosition(pos),
                     lunchSwapStepsText(lunchSwaps[emp.id], step => `${displayPosition(step.position)} (swap with ${step.partnerName})`),
-                    breakInfo ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
-                    breakInfo ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
-                    breakInfo ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
-                    joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes'))
+                    breakInfo && breakShownFor(emp, 'am') ? `${breakInfo.am} (${rotationGroupName(grp)})` : '-',
+                    breakInfo && breakShownFor(emp, 'lunch') ? `${breakInfo.lunch} (${rotationGroupName(grp)})` : '-',
+                    breakInfo && breakShownFor(emp, 'pm') ? `${breakInfo.pm} (${rotationGroupName(grp)})` : '-',
+                    joinNotes(employeeNoteText(emp, 'publicNotes'), counterNoteText(counterOfPosition(pos), 'publicNotes'), assignmentNoteText(pos, 'publicNotes'))
                 ]);
             });
 
@@ -12437,7 +12878,7 @@
             'secondaryRoles', 'outDays', 'weekDuty', 'plannedWeeks', 'partialOut', 'dayInfo', 'calAssign', 'timeOffSeries'];
         const CHANGE_FIELD_WORDS = { name: 'name', title: 'title', supervisory: 'supervisory', breakGroup: 'rotation group', typing: 'typing', frozen: 'frozen assignment',
             fixedCounter: 'fixed counter', publicNotes: 'public notes', privateNotes: 'private notes', secondaryRoles: 'secondary assignments' };
-        const CHANGE_SETTING_WORDS = { typing: 'Typing quotas', maxAuxPerWeek: 'Fairness Assignment Limiter', lunchSwapRules: 'Assignment swaps', breakSchedules: 'Rotation groups',
+        const CHANGE_SETTING_WORDS = { supervisoryBreaks: 'Supervisory break times shown on the schedule', typing: 'Typing quotas', maxAuxPerWeek: 'Fairness Assignment Limiter', lunchSwapRules: 'Assignment swaps', breakSchedules: 'Rotation groups',
             shiftHours: 'Rotation groups', rotationGroups: 'Rotation groups', roadTestHours: 'Road test hours', cdlTestHours: 'CDL road test hours',
             transactionTimes: 'Transaction time limits', appointments: 'Appointment hours, groups and weights' };
 
@@ -12460,6 +12901,7 @@
                 else settings[k] = JSON.stringify(config[k]);
             });
             settings.__roles = JSON.stringify(roles.map(r => [r.id, r.name, r.secondary]));
+            assignmentNoteRoles().forEach(r => settings[`__note_${r.id}`] = JSON.stringify([r.publicNotes || '', r.privateNotes || '']));
             // Each group's quotas are compared one by one; the office totals they make up are not logged again
             primaryRoles().forEach(r => delete settings[r.id]);
             settings.typing = JSON.stringify({ ...config.typing, groupRules: undefined });
@@ -12543,6 +12985,14 @@
                 const x = JSON.stringify((bo || {})[date]), y = JSON.stringify((ao || {})[date]);
                 if (x === y) return;
                 const empty = v => v === undefined || v === 'null' || v === '[]' || v === '{}';
+                // A call-out is named as one, with its hours when it is part of the day
+                const items = [].concat((ao || {})[date] || [], (bo || {})[date] || []);
+                const callout = items.find(v => v && v.type === 'callout');
+                if (callout) {
+                    const hours = callout.start ? ` ${formatClock(callout.start)}–${formatClock(callout.end)}` : ' all day';
+                    out.push({ what: `${name}: called out${hours} on ${formatLongDate(date)}${empty(y) ? ' (removed)' : ''}${callout.note ? ` (${callout.note})` : ''}`, day: date });
+                    return;
+                }
                 out.push({ what: `${name}: ${words} on ${formatLongDate(date)} ${empty(x) ? 'added' : (empty(y) ? 'removed' : 'changed')}`, day: date });
             });
             if (role) out.push({ what: `${name}: ${a ? 'ticked' : 'unticked'} for ${role.label}` });
@@ -12610,6 +13060,11 @@
             Object.keys({ ...before.settings, ...now.settings }).forEach(k => {
                 if (before.settings[k] === now.settings[k]) return;
                 const role = roles.find(r => r.id === k);
+                if (k.startsWith('__note_')) {
+                    const noted = roles.find(r => r.id === k.slice(7));
+                    if (noted && before.settings[k] !== undefined && now.settings[k] !== undefined) add(`${noted.label}: assignment notes changed`);
+                    return;
+                }
                 if (k.startsWith('__quota_')) {
                     const [ownerId, groupId] = k.slice(8).split('|');
                     const owner = ownerId === 'typing' ? typingConfig : roles.find(r => r.id === ownerId);
@@ -12631,6 +13086,7 @@
                 if (!a) return add(`${label} removed`);
                 if (b.name !== a.name) add(`Rotation group ${b.name} renamed ${a.name}`);
                 if (b.rotating !== a.rotating) add(`${label}: now ${a.rotating ? 'rotating' : 'static'}`);
+                if (b.maxAuxPerWeek !== a.maxAuxPerWeek) add(`${label}: Fairness Assignment Limiter ${a.maxAuxPerWeek === undefined ? 'back to the office default' : (a.maxAuxPerWeek === -1 ? 'set to no limit' : `set to ${a.maxAuxPerWeek}`)}`);
                 [['start', 'shift start'], ['am', 'AM break'], ['lunch', 'lunch'], ['pm', 'PM break'], ['end', 'shift end']].forEach(([k, words]) => {
                     const show = v => (k === 'start' || k === 'end') ? (v ? formatClock(v) : 'none') : (v || 'none');
                     if ((b[k] || '') !== (a[k] || '')) add(`${label}: ${words} ${show(b[k])} → ${show(a[k])}`);
@@ -13098,7 +13554,7 @@
         // planned for the coming weeks, and assuming nothing else changes.
         // Returns { byEmp: { id: { days, role } }, daysToNextWeek, days: [{ dayKey, weekNum, weekOffset, assignments }] }
         // where byEmp is each person's next special duty and days[0] is the starting day.
-        function forecastSchedule(startDay, startWeek) {
+        function forecastSchedule(startDay, startWeek, nDays = FORECAST_DAYS) {
             const real = { employees: employees, activeAssignments: activeAssignments, planNotices: planNotices };
             const byEmp = {};
             const days = [];
@@ -13110,7 +13566,7 @@
                 let day = startDay;
                 let week = startWeek;
                 let weekStart = currentWeekStart;
-                for (let n = 0; n <= FORECAST_DAYS; n++) {
+                for (let n = 0; n <= nDays; n++) {
                     ensureWeekPlan(week);
                     ensureSecondaryPicks();
                     const { assignments } = computeAssignmentsForDay(day, week, weekStart);
@@ -13212,6 +13668,8 @@
             stateHistoryStack = [];
             lunchSwapRules = [];
             document.getElementById('cfg-max-aux-week').value = 5;
+            supervisoryBreaks = { am: true, lunch: true, pm: true };
+            syncSupervisoryBreakToggles();
             rotationGroups = defaultRotationGroups();
             syncRotationGroups();
             [roadTestHours, cdlTestHours, appointmentHours].forEach(table => DAYS_MAP.forEach(d => table[d.key] = { start: '', end: '' }));
@@ -13301,6 +13759,8 @@
 
                 logChange('Opened a schedule file');
                 resetChangeBaseline();
+                // The browser copy is replaced by the file, so nothing from an earlier office is mixed in later
+                saveToBrowser();
                 alert('Schedule state successfully loaded!');
                 return true;
             } catch (err) {
@@ -13512,7 +13972,7 @@
                     roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours,
                     transactionTimes: transactionTimes, appointmentGroups: appointmentGroups, shiftHours: shiftHours,
                     appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
-                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups
+                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups, supervisoryBreaks: supervisoryBreaks
                 });
                 // A sample swap: Information Desk and Class C/M trade places at 1:30 PM
                 lunchSwapRules = [{ id: 'test_swap_1', time: '13:30', sides: [['info'], ['classcm']] }];
@@ -13548,9 +14008,9 @@
                     employees.push({
                         id: 'test_emp_' + idx,
                         name: fullName,
-                        // Sample titles: 2 supervisors, then LPS IIII, LPS III, LPS II and LPS I
-                        title: idx % 32 === 0 ? 'Supervisor' : (idx % 16 === 8 ? 'LPS IIII' : (idx % 11 === 3 ? 'LPS III' : (idx % 5 === 1 ? 'LPS II' : 'LPS I'))),
-                        // Supervisors and LPS IIII are supervisory: on the schedule only for their breaks and lunch
+                        // Sample titles: 2 supervisors, 4 leads, and everyone else LPS
+                        title: idx % 32 === 0 ? 'Supervisor' : (idx % 16 === 8 ? 'Lead' : 'LPS'),
+                        // Supervisors and leads are supervisory: on the schedule only for their breaks and lunch
                         supervisory: idx % 32 === 0 || idx % 16 === 8,
                         breakGroup: groups[groupOrder.indexOf(idx) % 3],
                         outDays: outDaysByIdx[idx] || { mon: false, tue: false, wed: false, thu: false, fri: false },
@@ -13622,6 +14082,7 @@
                     if (saved.appointmentSplit) appointmentSplit = saved.appointmentSplit;
                     if (saved.appointmentPresets) appointmentPresets = saved.appointmentPresets;
                     if (saved.lunchSwapRules) lunchSwapRules = saved.lunchSwapRules;
+                    if (saved.supervisoryBreaks) { supervisoryBreaks = saved.supervisoryBreaks; syncSupervisoryBreakToggles(); }
                     testModeSavedTimes = null;
                 }
                 if (testModeSavedInactive) {
@@ -13691,8 +14152,8 @@
                 // Office hours start as the office's appointment hours, or 8:00 AM to 5:00 PM for a new office.
                 // Road tests start answered "Yes" if the office already has road test hours, else unanswered.
                 hours: setupHoursFrom(appointmentHours, true),
-                roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupHoursFrom(roadTestHours, false),
-                cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupHoursFrom(cdlTestHours, false),
+                roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupBlocksFrom(roadTestHours),
+                cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupBlocksFrom(cdlTestHours),
                 groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === ''))),
                 // Swaps start blank, whatever the office had
                 swaps: []
@@ -13937,8 +14398,20 @@
             };
         }
 
+        // What the copy kept in this browser holds, read without loading it: { office, count } or null
+        function browserCopySummary() {
+            try {
+                const data = JSON.parse(localStorage.getItem('modular_scheduler_app_state') || 'null');
+                if (!data || !Array.isArray(data.employees) || data.employees.length === 0) return null;
+                return { office: data.selectedOffice || '', count: data.employees.length };
+            } catch (e) {
+                return null;
+            }
+        }
+
         function setupWelcomeHTML() {
-            const hasSaved = !!localStorage.getItem('modular_scheduler_app_state') && employees.length > 0;
+            const saved = browserCopySummary();
+            const hasSaved = !!saved;
             const savedAt = localStorage.getItem('swift_saved_at');
             const savedText = savedAt ? ` · saved ${new Date(savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : '';
             return `
@@ -13950,7 +14423,7 @@
                         <button class="setup-choice" onclick="setupContinue()">
                             <span class="setup-choice-icon">▶️</span>
                             <strong>Continue where you left off</strong>
-                            <span>${escapeHTML(document.getElementById('office-select').value)} · ${employees.length} employees${savedText}</span>
+                            <span>${escapeHTML(saved ? saved.office : '')} · ${saved ? saved.count : 0} employees${savedText}</span>
                         </button>` : ''}
                     <button class="setup-choice" onclick="setupLoad()">
                         <span class="setup-choice-icon">📂</span>
@@ -14017,6 +14490,84 @@
                 <span class="ag-caption">Leave both boxes blank on a day with none.</span>`;
         }
 
+        // Road test hours in blocks, as on the Settings page: { mon: { blocks: [{ start, end }] }, ... }.
+        // Two blocks on a day leave the time between them closed, for example 9:00 AM–12:00 PM and 1:00 PM–3:00 PM.
+        function setupBlocksFrom(table) {
+            const hours = {};
+            DAYS_MAP.forEach(d => {
+                const blocks = dayBlocks(table[d.key]).map(b => ({ start: b.start, end: b.end }));
+                hours[d.key] = { blocks: blocks.length > 0 ? blocks : [{ start: '', end: '' }] };
+            });
+            return hours;
+        }
+
+        function setupBlocksTableHTML(field) {
+            const hours = setupDraft[field];
+            return `
+                <table class="setup-table setup-hours setup-blocks">
+                    <thead><tr><th>Day</th><th>Hours (nothing is booked in the gap between two blocks)</th></tr></thead>
+                    <tbody>
+                        ${DAYS_MAP.map(d => `
+                            <tr>
+                                <td><strong>${d.full}</strong></td>
+                                <td>
+                                    <div class="hour-blocks">
+                                        ${hours[d.key].blocks.map((b, i) => `
+                                            <span class="hour-block">
+                                                <input type="time" value="${b.start}" aria-label="${d.full} block ${i + 1} opens" onchange="setupDraft.${field}.${d.key}.blocks[${i}].start = this.value">
+                                                <span>–</span>
+                                                <input type="time" value="${b.end}" aria-label="${d.full} block ${i + 1} closes" onchange="setupDraft.${field}.${d.key}.blocks[${i}].end = this.value">
+                                                ${hours[d.key].blocks.length > 1 ? `<button type="button" class="ag-icon ag-remove" title="Remove this block" onclick="setupRemoveBlock('${field}', '${d.key}', ${i})">✕</button>` : ''}
+                                            </span>`).join('')}
+                                        <button type="button" class="ag-link" title="Add another stretch of hours on this day" onclick="setupAddBlock('${field}', '${d.key}')">+ Block</button>
+                                    </div>
+                                </td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+                <button type="button" class="setup-secondary" style="margin-top: 8px;" onclick="setupCopyMondayBlocks('${field}')">Copy Monday to every day</button>
+                <span class="ag-caption">Leave a day's boxes blank if there are none that day.</span>`;
+        }
+
+        function setupAddBlock(field, dayKey) {
+            setupDraft[field][dayKey].blocks.push({ start: '', end: '' });
+            setupError = '';
+            renderSetup();
+        }
+
+        function setupRemoveBlock(field, dayKey, i) {
+            const blocks = setupDraft[field][dayKey].blocks;
+            blocks.splice(i, 1);
+            if (blocks.length === 0) blocks.push({ start: '', end: '' });
+            setupError = '';
+            renderSetup();
+        }
+
+        function setupCopyMondayBlocks(field) {
+            const hours = setupDraft[field];
+            DAYS_MAP.forEach(d => hours[d.key] = { blocks: hours.mon.blocks.map(b => ({ ...b })) });
+            renderSetup();
+        }
+
+        // Returns what is wrong with a draft table of blocks, or ''
+        function setupBlocksError(field, what) {
+            const hours = setupDraft[field];
+            let any = false;
+            for (const d of DAYS_MAP) {
+                const filled = hours[d.key].blocks.filter(b => b.start || b.end);
+                for (const b of filled) {
+                    if (!b.start || !b.end) return `${what}: give each block on ${d.full} both an opening and a closing time, or leave both blank.`;
+                    if (b.start >= b.end) return `${what}: each block on ${d.full} must close later than it opens.`;
+                }
+                const sorted = filled.slice().sort((a, b) => a.start.localeCompare(b.start));
+                for (let i = 1; i < sorted.length; i++) {
+                    if (sorted[i].start < sorted[i - 1].end) return `${what}: two blocks on ${d.full} overlap.`;
+                }
+                if (filled.length > 0) any = true;
+            }
+            return any ? '' : `${what}: set the hours for at least one day.`;
+        }
+
         function setupCopyMonday(field) {
             const hours = setupDraft[field];
             DAYS_MAP.forEach(d => hours[d.key] = { ...hours.mon });
@@ -14048,12 +14599,12 @@
                 <div class="setup-question">
                     <div class="setup-q">Does your office give Class C/M road tests?</div>
                     ${yesNoHTML('roadC')}
-                    ${d.roadC ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are Class C/M road tests given?</div>${setupHoursTableHTML('roadCHours')}</div>` : ''}
+                    ${d.roadC ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are Class C/M road tests given?</div>${setupBlocksTableHTML('roadCHours')}</div>` : ''}
                 </div>
                 <div class="setup-question">
                     <div class="setup-q">Does your office give CDL road tests?</div>
                     ${yesNoHTML('cdl')}
-                    ${d.cdl ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are CDL road tests given?</div>${setupHoursTableHTML('cdlHours')}</div>` : ''}
+                    ${d.cdl ? `<div style="margin-top: 12px;"><div class="setup-q" style="font-size: 0.95rem;">When are CDL road tests given?</div>${setupBlocksTableHTML('cdlHours')}</div>` : ''}
                 </div>`;
         }
 
@@ -14604,12 +15155,12 @@
                 if (office) return office;
                 if (d.roadC === null) return 'Let us know whether your office gives Class C/M road tests.';
                 if (d.roadC) {
-                    const roadC = setupHoursError('roadCHours', 'Class C/M road tests');
+                    const roadC = setupBlocksError('roadCHours', 'Class C/M road tests');
                     if (roadC) return roadC;
                 }
                 if (d.cdl === null) return 'Let us know whether your office gives CDL road tests.';
                 if (d.cdl) {
-                    const cdl = setupHoursError('cdlHours', 'CDL road tests');
+                    const cdl = setupBlocksError('cdlHours', 'CDL road tests');
                     if (cdl) return cdl;
                 }
             }
@@ -14683,7 +15234,16 @@
             renderSetup();
         }
 
+        // The copy kept in this browser is only used when Continue is chosen, and replaces whatever is open
         function setupContinue() {
+            resetOfficeState();
+            if (!loadSavedState()) {
+                alert('The schedule kept in this browser could not be read. Load a schedule file instead.');
+                renderSetup();
+                return;
+            }
+            adoptBrowserPresets();
+            resetChangeBaseline();
             showSetupOverlay(false);
             openHome();
         }
@@ -14718,8 +15278,13 @@
                 table[day.key] = { start: h.start, end: h.end, blocks: h.start ? [{ start: h.start, end: h.end }] : [] };
             });
             applyHours(appointmentHours, d.hours, true);
-            applyHours(roadTestHours, d.roadCHours, d.roadC);
-            applyHours(cdlTestHours, d.cdlHours, d.cdl);
+            // Road test hours keep every block given in the wizard
+            const applyBlocks = (table, hours, offered) => DAYS_MAP.forEach(day => {
+                const blocks = offered ? hours[day.key].blocks.filter(b => b.start && b.end && b.start < b.end) : [];
+                table[day.key] = cleanHourDay({ blocks: blocks });
+            });
+            applyBlocks(roadTestHours, d.roadCHours, d.roadC);
+            applyBlocks(cdlTestHours, d.cdlHours, d.cdl);
 
             // Shifts: the groups for everyone; groups of a title of their own stay as they are
             rotationGroups = JSON.parse(JSON.stringify(d.groups)).concat(rotationGroups.filter(g => g.title !== ''));
@@ -14777,35 +15342,92 @@
 
         document.getElementById('btn-run-setup').addEventListener('click', setupBegin);
 
-        // ---- Time boxes start on the hour ----
-        // An empty time box's picker opens at the computer's clock, minutes and all (9:47). Opening one now puts in
-        // the current hour at :00 instead. If nothing is picked, the box is left empty again when it loses focus.
+        // ---- Time and date boxes ----
+        // A time or date box's change is applied once you leave the box or press Enter, the way the setup wizard
+        // works. Many pages redraw themselves when a value changes; applying each keystroke or picker click at once
+        // swapped the box out mid-entry, so the rest of what was typed was lost or the box went back to empty.
+        // An empty time box's picker also opens at the computer's clock, minutes and all (9:47), so opening one puts
+        // in the current hour at :00; if nothing is picked or typed, the box is left empty again.
+        const isTimeOrDateBox = el => el instanceof HTMLInputElement && (el.type === 'time' || el.type === 'date');
+        // How a box or button is found again after a redraw has replaced it
+        const focusSignature = el => [el.tagName, el.type, el.id, el.getAttribute('onchange'), el.getAttribute('onclick'),
+            el.getAttribute('aria-label'), el.title, el.textContent.trim().slice(0, 40)].join('|');
+        const findReplacement = el => {
+            const sig = focusSignature(el);
+            return [...document.querySelectorAll(el.tagName.toLowerCase())].find(x => x.isConnected && !x.disabled && focusSignature(x) === sig) || null;
+        };
+        let clickAfterRedraw = null;
+        document.addEventListener('pointerup', () => {
+            const button = clickAfterRedraw;
+            clickAfterRedraw = null;
+            if (button) setTimeout(() => button.click(), 0);
+        }, true);
+
+        function commitBoxChange(box, nextFocus) {
+            delete box.dataset.pendingChange;
+            box.dataset.committing = '1';
+            box.dispatchEvent(new Event('change', { bubbles: true }));
+            delete box.dataset.committing;
+            // The page may have been redrawn: focus goes on to the box it was moving to, and a button pressed
+            // with the mouse gets its click once the button is let go
+            if (nextFocus && !nextFocus.isConnected) {
+                const again = findReplacement(nextFocus);
+                if (again) {
+                    if (again.tagName === 'BUTTON') clickAfterRedraw = again;
+                    else again.focus();
+                }
+            }
+        }
+
         document.addEventListener('focusin', e => {
             const box = e.target;
             if (!(box instanceof HTMLInputElement) || box.type !== 'time' || box.value || box.readOnly || box.disabled) return;
             box.value = `${String(new Date().getHours()).padStart(2, '0')}:00`;
             box.dataset.onTheHour = box.value;
         });
+        document.addEventListener('input', e => {
+            if (isTimeOrDateBox(e.target)) delete e.target.dataset.onTheHour;
+        }, true);
+        document.addEventListener('keydown', e => {
+            const box = e.target;
+            if (!isTimeOrDateBox(box)) return;
+            if (!['Tab', 'Shift', 'Escape', 'Enter'].includes(e.key)) delete box.dataset.onTheHour;
+            if (e.key === 'Enter' && box.dataset.pendingChange) {
+                commitBoxChange(box, box);
+                if (!box.isConnected) {
+                    const again = findReplacement(box);
+                    if (again) again.focus();
+                }
+            }
+        }, true);
         document.addEventListener('change', e => {
-            if (e.target instanceof HTMLInputElement && e.target.type === 'time') delete e.target.dataset.onTheHour;
+            const box = e.target;
+            if (!isTimeOrDateBox(box)) return;
+            delete box.dataset.onTheHour;
+            if (box.dataset.committing) return;
+            // Held until the box is left
+            if (document.activeElement === box) {
+                e.stopImmediatePropagation();
+                box.dataset.pendingChange = '1';
+            }
         }, true);
         document.addEventListener('focusout', e => {
             const box = e.target;
-            if (!(box instanceof HTMLInputElement) || box.type !== 'time' || box.dataset.onTheHour === undefined) return;
-            if (box.value === box.dataset.onTheHour) box.value = '';
-            delete box.dataset.onTheHour;
+            if (!isTimeOrDateBox(box)) return;
+            if (box.dataset.onTheHour !== undefined) {
+                if (box.value === box.dataset.onTheHour) box.value = '';
+                delete box.dataset.onTheHour;
+            }
+            if (box.dataset.pendingChange) commitBoxChange(box, e.relatedTarget);
         });
 
         renderAcidBadge();
         if (!currentAcid) askForAcid();
-        const officeLoaded = loadSavedState();
-        if (!officeLoaded) {
-            sortAndRenderEmployees();
-            sortAndRenderCounters();
-            generateSchedule();
-        }
-        // With no office saved yet, old browser presets wait for one rather than saving an empty office
-        if (officeLoaded) adoptBrowserPresets();
+        // The app opens empty. The copy of the schedule kept in this browser is used only when Continue is
+        // chosen on the welcome screen; opening a file or finishing setup replaces that copy with what is open.
+        sortAndRenderEmployees();
+        sortAndRenderCounters();
+        generateSchedule();
         resetChangeBaseline();
         // The app opens on Home, behind the welcome screen
         openHome();
