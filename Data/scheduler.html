@@ -3769,6 +3769,7 @@
             <div class="help-card">
                 <h2>6. Rotation groups (breaks and lunch)</h2>
                 <p>Every employee belongs to a rotation group. Each group has a name, its own shift start and end, AM break, lunch and PM break. A title (Supervisor, LPS IIII, LPS III, LPS II, LPS I) can have groups of its own; a title without any uses the groups for Everyone. People in a <strong>rotating</strong> group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a <strong>static</strong> group keep the same times every week.</p>
+                <p>A group can be split into <strong>sub groups</strong> (SGroup1, SGroup2 and so on), each with its own shift, breaks, lunch, roles and swaps. Each time someone reaches the group, they are put into one of its sub groups for that week. A <strong>rotating</strong> sub group moves everyone in the group on to the next sub group each time the group comes round. A <strong>static</strong> sub group only holds the people pinned to it on their card. One sub group can be the <strong>banker</strong>: one person each time the group comes round, in turn through everyone in the group.</p>
             </div>
 
             <div class="help-card">
@@ -4430,7 +4431,7 @@
         }
 
         function cleanRotationGroups(list) {
-            const groups = (Array.isArray(list) ? list : []).filter(g => g && g.id).map(g => ({
+            const mapped = (Array.isArray(list) ? list : []).filter(g => g && g.id).map(g => ({
                 id: String(g.id),
                 title: typeof g.title === 'string' ? (LEGACY_TITLES[g.title.trim()] || g.title.trim()) : '',
                 name: String(g.name || 'Group'),
@@ -4441,11 +4442,26 @@
                 pm: clockTo24(g.pm) ? g.pm : '3:00 PM',
                 overrides: cleanShiftOverrides(g.overrides),
                 ...(Number.isInteger(g.maxAuxPerWeek) ? { maxAuxPerWeek: Math.max(-1, g.maxAuxPerWeek) } : {}),
-                ...(g.hideBreaks && ['am', 'lunch', 'pm'].some(s => g.hideBreaks[s]) ? { hideBreaks: Object.fromEntries(['am', 'lunch', 'pm'].filter(s => g.hideBreaks[s]).map(s => [s, true])) } : {})
+                ...(g.hideBreaks && ['am', 'lunch', 'pm'].some(s => g.hideBreaks[s]) ? { hideBreaks: Object.fromEntries(['am', 'lunch', 'pm'].filter(s => g.hideBreaks[s]).map(s => [s, true])) } : {}),
+                ...(typeof g.parent === 'string' && g.parent ? { parent: g.parent } : {}),
+                ...(g.banker ? { banker: true } : {})
             }));
-            // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
-            groups.splice(0, groups.length, ...groups.filter(g => g.title !== null));
-            return groups.some(g => g.title === '') ? groups : defaultRotationGroups().concat(groups);
+            // A sub group sits straight after its group and takes the group's title. Only one level of sub groups: one
+            // whose group is not a group of its own is dropped. A group has at most one banker sub group.
+            const tops = mapped.filter(g => !g.parent);
+            const groups = tops.flatMap(top => {
+                let bankerSet = false;
+                const subs = mapped.filter(g => g.parent === top.id).map(sub => {
+                    const banker = !!sub.banker && sub.rotating && !bankerSet;
+                    if (banker) bankerSet = true;
+                    const cleaned = { ...sub, title: top.title };
+                    delete cleaned.banker;
+                    return banker ? { ...cleaned, banker: true } : cleaned;
+                });
+                return [top].concat(subs);
+            });
+            // There is always at least one group for everyone
+            return groups.some(g => g.title === '' && !g.parent) ? groups : defaultRotationGroups().concat(groups);
         }
 
         // The groups a person with this title can be in: their title's own, or else the ones for everyone
@@ -4456,14 +4472,26 @@
 
         function rotationGroupName(id) {
             const group = rotationGroups.find(g => g.id === id);
-            return group ? group.name : id;
+            if (!group) return id;
+            // A sub group reads as its group's name, then its own: "Group A · SGroup1"
+            const parent = group.parent ? rotationGroups.find(g => g.id === group.parent) : null;
+            return parent ? `${parent.name} · ${group.name}` : group.name;
         }
+
+        // ---- Sub groups: a group can be split into sub groups, which are rotationGroups entries whose parent is the group's id.
+        // Someone reaching a split group is put into one of its sub groups that week (getSubGroupForWeek). Quotas, swaps and
+        // hours belong to the sub groups; a split group is only where people are put, so it is never worked in itself.
+        function topGroupsOf(title) { return groupsForTitle(title).filter(g => !g.parent); }
+        function subGroupsOf(id) { return rotationGroups.filter(g => g.parent === id); }
+        function isSplitGroup(g) { return !!g && rotationGroups.some(x => x.parent === g.id); }
+        function leafGroups() { return rotationGroups.filter(g => !isSplitGroup(g)); }
+        function topGroupIdOf(emp, weekNum) { const top = getTopGroupForWeek(emp, weekNum); return top ? top.id : null; }
 
         // Puts anyone without a valid group for their title into the rotating group of their title with fewest people
         // (static groups keep only the people put in them on purpose)
         function ensureGroupAssignments() {
             employees.forEach(emp => {
-                const groups = groupsForTitle(titleOf(emp));
+                const groups = topGroupsOf(titleOf(emp));
                 if (groups.some(g => g.id === emp.breakGroup)) return;
                 const pool = groups.some(g => g.rotating) ? groups.filter(g => g.rotating) : groups;
                 const sizes = pool.map(g => employees.filter(e => e.breakGroup === g.id).length);
@@ -4699,12 +4727,49 @@
 
         // The group a person is in during a week. weekNum counts weeks from 1 and keeps going up.
         function getEmployeeActiveGroup(emp, weekNum) {
-            const groups = groupsForTitle(titleOf(emp));
+            const top = getTopGroupForWeek(emp, weekNum);
+            if (!top) return null;
+            return subGroupsOf(top.id).length > 0 ? getSubGroupForWeek(emp, top, weekNum).id : top.id;
+        }
+
+        // The group (before any sub group) a person is in during a week. A rotating group moves on each week.
+        function getTopGroupForWeek(emp, weekNum) {
+            const groups = topGroupsOf(titleOf(emp));
             const base = groups.find(g => g.id === emp.breakGroup) || groups[0];
-            if (!base.rotating) return base.id;
+            if (!base) return null;
+            if (!base.rotating) return base;
             const rotating = groups.filter(g => g.rotating);
             const n = rotating.length;
-            return rotating[((rotating.indexOf(base) + weekNum - 1) % n + n) % n].id;
+            return rotating[((rotating.indexOf(base) + weekNum - 1) % n + n) % n];
+        }
+
+        // Pinned by hand to a static sub group of this group (emp.subPins[group id] = sub group id)
+        function isPinnedToStatic(emp, top) {
+            const pin = emp.subPins && emp.subPins[top.id];
+            return subGroupsOf(top.id).some(s => s.id === pin && !s.rotating);
+        }
+
+        // The sub group of a split group that a person is in this week. A pinned person stays in their static sub group.
+        // Everyone else in the group shares out over the rotating sub groups, and each time the group comes round they
+        // move on to the next one. The banker sub group takes one person each time the group comes round, in turn
+        // through everyone in the group; the rest share out over the other rotating sub groups.
+        function getSubGroupForWeek(emp, top, weekNum) {
+            const subs = subGroupsOf(top.id);
+            const pin = subs.find(s => s.id === (emp.subPins && emp.subPins[top.id]) && !s.rotating);
+            if (pin) return pin;
+            const banker = subs.find(s => s.banker && s.rotating) || null;
+            const cycle = subs.filter(s => s.rotating && s !== banker);
+            if (cycle.length === 0) return banker || subs.find(s => !s.rotating) || subs[0];
+            // Everyone in the group this week who is not pinned, in list order
+            const pool = employees.filter(e => topGroupIdOf(e, weekNum) === top.id && !isPinnedToStatic(e, top));
+            // How many times the group has come round: each week for a static group, else once per turn of the rotating groups
+            const turns = Math.max(1, topGroupsOf(top.title).filter(g => g.rotating).length);
+            const visit = top.rotating ? Math.floor((weekNum - 1) / turns) : weekNum - 1;
+            const turn = ((visit % pool.length) + pool.length) % pool.length;
+            if (banker && pool[turn] === emp) return banker;
+            const rest = banker ? pool.filter(e => e !== pool[turn]) : pool;
+            const i = rest.indexOf(emp);
+            return cycle[((i + visit) % cycle.length + cycle.length) % cycle.length];
         }
 
         function addEmployee(name) {
@@ -5212,10 +5277,11 @@
                             <span class="toggle-group-label" title="The rotation group this person is in this week">Rotation Group (active week):</span>
                             <div class="toggle-group-items">
                                 <select onchange="updateBreakGroup('${emp.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;">
-                                    ${groupsForTitle(titleOf(emp)).map(g => `<option value="${g.id}" ${g.id === activeGrp ? 'selected' : ''}>${escapeHTML(g.name)}${g.rotating ? '' : ' (static)'}</option>`).join('')}
+                                    ${topGroupsOf(titleOf(emp)).map(g => `<option value="${g.id}" ${g.id === topGroupIdOf(emp, currentWeekNum) ? 'selected' : ''}>${escapeHTML(g.name)}${g.rotating ? '' : ' (static)'}</option>`).join('')}
                                 </select>
                             </div>
                         </div>
+                        ${employeeSubGroupRowHTML(emp)}
 
                         <div class="toggle-group-row">
                             <span class="toggle-group-label" title="Time off is added and removed on the Office Calendar">Time Off (${planLabel}):</span>
@@ -5272,7 +5338,7 @@
             const emp = employees.find(e => e.id === id);
             if (emp) {
                 // val is the group wanted this week; a rotating one is stored as where the person started
-                const groups = groupsForTitle(titleOf(emp));
+                const groups = topGroupsOf(titleOf(emp));
                 const target = groups.find(g => g.id === val);
                 if (!target) return;
                 if (target.rotating) {
@@ -5285,6 +5351,37 @@
                 sortAndRenderEmployees();
                 generateSchedule();
             }
+        }
+
+        // The sub group row on a person's card. Only a split group has one. Static sub groups are pinned here by hand.
+        function employeeSubGroupRowHTML(emp) {
+            const top = getTopGroupForWeek(emp, currentWeekNum);
+            const subs = top ? subGroupsOf(top.id) : [];
+            if (subs.length === 0) return '';
+            const now = subs.find(s => s.id === getEmployeeActiveGroup(emp, currentWeekNum));
+            const statics = subs.filter(s => !s.rotating);
+            const pinned = isPinnedToStatic(emp, top) ? emp.subPins[top.id] : '';
+            const choices = `<option value="" ${pinned ? '' : 'selected'}>Rotates through the sub groups</option>`
+                + statics.map(s => `<option value="${s.id}" ${s.id === pinned ? 'selected' : ''}>${escapeHTML(s.name)} (static)</option>`).join('');
+            return `
+                        <div class="toggle-group-row">
+                            <span class="toggle-group-label" title="The sub group this person is in this week">Sub group (active week):</span>
+                            <div class="toggle-group-items">
+                                ${statics.length > 0 ? `<select onchange="setSubGroupPin('${emp.id}', '${top.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;">${choices}</select>` : ''}
+                                <span class="ag-caption">Now: ${now ? escapeHTML(now.name) : ''}</span>
+                            </div>
+                        </div>`;
+        }
+
+        // Pins a person to a static sub group of their group, or back to rotating ('' = rotates)
+        function setSubGroupPin(empId, groupId, subId) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+            emp.subPins = { ...(emp.subPins || {}) };
+            if (subId) emp.subPins[groupId] = subId;
+            else delete emp.subPins[groupId];
+            sortAndRenderEmployees();
+            generateSchedule();
         }
 
         function clearEmployeeDuties(id) {
@@ -5870,8 +5967,11 @@
 
         // The groups whose people take assignments: all but a group of only supervisory people
         function workingGroups() {
+            // Each person's group is worked out once, not once per group
+            const active = new Map(employees.map(e => [e.id, getEmployeeActiveGroup(e, currentWeekNum)]));
             const list = rotationGroups.filter(g => {
-                const members = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
+                if (isSplitGroup(g)) return false;
+                const members = employees.filter(e => active.get(e.id) === g.id);
                 return members.length === 0 || members.some(e => !isSupervisory(e));
             });
             return list.length > 0 ? list : rotationGroups;
@@ -6630,8 +6730,9 @@
 
         // The limit for a person: their rotation group's own, or the office default
         function dutyLimitFor(emp) {
-            const groups = groupsForTitle(titleOf(emp));
-            const g = groups.find(x => x.id === emp.breakGroup) || groups[0];
+            const leaf = rotationGroups.find(x => x.id === getEmployeeActiveGroup(emp, currentWeekNum));
+            // A sub group without a limit of its own uses its group's
+            const g = leaf && !Number.isInteger(leaf.maxAuxPerWeek) && leaf.parent ? rotationGroups.find(x => x.id === leaf.parent) : leaf;
             return g && Number.isInteger(g.maxAuxPerWeek) ? g.maxAuxPerWeek : getMaxAuxPerWeek();
         }
 
@@ -7436,7 +7537,7 @@
             const box = document.getElementById('settings-lunch-swaps');
             const group = rotationGroups.find(g => g.id === settingsGroupTab);
             if (!box) return;
-            box.innerHTML = !group ? '' : lunchSwapEditorHTML(lunchSwapRules.filter(rule => rule.group === group.id), lunchSwapChoices(),
+            box.innerHTML = !group || isSplitGroup(group) ? '' : lunchSwapEditorHTML(lunchSwapRules.filter(rule => rule.group === group.id), lunchSwapChoices(),
                 { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule', partners: 'toggleSwapPartnerGroup', groupName: group.name });
         }
 
@@ -7472,10 +7573,10 @@
                             </div>
                             <div class="swap-sides">${sideHTML(0)}<span class="swap-arrow">⇄</span>${sideHTML(1)}</div>
                             ${handlers.partners ? (() => {
-                                const ticked = rotationGroups.filter(g => swapPartnerAllowed(rule, g.id));
+                                const ticked = leafGroups().filter(g => swapPartnerAllowed(rule, g.id));
                                 return `<div class="swap-partners">
                                     <span class="ag-caption">Can swap with people in:</span>
-                                    ${rotationGroups.map(g => `<label class="ag-chip"><input type="checkbox" ${swapPartnerAllowed(rule, g.id) ? 'checked' : ''} onchange="${handlers.partners}('${rule.id}', '${g.id}', this.checked)"> ${escapeHTML(g.name)}${g.title ? ` <span class="ag-caption">(${escapeHTML(titleGroupName(g.title))})</span>` : ''}</label>`).join('')}
+                                    ${leafGroups().map(g => `<label class="ag-chip"><input type="checkbox" ${swapPartnerAllowed(rule, g.id) ? 'checked' : ''} onchange="${handlers.partners}('${rule.id}', '${g.id}', this.checked)"> ${escapeHTML(g.name)}${g.title ? ` <span class="ag-caption">(${escapeHTML(titleGroupName(g.title))})</span>` : ''}</label>`).join('')}
                                     ${ticked.length === 0 ? '<span class="swap-no-time">⚠️ Tick at least one group, or nobody is paired</span>' : ''}
                                 </div>`;
                             })() : ''}
@@ -7492,7 +7593,7 @@
         function toggleSwapPartnerGroup(ruleId, groupId, on) {
             const rule = lunchSwapRules.find(r => r.id === ruleId);
             if (!rule) return;
-            const all = rotationGroups.map(g => g.id);
+            const all = leafGroups().map(g => g.id);
             let list = (Array.isArray(rule.partnerGroups) ? rule.partnerGroups : all).filter(id => all.includes(id) && id !== groupId);
             if (on) list.push(groupId);
             if (all.every(id => list.includes(id))) delete rule.partnerGroups;
@@ -8929,10 +9030,33 @@
             if (!box) return;
             const sections = [{ title: '', label: 'Everyone' }].concat(titlesInUse().map(t => ({ title: t, label: titleGroupName(t) })));
             box.innerHTML = sections.map(section => {
-                const groups = rotationGroups.filter(g => g.title === section.title);
+                const groups = rotationGroups.filter(g => g.title === section.title && !g.parent);
                 const people = employees.filter(e => section.title === '' ? !groupsForTitle(titleOf(e)).some(g => g.title !== '') : titleOf(e) === section.title).length;
                 const rows = groups.map((g, i) => {
-                    const now = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
+                    const subs = subGroupsOf(g.id);
+                    const now = employees.filter(e => topGroupIdOf(e, currentWeekNum) === g.id).length;
+                    const subRows = subs.map((s, j) => {
+                        const subNow = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === s.id).length;
+                        return `
+                    <tr class="rg-sub-row">
+                        <td><span class="ag-caption">↳</span> <input type="text" maxlength="30" value="${escapeHTML(s.name)}" aria-label="Sub group name" onchange="updateRotationGroup('${s.id}', 'name', this.value)"></td>
+                        <td>
+                            <select aria-label="Rotating or static" onchange="updateRotationGroup('${s.id}', 'rotating', this.value === 'yes')">
+                                <option value="yes" ${s.rotating ? 'selected' : ''}>Rotating</option>
+                                <option value="no" ${s.rotating ? '' : 'selected'}>Static</option>
+                            </select>
+                            <label class="ag-caption" style="white-space: nowrap;"><input type="checkbox" ${s.banker ? 'checked' : ''} ${s.rotating ? '' : 'disabled'} onchange="setBankerSubGroup('${s.id}', this.checked)"> Banker</label>
+                        </td>
+                        <td>${groupShiftText(s) || '<span class="ag-caption">whole day</span>'}</td>
+                        <td>${subNow}</td>
+                        <td style="white-space: nowrap;">
+                            <button class="ag-link" title="Hours, roles and swaps for ${escapeHTML(s.name)}" onclick="openSettingsGroupTab('${s.id}')">Open tab</button>
+                            <button class="ag-icon" title="Move up" ${j === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${s.id}', -1)">▲</button>
+                            <button class="ag-icon" title="Move down" ${j === subs.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${s.id}', 1)">▼</button>
+                            <button class="ag-icon ag-remove" title="Remove this sub group" onclick="removeRotationGroup('${s.id}')">✕</button>
+                        </td>
+                    </tr>`;
+                    }).join('');
                     return `
                     <tr>
                         <td><input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Group name" onchange="updateRotationGroup('${g.id}', 'name', this.value)"></td>
@@ -8942,7 +9066,7 @@
                                 <option value="no" ${g.rotating ? '' : 'selected'}>Static</option>
                             </select>
                         </td>
-                        <td>${groupShiftText(g) || '<span class="ag-caption">whole day</span>'}</td>
+                        <td>${subs.length > 0 ? `<span class="ag-caption">Split into ${subs.length} sub ${subs.length === 1 ? 'group' : 'groups'}</span>` : (groupShiftText(g) || '<span class="ag-caption">whole day</span>')}</td>
                         <td>${now}</td>
                         <td style="white-space: nowrap;">
                             <button class="ag-link" title="Hours, assignments, quotas and swaps for ${escapeHTML(g.name)}" onclick="openSettingsGroupTab('${g.id}')">Open tab</button>
@@ -8950,6 +9074,9 @@
                             <button class="ag-icon" title="Move down" ${i === groups.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', 1)">▼</button>
                             <button class="ag-icon ag-remove" title="Remove this group" onclick="removeRotationGroup('${g.id}')">✕</button>
                         </td>
+                    </tr>${subRows}
+                    <tr class="rg-sub-add">
+                        <td colspan="5"><button class="ag-link" title="Split this group into sub groups, each with its own hours, roles and swaps" onclick="addSubGroup('${g.id}')">+ Add sub group</button> <span class="ag-caption">Each time someone reaches ${escapeHTML(g.name)}, they are put into one of its sub groups.</span></td>
                     </tr>`;
                 }).join('');
                 return `
@@ -9007,7 +9134,7 @@
             if (settingsGroupTab !== 'office' && !rotationGroups.some(g => g.id === settingsGroupTab)) settingsGroupTab = 'office';
             strip.hidden = false;
             const tabs = [{ id: 'office', name: 'Office', sub: settingsScope === 'admin' ? 'Defaults for every group' : 'Assignments, groups, road tests' }]
-                .concat(rotationGroups.map(g => ({ id: g.id, name: g.name, sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${groupShiftText(g) || 'whole day'}` })));
+                .concat(rotationGroups.map(g => ({ id: g.id, name: rotationGroupName(g.id), sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${isSplitGroup(g) ? `split into ${subGroupsOf(g.id).length}` : (groupShiftText(g) || 'whole day')}` })));
             strip.innerHTML = tabs.map(t => `<button type="button" role="tab" class="gt-tab${t.id === settingsGroupTab ? ' active' : ''}" aria-selected="${t.id === settingsGroupTab}" onclick="openSettingsGroupTab('${t.id}')"><strong>${escapeHTML(t.name)}</strong><span>${escapeHTML(t.sub)}</span></button>`).join('');
         }
 
@@ -9021,15 +9148,22 @@
         // The open group's tab: its hours, its quotas and its swaps
         function renderGroupTab() {
             const g = rotationGroups.find(x => x.id === settingsGroupTab);
-            document.querySelectorAll('#settings-view .gt-name').forEach(el => el.textContent = g ? g.name : '');
+            document.querySelectorAll('#settings-view .gt-name').forEach(el => el.textContent = g ? rotationGroupName(g.id) : '');
             const hours = document.getElementById('settings-group-hours');
             const quotas = document.getElementById('settings-group-quotas');
             if (!hours || !quotas) return;
-            hours.innerHTML = g ? groupHoursHTML(g) : '';
+            const split = isSplitGroup(g);
+            hours.innerHTML = g ? (split ? splitGroupNoteHTML(g) : groupHoursHTML(g)) : '';
             const limiter = document.getElementById('settings-group-limiter');
-            if (limiter) limiter.innerHTML = g ? groupLimiterHTML(g) : '';
-            quotas.innerHTML = g ? groupQuotasHTML(g) : '';
+            if (limiter) limiter.innerHTML = g && !split ? groupLimiterHTML(g) : '';
+            quotas.innerHTML = g && !split ? groupQuotasHTML(g) : '';
             renderLunchSwapRules();
+        }
+
+        // A split group has no hours, roles or swaps of its own; its sub groups do
+        function splitGroupNoteHTML(g) {
+            const subs = subGroupsOf(g.id);
+            return `<p class="ag-caption" style="margin: 0;">${escapeHTML(g.name)} is split into ${subs.length} sub ${subs.length === 1 ? 'group' : 'groups'}: ${subs.map(s => escapeHTML(s.name)).join(', ')}. Set the hours, roles and swaps on each sub group's tab.</p>`;
         }
 
         // A group can have its own Fairness Assignment Limiter; blank uses the office default
@@ -9241,9 +9375,9 @@
         }
 
         function addRotationGroup(title) {
-            const own = rotationGroups.filter(g => g.title === title);
+            const own = rotationGroups.filter(g => g.title === title && !g.parent);
             // A title's first group copies the times of the first group for everyone
-            const model = own[own.length - 1] || rotationGroups.find(g => g.title === '') || defaultRotationGroups()[0];
+            const model = own[own.length - 1] || rotationGroups.find(g => g.title === '' && !g.parent) || defaultRotationGroups()[0];
             rotationGroups.push({
                 ...model,
                 overrides: [],
@@ -9254,47 +9388,105 @@
             afterRotationGroupChange();
         }
 
+        // A new sub group of a group. It starts with the group's hours and breaks. The first time a group is split, its
+        // quotas and swaps move to that first sub group, so the office totals do not change.
+        function addSubGroup(parentId) {
+            const parent = rotationGroups.find(g => g.id === parentId);
+            if (!parent || parent.parent) return;
+            const subs = subGroupsOf(parentId);
+            const model = subs[subs.length - 1] || parent;
+            let n = subs.length + 1;
+            while (subs.some(s => s.name === `SGroup${n}`)) n++;
+            const sub = {
+                id: 'sg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                parent: parentId,
+                title: parent.title,
+                name: `SGroup${n}`,
+                rotating: true,
+                start: model.start, end: model.end, am: model.am, lunch: model.lunch, pm: model.pm,
+                overrides: []
+            };
+            if (subs.length === 0) {
+                primaryRoles().concat([typingConfig]).forEach(owner => {
+                    if (!owner.groupRules || !owner.groupRules[parentId]) return;
+                    owner.groupRules[sub.id] = { ...owner.groupRules[parentId] };
+                    owner.groupRules[parentId] = { ...owner.groupRules[parentId], req: 0 };
+                });
+                lunchSwapRules.forEach(rule => { if (rule.group === parentId) rule.group = sub.id; });
+            }
+            rotationGroups.splice(rotationGroups.indexOf(subs.length > 0 ? subs[subs.length - 1] : parent) + 1, 0, sub);
+            afterRotationGroupChange();
+        }
+
+        // One banker sub group per group: ticking it on one sub group unticks the others
+        function setBankerSubGroup(id, on) {
+            const sub = rotationGroups.find(g => g.id === id);
+            if (!sub || !sub.parent) return;
+            subGroupsOf(sub.parent).forEach(s => { delete s.banker; });
+            if (on) sub.banker = true;
+            afterRotationGroupChange();
+        }
+
         function removeRotationGroup(id) {
             const group = rotationGroups.find(g => g.id === id);
             if (!group) return;
-            if (group.title === '' && rotationGroups.filter(g => g.title === '').length === 1) {
+            if (!group.parent && group.title === '' && rotationGroups.filter(g => g.title === '' && !g.parent).length === 1) {
                 alert('There must always be at least one group for Everyone.');
                 return;
             }
-            const members = employees.filter(e => e.breakGroup === id).length;
-            if (!confirm(`Remove "${group.name}"? ${members > 0 ? `Its ${members} ${members === 1 ? 'person moves' : 'people move'} to another group of the same title. ` : ''}Its assignment quotas and swaps are removed with it.`)) return;
-            rotationGroups = rotationGroups.filter(g => g.id !== id);
+            const subs = subGroupsOf(id);
+            const members = group.parent
+                ? employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === id).length
+                : employees.filter(e => e.breakGroup === id).length;
+            const parts = [`Remove "${group.name}"?`];
+            if (subs.length > 0) parts.push(`Its ${subs.length} sub ${subs.length === 1 ? 'group goes' : 'groups go'} with it.`);
+            if (members > 0) parts.push(group.parent
+                ? `Its ${members} ${members === 1 ? 'person' : 'people'} rotate into the other sub groups.`
+                : `Its ${members} ${members === 1 ? 'person moves' : 'people move'} to another group of the same title.`);
+            parts.push('Its assignment quotas and swaps are removed with it.');
+            if (!confirm(parts.join(' '))) return;
+            const removed = [id].concat(subs.map(s => s.id));
+            rotationGroups = rotationGroups.filter(g => !removed.includes(g.id));
             // Each assignment's office total becomes what the other groups give
             primaryRoles().forEach(role => {
                 if (!role.groupRules) return;
-                delete role.groupRules[id];
+                removed.forEach(rid => delete role.groupRules[rid]);
                 role.req = rotationGroups.reduce((sum, g) => sum + groupRuleOf(role, g.id).req, 0);
             });
-            if (typingConfig.groupRules) delete typingConfig.groupRules[id];
-            lunchSwapRules = lunchSwapRules.filter(rule => rule.group !== id);
-            if (settingsGroupTab === id) settingsGroupTab = 'office';
+            if (typingConfig.groupRules) removed.forEach(rid => delete typingConfig.groupRules[rid]);
+            lunchSwapRules = lunchSwapRules.filter(rule => !removed.includes(rule.group));
+            employees.forEach(emp => { if (emp.subPins) removed.forEach(rid => delete emp.subPins[rid]); });
+            if (removed.includes(settingsGroupTab)) settingsGroupTab = 'office';
             afterRotationGroupChange();
         }
 
         // Deals the people who use a section's groups out over them in turn, by name
         function spreadRotationGroup(title) {
-            const groups = rotationGroups.filter(g => g.title === title);
+            const groups = rotationGroups.filter(g => g.title === title && !g.parent);
             if (groups.length < 2) return;
-            const people = employees.filter(e => groupsForTitle(titleOf(e))[0] === groups[0])
+            const people = employees.filter(e => topGroupsOf(titleOf(e))[0] === groups[0])
                 .sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)));
             if (!confirm(`Share ${people.length} ${people.length === 1 ? 'person' : 'people'} out evenly over the ${groups.length} groups for ${title ? titleGroupName(title) : 'Everyone'}?`)) return;
             people.forEach((emp, i) => emp.breakGroup = groups[i % groups.length].id);
             afterRotationGroupChange();
         }
 
+        // Moves a group up or down among its siblings. A group moves with its sub groups; a sub group moves among its own.
         function moveRotationGroup(id, delta) {
             const group = rotationGroups.find(g => g.id === id);
             if (!group) return;
-            const same = rotationGroups.filter(g => g.title === group.title);
-            const target = same[same.indexOf(group) + delta];
+            const siblings = group.parent
+                ? subGroupsOf(group.parent)
+                : rotationGroups.filter(g => g.title === group.title && !g.parent);
+            const target = siblings[siblings.indexOf(group) + delta];
             if (!target) return;
-            const a = rotationGroups.indexOf(group), b = rotationGroups.indexOf(target);
-            [rotationGroups[a], rotationGroups[b]] = [rotationGroups[b], rotationGroups[a]];
+            const blockOf = g => [g].concat(g.parent ? [] : subGroupsOf(g.id));
+            const block = blockOf(group);
+            const targetBlock = blockOf(target);
+            const rest = rotationGroups.filter(g => !block.includes(g));
+            const at = delta < 0 ? rest.indexOf(target) : rest.indexOf(targetBlock[targetBlock.length - 1]) + 1;
+            rest.splice(at, 0, ...block);
+            rotationGroups = rest;
             afterRotationGroupChange();
         }
 
