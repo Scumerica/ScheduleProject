@@ -4802,7 +4802,10 @@
             // Positioned among the people who are not the banker this week, so each sub group gets an even share over time
             const rest = banker ? pool.filter(e => e !== pool[turn]) : pool;
             const i = rest.indexOf(emp);
-            return cycle[((i + visit) % cycle.length + cycle.length) % cycle.length];
+            // Each turn round the group moves everyone on one sub group. The extra step every time the banker has been
+            // through the whole group keeps people off the sub group they just had, and keeps the sub groups even.
+            const step = visit + Math.floor(visit / pool.length);
+            return cycle[((i + step) % cycle.length + cycle.length) % cycle.length];
         }
 
         function addEmployee(name) {
