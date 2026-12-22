@@ -2139,6 +2139,36 @@
             border-width: 1px;
             font-weight: normal;
         }
+        .sg-card {
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            background: rgba(127, 127, 127, 0.06);
+        }
+        .sg-card-head {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .sg-card-head input[type="text"] {
+            min-width: 160px;
+        }
+        .sg-handles {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .sg-block {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
         #settings-group-tabs .gt-tab.gt-split strong {
             text-decoration: underline;
         }
@@ -3480,7 +3510,7 @@
                 <h2><span class="gt-name"></span>: assignment swaps</h2>
                 <small style="display: block; color: var(--text-muted); font-size: 0.8rem;">Left and right sides swap spots at the set time. Anyone left out gets an assignment from a supervisor.</small>
                 <div id="settings-lunch-swaps" style="margin-top: 8px;"></div>
-                <button onclick="addLunchSwapRule()" style="margin-top: 6px;">Add Swap</button>
+                <button id="add-swap-button" onclick="addLunchSwapRule()" style="margin-top: 6px;">Add Swap</button>
             </div>
 
 
@@ -3809,7 +3839,7 @@
             <div class="help-card">
                 <h2>6. Rotation groups (breaks and lunch)</h2>
                 <p>Every employee belongs to a rotation group. Each group has a name, its own shift start and end, AM break, lunch and PM break. A title (Supervisor, LPS IIII, LPS III, LPS II, LPS I) can have groups of its own; a title without any uses the groups for Everyone. People in a <strong>rotating</strong> group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a <strong>static</strong> group keep the same times every week.</p>
-                <p>A group can be split into <strong>sub groups</strong> (SGroup1, SGroup2 and so on), each with its own shift, breaks, lunch, roles and swaps. Each time someone reaches the group, they are put into one of its sub groups for that week. Sub groups are filled by fairness: everyone reaching the group is shared out over its sub groups, and each time the group comes round they move on to the next one. One sub group can be the <strong>banker</strong>: one person each time the group comes round, in turn through everyone in the group.</p>
+                <p>A group can be split into <strong>sub groups</strong> (SGroup1, SGroup2 and so on), each with its own shift, breaks, lunch and swaps. Each time someone reaches the group, they are put into one of its sub groups for that week. Sub groups are filled by fairness: everyone reaching the group is shared out over its sub groups, and each time the group comes round they move on to the next one. Set up the sub groups on the group's own tab: each has its own hours, breaks, lunch and swaps. Set how many of each assignment is needed, and its rotation, on that tab too, then tick which sub group handles each assignment. A <strong>Banker</strong> is just an assignment like any other, so tick the sub group that should handle it.</p>
             </div>
 
             <div class="help-card">
@@ -4483,23 +4513,12 @@
                 overrides: cleanShiftOverrides(g.overrides),
                 ...(Number.isInteger(g.maxAuxPerWeek) ? { maxAuxPerWeek: Math.max(-1, g.maxAuxPerWeek) } : {}),
                 ...(g.hideBreaks && ['am', 'lunch', 'pm'].some(s => g.hideBreaks[s]) ? { hideBreaks: Object.fromEntries(['am', 'lunch', 'pm'].filter(s => g.hideBreaks[s]).map(s => [s, true])) } : {}),
-                ...(typeof g.parent === 'string' && g.parent ? { parent: g.parent } : {}),
-                ...(g.banker ? { banker: true } : {})
+                ...(typeof g.parent === 'string' && g.parent ? { parent: g.parent } : {})
             }));
-            // A sub group sits straight after its group and takes the group's title. Only one level of sub groups: one
-            // whose group is not a group of its own is dropped. A group has at most one banker sub group.
+            // A sub group sits straight after its group, takes the group's title, and is always filled by fairness (so it
+            // is never static). Only one level of sub groups: one whose group is not a group of its own is dropped.
             const tops = mapped.filter(g => !g.parent);
-            const groups = tops.flatMap(top => {
-                let bankerSet = false;
-                const subs = mapped.filter(g => g.parent === top.id).map(sub => {
-                    const banker = !!sub.banker && sub.rotating && !bankerSet;
-                    if (banker) bankerSet = true;
-                    const cleaned = { ...sub, title: top.title, rotating: true };
-                    delete cleaned.banker;
-                    return banker ? { ...cleaned, banker: true } : cleaned;
-                });
-                return [top].concat(subs);
-            });
+            const groups = tops.flatMap(top => [top].concat(mapped.filter(g => g.parent === top.id).map(sub => ({ ...sub, title: top.title, rotating: true }))));
             // There is always at least one group for everyone
             return groups.some(g => g.title === '' && !g.parent) ? groups : defaultRotationGroups().concat(groups);
         }
@@ -4785,27 +4804,17 @@
 
 
         // The sub group of a split group that a person is in this week. Sub groups are filled by fairness: everyone in the
-        // group is shared out over the sub groups, and each time the group comes round they move on to the next one. The
-        // banker sub group takes one person each time the group comes round, in turn through everyone in the group.
+        // group is shared out over the sub groups, and each time the group comes round they move on to the next one.
         function getSubGroupForWeek(emp, top, weekNum) {
             const subs = subGroupsOf(top.id);
-            const banker = subs.find(s => s.banker) || null;
-            const cycle = subs.filter(s => s !== banker);
-            if (cycle.length === 0) return banker || subs[0];
             // Everyone in the group this week, in list order
             const pool = employees.filter(e => topGroupIdOf(e, weekNum) === top.id);
             // How many times the group has come round: each week for a static group, else once per turn of the rotating groups
             const turns = Math.max(1, topGroupsOf(top.title).filter(g => g.rotating).length);
             const visit = top.rotating ? Math.floor((weekNum - 1) / turns) : weekNum - 1;
-            const turn = ((visit % pool.length) + pool.length) % pool.length;
-            if (banker && pool[turn] === emp) return banker;
-            // Positioned among the people who are not the banker this week, so each sub group gets an even share over time
-            const rest = banker ? pool.filter(e => e !== pool[turn]) : pool;
-            const i = rest.indexOf(emp);
-            // Each turn round the group moves everyone on one sub group. The extra step every time the banker has been
-            // through the whole group keeps people off the sub group they just had, and keeps the sub groups even.
-            const step = visit + Math.floor(visit / pool.length);
-            return cycle[((i + step) % cycle.length + cycle.length) % cycle.length];
+            // Each time the group comes round, everyone moves on one sub group, so nobody gets the same one twice running
+            const i = pool.indexOf(emp);
+            return subs[((i + visit) % subs.length + subs.length) % subs.length];
         }
 
         function addEmployee(name) {
@@ -5968,7 +5977,7 @@
 
         function roleBlocks(role) {
             if (!role) return null;
-            if (role.groupRules) return rotationGroups.map(g => ({ group: g.id, need: groupRuleOf(role, g.id).req })).filter(b => b.need > 0);
+            if (role.groupRules) return leafGroups().map(g => ({ group: g.id, need: groupRuleOf(role, g.id).req })).filter(b => b.need > 0);
             // Until the groups' quotas are set up (an older file, before the schedule is first drawn): the older
             // per-group counts, a count or 'rest' (whatever Required still needs)
             if (!role.useGroups || !role.groupNeeds) return null;
@@ -7559,8 +7568,9 @@
             const box = document.getElementById('settings-lunch-swaps');
             const group = rotationGroups.find(g => g.id === settingsGroupTab);
             if (!box) return;
-            box.innerHTML = !group || isSplitGroup(group) ? '' : lunchSwapEditorHTML(lunchSwapRules.filter(rule => rule.group === group.id), lunchSwapChoices(),
-                { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule', partners: 'toggleSwapPartnerGroup', groupName: group.name });
+            // A split group's swaps are set up for each of its sub groups
+            if (group && isSplitGroup(group)) { box.innerHTML = subSwapsHTML(group); return; }
+            box.innerHTML = group ? swapEditorFor(group) : '';
         }
 
         // The swap list, for Settings and for setup. choices: the assignments a side can hold. handlers: the names of
@@ -7625,8 +7635,12 @@
         }
 
         function addLunchSwapRule() {
-            if (!rotationGroups.some(g => g.id === settingsGroupTab)) return;
-            lunchSwapRules.push({ id: newAppointmentId(), group: settingsGroupTab, time: '', sides: [[], []] });
+            addLunchSwapRuleFor(settingsGroupTab);
+        }
+
+        function addLunchSwapRuleFor(groupId) {
+            if (!rotationGroups.some(g => g.id === groupId && !isSplitGroup(g))) return;
+            lunchSwapRules.push({ id: newAppointmentId(), group: groupId, time: '', sides: [[], []] });
             renderLunchSwapRules();
         }
 
@@ -9057,24 +9071,6 @@
                 const rows = groups.map((g, i) => {
                     const subs = subGroupsOf(g.id);
                     const now = employees.filter(e => topGroupIdOf(e, currentWeekNum) === g.id).length;
-                    const subRows = subs.map((s, j) => {
-                        const subNow = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === s.id).length;
-                        return `
-                    <tr class="rg-sub-row">
-                        <td><span class="rg-tag rg-tag-sub">Sub group</span><input type="text" maxlength="30" value="${escapeHTML(s.name)}" aria-label="Sub group name" onchange="updateRotationGroup('${s.id}', 'name', this.value)"></td>
-                        <td>
-                            <label class="ag-caption" style="white-space: nowrap;"><input type="checkbox" ${s.banker ? 'checked' : ''} onchange="setBankerSubGroup('${s.id}', this.checked)"> Banker</label>
-                        </td>
-                        <td>${groupShiftText(s) || '<span class="ag-caption">whole day</span>'}</td>
-                        <td>${subNow}</td>
-                        <td style="white-space: nowrap;">
-                            <button class="ag-link" title="Hours, roles and swaps for ${escapeHTML(s.name)}" onclick="openSettingsGroupTab('${s.id}')">Open tab</button>
-                            <button class="ag-icon" title="Move up" ${j === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${s.id}', -1)">▲</button>
-                            <button class="ag-icon" title="Move down" ${j === subs.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${s.id}', 1)">▼</button>
-                            <button class="ag-icon ag-remove" title="Remove this sub group" onclick="removeRotationGroup('${s.id}')">✕</button>
-                        </td>
-                    </tr>`;
-                    }).join('');
                     return `
                     <tr>
                         <td>${subs.length > 0 ? '<span class="rg-tag">Parent</span>' : ''}<input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Group name" onchange="updateRotationGroup('${g.id}', 'name', this.value)"></td>
@@ -9084,17 +9080,14 @@
                                 <option value="no" ${g.rotating ? '' : 'selected'}>Static</option>
                             </select>
                         </td>
-                        <td>${subs.length > 0 ? `<span class="ag-caption">Split into ${subs.length} sub ${subs.length === 1 ? 'group' : 'groups'}</span>` : (groupShiftText(g) || '<span class="ag-caption">whole day</span>')}</td>
+                        <td>${subs.length > 0 ? `<span class="ag-caption">Split into ${subs.length} sub ${subs.length === 1 ? 'group' : 'groups'}, set up on its tab</span>` : (groupShiftText(g) || '<span class="ag-caption">whole day</span>')}</td>
                         <td>${now}</td>
                         <td style="white-space: nowrap;">
-                            <button class="ag-link" title="Hours, assignments, quotas and swaps for ${escapeHTML(g.name)}" onclick="openSettingsGroupTab('${g.id}')">Open tab</button>
+                            <button class="ag-link" title="Hours, sub groups, assignments, quotas and swaps for ${escapeHTML(g.name)}" onclick="openSettingsGroupTab('${g.id}')">Open tab</button>
                             <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', -1)">▲</button>
                             <button class="ag-icon" title="Move down" ${i === groups.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', 1)">▼</button>
                             <button class="ag-icon ag-remove" title="Remove this group" onclick="removeRotationGroup('${g.id}')">✕</button>
                         </td>
-                    </tr>${subRows}
-                    <tr class="rg-sub-add">
-                        <td colspan="5"><button class="ag-link" title="Split this group into sub groups, each with its own hours, roles and swaps" onclick="addSubGroup('${g.id}')">+ Add sub group</button> <span class="ag-caption">Each time someone reaches ${escapeHTML(g.name)}, they are put into one of its sub groups by fairness.</span></td>
                     </tr>`;
                 }).join('');
                 return `
@@ -9152,7 +9145,7 @@
             if (settingsGroupTab !== 'office' && !rotationGroups.some(g => g.id === settingsGroupTab)) settingsGroupTab = 'office';
             strip.hidden = false;
             const tabs = [{ id: 'office', name: 'Office', sub: settingsScope === 'admin' ? 'Defaults for every group' : 'Assignments, groups, road tests' }]
-                .concat(rotationGroups.map(g => ({ id: g.id, kind: g.parent ? 'sub' : (isSplitGroup(g) ? 'split' : ''), name: rotationGroupName(g.id), sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${isSplitGroup(g) ? `split into ${subGroupsOf(g.id).length}` : (groupShiftText(g) || 'whole day')}` })));
+                .concat(rotationGroups.filter(g => !g.parent).map(g => ({ id: g.id, kind: isSplitGroup(g) ? 'split' : '', name: rotationGroupName(g.id), sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${isSplitGroup(g) ? `split into ${subGroupsOf(g.id).length}` : (groupShiftText(g) || 'whole day')}` })));
             strip.innerHTML = tabs.map(t => `<button type="button" role="tab" class="gt-tab${t.kind ? ' gt-' + t.kind : ''}${t.id === settingsGroupTab ? ' active' : ''}" aria-selected="${t.id === settingsGroupTab}" onclick="openSettingsGroupTab('${t.id}')"><strong>${escapeHTML(t.name)}</strong><span>${escapeHTML(t.sub)}</span></button>`).join('');
         }
 
@@ -9166,22 +9159,128 @@
         // The open group's tab: its hours, its quotas and its swaps
         function renderGroupTab() {
             const g = rotationGroups.find(x => x.id === settingsGroupTab);
-            document.querySelectorAll('#settings-view .gt-name').forEach(el => el.textContent = g ? rotationGroupName(g.id) : '');
+            document.querySelectorAll('#settings-view .gt-name').forEach(el => el.textContent = g ? g.name : '');
             const hours = document.getElementById('settings-group-hours');
             const quotas = document.getElementById('settings-group-quotas');
             if (!hours || !quotas) return;
             const split = isSplitGroup(g);
-            hours.innerHTML = g ? (split ? splitGroupNoteHTML(g) : groupHoursHTML(g)) : '';
+            hours.innerHTML = g ? (split ? splitSubGroupsHTML(g) : groupHoursHTML(g)) : '';
             const limiter = document.getElementById('settings-group-limiter');
-            if (limiter) limiter.innerHTML = g && !split ? groupLimiterHTML(g) : '';
-            quotas.innerHTML = g && !split ? groupQuotasHTML(g) : '';
+            if (limiter) {
+                limiter.innerHTML = g && !split ? groupLimiterHTML(g) : '';
+                // A split group's sub groups each have their own limiter, so the card is left out
+                limiter.parentElement.style.display = split ? 'none' : '';
+            }
+            quotas.innerHTML = g ? (split ? splitQuotasHTML(g) : groupQuotasHTML(g)) : '';
+            const addSwap = document.getElementById('add-swap-button');
+            if (addSwap) addSwap.style.display = split ? 'none' : '';
             renderLunchSwapRules();
         }
 
         // A split group has no hours, roles or swaps of its own; its sub groups do
-        function splitGroupNoteHTML(g) {
+        // A split group's sub groups: each card has the sub group's hours, limiter, swaps and the assignments it handles
+        function splitSubGroupsHTML(g) {
             const subs = subGroupsOf(g.id);
-            return `<p class="ag-caption" style="margin: 0;">${escapeHTML(g.name)} is split into ${subs.length} sub ${subs.length === 1 ? 'group' : 'groups'}: ${subs.map(s => escapeHTML(s.name)).join(', ')}. Set the hours, roles and swaps on each sub group's tab.</p>`;
+            const cards = subs.map((s, j) => `
+                <div class="sg-card">
+                    <div class="sg-card-head">
+                        <span class="rg-tag rg-tag-sub">Sub group</span>
+                        <input type="text" maxlength="30" value="${escapeHTML(s.name)}" aria-label="Sub group name" onchange="updateRotationGroup('${s.id}', 'name', this.value)">
+                        <span class="ag-caption">${employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === s.id).length} this week</span>
+                        <button class="ag-icon" title="Move up" ${j === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${s.id}', -1)">▲</button>
+                        <button class="ag-icon" title="Move down" ${j === subs.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${s.id}', 1)">▼</button>
+                        <button class="ag-icon ag-remove" title="Remove this sub group" onclick="removeRotationGroup('${s.id}')">✕</button>
+                    </div>
+                    ${groupHoursHTML(s)}
+                    ${groupLimiterHTML(s)}
+                    <div class="sg-handles">
+                        <strong>Assignments it handles:</strong>
+                        ${primaryRoles().map(role => `<label class="ag-chip"><input type="checkbox" ${handlerOf(role, g.id) === s.id ? 'checked' : ''} onchange="setRoleHandlerFromTab('${role.id}', '${g.id}', '${s.id}', this.checked)"> ${escapeHTML(role.label)}</label>`).join('') || '<span class="ag-caption">No assignments yet.</span>'}
+                    </div>
+                </div>`).join('');
+            return `${cards || '<p class="ag-caption">No sub groups yet.</p>'}
+                <button type="button" class="ag-link" onclick="addSubGroup('${g.id}')">+ Add sub group</button>
+                <p class="ag-caption" style="margin: 6px 0 0;">Each time someone reaches ${escapeHTML(g.name)}, they are put into one of its sub groups by fairness.</p>`;
+        }
+
+        // The assignments and quotas of a split group: each is set here, and handled by whichever sub group ticks it
+        function splitQuotasHTML(g) {
+            const subs = subGroupsOf(g.id);
+            const rows = primaryRoles().map(role => {
+                const sub = subs.find(s => s.id === handlerOf(role, g.id));
+                if (!sub) return `<tr class="gq-short"><td><strong>${escapeHTML(role.label)}</strong></td><td colspan="5" class="ag-caption">Not handled yet: tick the sub group that handles it above.</td></tr>`;
+                const q = groupRuleOf(role, sub.id);
+                const box = (field, min, label) => `<input type="number" min="${min}" value="${q[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${role.id}', '${sub.id}', '${field}', this.value)">`;
+                const ticked = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === sub.id && e[role.prop]).length;
+                return `<tr class="${q.req > 0 ? 'gq-on' : ''}">
+                    <td><strong>${escapeHTML(role.label)}</strong></td>
+                    <td>${escapeHTML(sub.name)}</td>
+                    <td>${box('req', 0, `${role.label} required per day`)}</td>
+                    <td>${box('rot', -1, `${role.label} Max Rotation`)}</td>
+                    <td>${box('brk', -1, `${role.label} Break Rotation`)}</td>
+                    <td class="${q.req > ticked ? 'gq-short' : ''}">${ticked}${q.req > ticked ? ` ⚠️ fewer than ${q.req}` : ''}</td>
+                </tr>`;
+            }).join('');
+            const first = subs[0];
+            const typingRow = first ? `<tr>
+                    <td><strong>Typing</strong></td>
+                    <td class="ag-caption">Everyone else, in every sub group</td>
+                    <td></td>
+                    <td><input type="number" min="-1" value="${groupRuleOf(typingConfig, first.id).rot}" aria-label="Typing Max Rotation" onchange="setTypingForSubs('${g.id}', 'rot', this.value)"></td>
+                    <td><input type="number" min="-1" value="${groupRuleOf(typingConfig, first.id).brk}" aria-label="Typing Break Rotation" onchange="setTypingForSubs('${g.id}', 'brk', this.value)"></td>
+                    <td></td>
+                </tr>` : '';
+            return `<table class="settings-table gq-table">
+                    <thead><tr><th>Assignment</th><th>Handled by</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible</th></tr></thead>
+                    <tbody>${primaryRoles().length === 0 ? '<tr><td colspan="6">No assignments yet: add them on the Office tab.</td></tr>' : rows}${typingRow}</tbody>
+                </table>`;
+        }
+
+        // Which sub group handles an assignment for a split group, or null
+        function handlerOf(role, parentId) {
+            const id = role && role.subHandler ? role.subHandler[parentId] : null;
+            return subGroupsOf(parentId).some(s => s.id === id) ? id : null;
+        }
+
+        // Moves an assignment's quotas to the sub group that handles it ('' = none yet, kept on the group itself)
+        function setRoleHandler(role, parentId, subId) {
+            if (!role.subHandler) role.subHandler = {};
+            const was = handlerOf(role, parentId) || parentId;
+            const now = subId || parentId;
+            if (subId) role.subHandler[parentId] = subId;
+            else delete role.subHandler[parentId];
+            if (was === now || !role.groupRules) return;
+            const rule = role.groupRules[was] || { req: 0, rot: role.rot, brk: role.brk };
+            delete role.groupRules[was];
+            role.groupRules[now] = { ...rule };
+        }
+
+        function setRoleHandlerFromTab(roleId, parentId, subId, on) {
+            const role = roles.find(r => r.id === roleId);
+            if (!role) return;
+            setRoleHandler(role, parentId, on ? subId : '');
+            afterRotationGroupChange();
+        }
+
+        // Typing's rotation is the same in every sub group of a split group
+        function setTypingForSubs(parentId, field, value) {
+            subGroupsOf(parentId).forEach(s => setGroupQuota('typing', s.id, field, value));
+        }
+
+        // Each sub group's own swaps, under the group's tab
+        function subSwapsHTML(g) {
+            const subs = subGroupsOf(g.id);
+            return subs.map(s => `
+                <div class="sg-block">
+                    <strong>${escapeHTML(s.name)}</strong>
+                    ${swapEditorFor(s)}
+                    <button type="button" onclick="addLunchSwapRuleFor('${s.id}')" style="margin-top: 6px;">Add Swap</button>
+                </div>`).join('') || '<p class="ag-caption">No sub groups yet.</p>';
+        }
+
+        function swapEditorFor(group) {
+            return lunchSwapEditorHTML(lunchSwapRules.filter(rule => rule.group === group.id), lunchSwapChoices(),
+                { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule', partners: 'toggleSwapPartnerGroup', groupName: group.name });
         }
 
         // A group can have its own Fairness Assignment Limiter; blank uses the office default
@@ -9425,25 +9524,26 @@
                 overrides: []
             };
             if (subs.length === 0) {
-                primaryRoles().concat([typingConfig]).forEach(owner => {
+                // The group's quotas and swaps go to its first sub group, which handles the assignments they were for
+                const moveRecord = owner => {
                     if (!owner.groupRules || !owner.groupRules[parentId]) return;
-                    owner.groupRules[sub.id] = { ...owner.groupRules[parentId] };
-                    owner.groupRules[parentId] = { ...owner.groupRules[parentId], req: 0 };
+                    owner.groupRules[sub.id] = owner.groupRules[parentId];
+                    delete owner.groupRules[parentId];
+                };
+                primaryRoles().forEach(role => {
+                    if (!role.groupRules || !role.groupRules[parentId]) return;
+                    moveRecord(role);
+                    role.subHandler = { ...(role.subHandler || {}), [parentId]: sub.id };
                 });
+                moveRecord(typingConfig);
                 lunchSwapRules.forEach(rule => { if (rule.group === parentId) rule.group = sub.id; });
             }
             rotationGroups.splice(rotationGroups.indexOf(subs.length > 0 ? subs[subs.length - 1] : parent) + 1, 0, sub);
             afterRotationGroupChange();
         }
 
-        // One banker sub group per group: ticking it on one sub group unticks the others
-        function setBankerSubGroup(id, on) {
-            const sub = rotationGroups.find(g => g.id === id);
-            if (!sub || !sub.parent) return;
-            subGroupsOf(sub.parent).forEach(s => { delete s.banker; });
-            if (on) sub.banker = true;
-            afterRotationGroupChange();
-        }
+
+
 
         function removeRotationGroup(id) {
             const group = rotationGroups.find(g => g.id === id);
@@ -9465,6 +9565,11 @@
             if (!confirm(parts.join(' '))) return;
             const removed = [id].concat(subs.map(s => s.id));
             rotationGroups = rotationGroups.filter(g => !removed.includes(g.id));
+            // Roles handled by a removed sub group are left unhandled
+            primaryRoles().forEach(role => {
+                if (!role.subHandler) return;
+                Object.keys(role.subHandler).forEach(k => { if (removed.includes(k) || removed.includes(role.subHandler[k])) delete role.subHandler[k]; });
+            });
             // Each assignment's office total becomes what the other groups give
             primaryRoles().forEach(role => {
                 if (!role.groupRules) return;
