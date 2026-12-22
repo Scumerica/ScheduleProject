@@ -2102,6 +2102,46 @@
             width: auto;
             padding: 3px 4px;
         }
+        /* Parent groups and their sub groups: a Parent or Sub group tag, sub group rows indented and shaded */
+        .rg-tag {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            margin-right: 6px;
+            border-radius: 4px;
+            background: var(--primary);
+            color: #fff;
+            vertical-align: middle;
+        }
+        .rg-tag-sub {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .rg-table tr.rg-sub-row td {
+            background: rgba(127, 127, 127, 0.08);
+            font-weight: normal;
+        }
+        .rg-table tr.rg-sub-row td:first-child {
+            padding-left: 26px;
+            box-shadow: inset 4px 0 0 var(--primary);
+        }
+        .rg-table tr.rg-sub-add td {
+            padding-left: 26px;
+            font-size: 0.85rem;
+        }
+        #settings-group-tabs .gt-tab.gt-sub {
+            margin-left: 18px;
+            border-style: dashed;
+            border-width: 1px;
+            font-weight: normal;
+        }
+        #settings-group-tabs .gt-tab.gt-split strong {
+            text-decoration: underline;
+        }
         .rg-table input[type="text"] {
             min-width: 120px;
             padding: 3px 6px;
@@ -9039,7 +9079,7 @@
                         const subNow = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === s.id).length;
                         return `
                     <tr class="rg-sub-row">
-                        <td><span class="ag-caption">↳</span> <input type="text" maxlength="30" value="${escapeHTML(s.name)}" aria-label="Sub group name" onchange="updateRotationGroup('${s.id}', 'name', this.value)"></td>
+                        <td><span class="rg-tag rg-tag-sub">Sub group</span><input type="text" maxlength="30" value="${escapeHTML(s.name)}" aria-label="Sub group name" onchange="updateRotationGroup('${s.id}', 'name', this.value)"></td>
                         <td>
                             <select aria-label="Rotating or static" onchange="updateRotationGroup('${s.id}', 'rotating', this.value === 'yes')">
                                 <option value="yes" ${s.rotating ? 'selected' : ''}>Rotating</option>
@@ -9059,7 +9099,7 @@
                     }).join('');
                     return `
                     <tr>
-                        <td><input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Group name" onchange="updateRotationGroup('${g.id}', 'name', this.value)"></td>
+                        <td>${subs.length > 0 ? '<span class="rg-tag">Parent</span>' : ''}<input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Group name" onchange="updateRotationGroup('${g.id}', 'name', this.value)"></td>
                         <td>
                             <select aria-label="Rotating or static" onchange="updateRotationGroup('${g.id}', 'rotating', this.value === 'yes')">
                                 <option value="yes" ${g.rotating ? 'selected' : ''}>Rotating</option>
@@ -9134,8 +9174,8 @@
             if (settingsGroupTab !== 'office' && !rotationGroups.some(g => g.id === settingsGroupTab)) settingsGroupTab = 'office';
             strip.hidden = false;
             const tabs = [{ id: 'office', name: 'Office', sub: settingsScope === 'admin' ? 'Defaults for every group' : 'Assignments, groups, road tests' }]
-                .concat(rotationGroups.map(g => ({ id: g.id, name: rotationGroupName(g.id), sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${isSplitGroup(g) ? `split into ${subGroupsOf(g.id).length}` : (groupShiftText(g) || 'whole day')}` })));
-            strip.innerHTML = tabs.map(t => `<button type="button" role="tab" class="gt-tab${t.id === settingsGroupTab ? ' active' : ''}" aria-selected="${t.id === settingsGroupTab}" onclick="openSettingsGroupTab('${t.id}')"><strong>${escapeHTML(t.name)}</strong><span>${escapeHTML(t.sub)}</span></button>`).join('');
+                .concat(rotationGroups.map(g => ({ id: g.id, kind: g.parent ? 'sub' : (isSplitGroup(g) ? 'split' : ''), name: rotationGroupName(g.id), sub: `${g.title ? titleGroupName(g.title) + ' · ' : ''}${isSplitGroup(g) ? `split into ${subGroupsOf(g.id).length}` : (groupShiftText(g) || 'whole day')}` })));
+            strip.innerHTML = tabs.map(t => `<button type="button" role="tab" class="gt-tab${t.kind ? ' gt-' + t.kind : ''}${t.id === settingsGroupTab ? ' active' : ''}" aria-selected="${t.id === settingsGroupTab}" onclick="openSettingsGroupTab('${t.id}')"><strong>${escapeHTML(t.name)}</strong><span>${escapeHTML(t.sub)}</span></button>`).join('');
         }
 
         function openSettingsGroupTab(id) {
