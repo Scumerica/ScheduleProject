@@ -9083,6 +9083,7 @@
                         <td>${subs.length > 0 ? `<span class="ag-caption">Split into ${subs.length} sub ${subs.length === 1 ? 'group' : 'groups'}, set up on its tab</span>` : (groupShiftText(g) || '<span class="ag-caption">whole day</span>')}</td>
                         <td>${now}</td>
                         <td style="white-space: nowrap;">
+                            ${subs.length === 0 ? `<button class="ag-link" title="Split this group into sub groups" onclick="addSubGroup('${g.id}')">+ Sub group</button>` : ''}
                             <button class="ag-link" title="Hours, sub groups, assignments, quotas and swaps for ${escapeHTML(g.name)}" onclick="openSettingsGroupTab('${g.id}')">Open tab</button>
                             <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', -1)">▲</button>
                             <button class="ag-icon" title="Move down" ${i === groups.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', 1)">▼</button>
@@ -9164,7 +9165,7 @@
             const quotas = document.getElementById('settings-group-quotas');
             if (!hours || !quotas) return;
             const split = isSplitGroup(g);
-            hours.innerHTML = g ? (split ? splitSubGroupsHTML(g) : groupHoursHTML(g)) : '';
+            hours.innerHTML = g ? (split ? splitSubGroupsHTML(g) : addSubIntroHTML(g) + groupHoursHTML(g)) : '';
             const limiter = document.getElementById('settings-group-limiter');
             if (limiter) {
                 limiter.innerHTML = g && !split ? groupLimiterHTML(g) : '';
@@ -9234,6 +9235,14 @@
                     <thead><tr><th>Assignment</th><th>Handled by</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible</th></tr></thead>
                     <tbody>${primaryRoles().length === 0 ? '<tr><td colspan="6">No assignments yet: add them on the Office tab.</td></tr>' : rows}${typingRow}</tbody>
                 </table>`;
+        }
+
+        // Shown on a group with no sub groups yet: the way to split it
+        function addSubIntroHTML(g) {
+            return `<div class="sg-block" style="margin-top: 0; padding-top: 0; border-top: none;">
+                <button type="button" onclick="addSubGroup('${g.id}')">+ Add sub group</button>
+                <span class="ag-caption">Split ${escapeHTML(g.name)} into sub groups, each with its own hours, breaks, lunch, swaps and the assignments it handles.</span>
+            </div>`;
         }
 
         // Which sub group handles an assignment for a split group, or null
