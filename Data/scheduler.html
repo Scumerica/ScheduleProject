@@ -6447,28 +6447,54 @@
             g.order = groupRoleOrder(g).map(r => r.id);
         }
 
-        function groupOrderHTML(g) {
+        // A group's assignments in its own priority order, one row each: drag a row by its handle to move it, set = or >
+        // between rows, and (on an unsplit group) set its Required, Max Rotation and Break Rotation on the same row.
+        // A sub group's card lists its order only, since the quotas for a split group are set on the group's tab.
+        function groupOrderHTML(g, withQuotas) {
             const order = groupRoleOrder(g);
             const ties = effectiveTies(g);
-            const rows = order.map((r, i) => `
-                ${i > 0 ? `<div class="role-sep">
-                    <button class="role-btn ${ties[r.id] ? 'tied' : ''}" title="Click to switch between higher priority (>) and equal priority (=)" onclick="toggleGroupTie('${g.id}', '${r.id}')">${ties[r.id] ? '=' : '>'}</button>
-                    <span>${ties[r.id] ? 'equal priority' : 'higher priority than'}</span>
-                </div>` : ''}
-                <div class="role-row">
-                    <span></span>
-                    <label>${i + 1}. ${escapeHTML(r.label)}</label>
-                    <span></span>
-                    <span></span>
-                    <div class="role-actions">
-                        <button class="role-btn" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveGroupRole('${g.id}', '${r.id}', -1)">▲</button>
-                        <button class="role-btn" title="Move down" ${i === order.length - 1 ? 'disabled' : ''} onclick="moveGroupRole('${g.id}', '${r.id}', 1)">▼</button>
-                    </div>
-                </div>`).join('');
+            const cols = withQuotas ? 7 : 2;
+            const inGroup = withQuotas ? scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id) : [];
+            const box = (ownerId, owner, field, min, label) => `<input type="number" min="${min}" value="${groupRuleOf(owner, g.id)[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${ownerId}', '${g.id}', '${field}', this.value)">`;
+            const rows = order.map((r, i) => {
+                const sep = i > 0 ? `<tr class="gq-sep"><td colspan="${cols}">
+                        <button class="role-btn ${ties[r.id] ? 'tied' : ''}" title="Click to switch between higher priority (>) and equal priority (=)" onclick="toggleGroupTie('${g.id}', '${r.id}')">${ties[r.id] ? '=' : '>'}</button>
+                        <span class="ag-caption">${ties[r.id] ? 'equal priority' : 'higher priority than'}</span>
+                    </td></tr>` : '';
+                let quota = '';
+                if (withQuotas) {
+                    const q = groupRuleOf(r, g.id);
+                    const ticked = inGroup.filter(e => e[r.prop]).length;
+                    const split = rotationGroups.filter(x => groupRuleOf(r, x.id).req > 0).map(x => `${escapeHTML(x.name)} ${groupRuleOf(r, x.id).req}`).join(' · ');
+                    quota = `<td>${box(r.id, r, 'req', 0, `${r.label} from ${g.name} per day`)}</td>
+                        <td>${box(r.id, r, 'rot', -1, `${r.label} Max Rotation`)}</td>
+                        <td>${box(r.id, r, 'brk', -1, `${r.label} Break Rotation`)}</td>
+                        <td class="${q.req > ticked ? 'gq-short' : ''}">${ticked}${q.req > ticked ? ` ⚠️ fewer than ${q.req}` : ''}</td>
+                        <td>${getRoleRules(r.name).req}${split ? ` <span class="ag-caption">(${split})</span>` : ''}</td>`;
+                }
+                return `${sep}<tr data-drag-id="${r.id}" class="${withQuotas && groupRuleOf(r, g.id).req > 0 ? 'gq-on' : ''}">
+                    <td>${dragHandleHTML(r.label)}</td>
+                    <td><strong>${i + 1}. ${escapeHTML(r.label)}</strong></td>
+                    ${quota}
+                </tr>`;
+            }).join('');
+            const typingRow = withQuotas ? `<tr>
+                    <td></td>
+                    <td><strong>Typing</strong></td>
+                    <td><span class="ag-caption">Everyone else</span></td>
+                    <td>${box('typing', typingConfig, 'rot', -1, 'Typing Max Rotation')}</td>
+                    <td>${box('typing', typingConfig, 'brk', -1, 'Typing Break Rotation')}</td>
+                    <td>${inGroup.filter(e => e.typing !== false).length}</td>
+                    <td></td>
+                </tr>` : '';
+            const head = withQuotas ? `<thead><tr><th></th><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th>Office total</th></tr></thead>` : '';
             return `<div class="sg-block" style="margin-top: 0; padding-top: 0; border-top: none;">
-                <strong>Assignment order in ${escapeHTML(g.name)}</strong>
-                <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin: 2px 0 6px;">Roles higher up are staffed first when people are short. This order is for this group alone.</small>
-                ${rows || '<p class="ag-caption">No assignments yet.</p>'}
+                ${withQuotas && inGroup.length === 0 ? `<div class="oc-none" style="margin-bottom: 8px;">Nobody is in ${escapeHTML(g.name)} this week.</div>` : ''}
+                <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin: 2px 0 6px;">Roles higher up are staffed first when people are short. Drag a row by its ⠿ handle to move it. This order is for this group alone.</small>
+                <table class="settings-table gq-table" data-group-order="${g.id}">
+                    ${head}
+                    <tbody>${order.length === 0 ? `<tr><td colspan="${cols}">No assignments yet: add one below.</td></tr>` : rows}${typingRow}</tbody>
+                </table>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;">
                     <input type="text" id="gorder-new-${g.id}" placeholder="New assignment for ${escapeHTML(g.name)}" maxlength="40" style="flex: 1; min-width: 160px;" onkeydown="if (event.key === 'Enter') addGroupAssignment('${g.id}')">
                     <button onclick="addGroupAssignment('${g.id}')">Add Assignment</button>
@@ -9336,7 +9362,8 @@
                 // A split group's sub groups each have their own limiter, so the card is left out
                 limiter.parentElement.style.display = split ? 'none' : '';
             }
-            quotas.innerHTML = g ? (split ? splitQuotasHTML(g) : groupOrderHTML(g) + groupQuotasHTML(g)) : '';
+            quotas.innerHTML = g ? (split ? splitQuotasHTML(g) : groupOrderHTML(g, true)) : '';
+            wireGroupOrderLists();
             const addSwap = document.getElementById('add-swap-button');
             if (addSwap) addSwap.style.display = split ? 'none' : '';
             renderLunchSwapRules();
@@ -9358,7 +9385,7 @@
                     </div>
                     ${groupHoursHTML(s)}
                     ${groupLimiterHTML(s)}
-                    ${groupOrderHTML(s)}
+                    ${groupOrderHTML(s, false)}
                     <div class="sg-handles">
                         <strong>Assignments it handles:</strong>
                         ${primaryRoles().map(role => `<label class="ag-chip"><input type="checkbox" ${handlerOf(role, g.id) === s.id ? 'checked' : ''} onchange="setRoleHandlerFromTab('${role.id}', '${g.id}', '${s.id}', this.checked)"> ${escapeHTML(role.label)}</label>`).join('') || '<span class="ag-caption">No assignments yet.</span>'}
@@ -9525,36 +9552,27 @@
                 </div>`;
         }
 
-        function groupQuotasHTML(g) {
-            const list = primaryRoles();
-            const inGroup = scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
-            const box = (ownerId, owner, field, min, label) => `<input type="number" min="${min}" value="${groupRuleOf(owner, g.id)[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${ownerId}', '${g.id}', '${field}', this.value)">`;
-            const rows = list.map(role => {
-                const q = groupRuleOf(role, g.id);
-                const ticked = inGroup.filter(e => e[role.prop]).length;
-                const split = rotationGroups.filter(x => groupRuleOf(role, x.id).req > 0).map(x => `${escapeHTML(x.name)} ${groupRuleOf(role, x.id).req}`).join(' · ');
-                return `<tr class="${q.req > 0 ? 'gq-on' : ''}">
-                    <td><strong>${escapeHTML(role.label)}</strong></td>
-                    <td>${box(role.id, role, 'req', 0, `${role.label} from ${g.name} per day`)}</td>
-                    <td>${box(role.id, role, 'rot', -1, `${role.label} Max Rotation`)}</td>
-                    <td>${box(role.id, role, 'brk', -1, `${role.label} Break Rotation`)}</td>
-                    <td class="${q.req > ticked ? 'gq-short' : ''}">${ticked}${q.req > ticked ? ` ⚠️ fewer than ${q.req}` : ''}</td>
-                    <td>${getRoleRules(role.name).req}${split ? ` <span class="ag-caption">(${split})</span>` : ''}</td>
-                </tr>`;
-            }).join('');
-            const typingRow = `<tr>
-                    <td><strong>Typing</strong></td>
-                    <td><span class="ag-caption">Everyone else</span></td>
-                    <td>${box('typing', typingConfig, 'rot', -1, 'Typing Max Rotation')}</td>
-                    <td>${box('typing', typingConfig, 'brk', -1, 'Typing Break Rotation')}</td>
-                    <td>${inGroup.filter(e => e.typing !== false).length}</td>
-                    <td></td>
-                </tr>`;
-            return `${inGroup.length === 0 ? `<div class="oc-none" style="margin-bottom: 8px;">Nobody is in ${escapeHTML(g.name)} this week.</div>` : ''}
-                <table class="settings-table gq-table">
-                    <thead><tr><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th>Office total</th></tr></thead>
-                    <tbody>${list.length === 0 ? '<tr><td colspan="6">No assignments yet: add them on the Office tab.</td></tr>' : rows}${typingRow}</tbody>
-                </table>`;
+        // Puts the drag and arrow-key handlers on each group's assignment list (called after the tabs are drawn)
+        function wireGroupOrderLists() {
+            document.querySelectorAll('[data-group-order]').forEach(el => {
+                const gid = el.dataset.groupOrder;
+                enableDragReorder(el, (dragId, targetId, after) => reorderGroupRole(gid, dragId, targetId, after), id => moveGroupRole(gid, id, -1), id => moveGroupRole(gid, id, 1));
+            });
+        }
+
+        // Moves one assignment to where a drag let go of it, in the group's own order
+        function reorderGroupRole(groupId, dragId, targetId, after) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            if (!g) return;
+            ensureGroupOrder(g);
+            const ids = groupRoleOrder(g).map(r => r.id);
+            const from = ids.indexOf(dragId);
+            if (from < 0 || !ids.includes(targetId) || dragId === targetId) return;
+            ids.splice(from, 1);
+            const target = ids.indexOf(targetId);
+            ids.splice(target + (after ? 1 : 0), 0, dragId);
+            g.order = ids;
+            refreshGroupOrder();
         }
 
         // After the groups change everyone is checked: a person whose group has gone is put in another of their title's
