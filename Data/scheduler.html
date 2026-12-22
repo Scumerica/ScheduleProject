@@ -6450,12 +6450,29 @@
         // A group's assignments in its own priority order, one row each: drag a row by its handle to move it, set = or >
         // between rows, and (on an unsplit group) set its Required, Max Rotation and Break Rotation on the same row.
         // A sub group's card lists its order only, since the quotas for a split group are set on the group's tab.
+        // A group's assignments in its own priority order, one row each: drag a row by its handle to move it, set = or >
+        // between rows, and on an unsplit group set its Required, Max Rotation and Break Rotation on the same row. Each row
+        // also has the assignment's station type, Seats last, rename and remove, the same as on the Office tab.
+        // A sub group's card lists its order with those controls, since its quotas sit on the parent tab.
         function groupOrderHTML(g, withQuotas) {
             const order = groupRoleOrder(g);
             const ties = effectiveTies(g);
-            const cols = withQuotas ? 7 : 2;
+            const cols = withQuotas ? 9 : 4;
             const inGroup = withQuotas ? scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id) : [];
             const box = (ownerId, owner, field, min, label) => `<input type="number" min="${min}" value="${groupRuleOf(owner, g.id)[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${ownerId}', '${g.id}', '${field}', this.value)">`;
+            const options = r => `
+                    <div class="role-flags">
+                        ${stationTypeSelectHTML(r, `setRoleStationType('${r.id}', this.value)`)}
+                        ${roleStationType(r) === 'typing' ? `
+                        <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the assignment without a station, and no warning is shown.">
+                            <input type="checkbox" ${r.seatsLast ? 'checked' : ''} onchange="setRoleSeatsLast('${r.id}', this.checked)"> Seats last
+                        </label>` : ''}
+                    </div>`;
+            const actions = r => `
+                    <div class="role-actions">
+                        <button class="role-btn" title="Rename" onclick="renameRole('${r.id}')">✎</button>
+                        <button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${r.id}')">✕</button>
+                    </div>`;
             const rows = order.map((r, i) => {
                 const sep = i > 0 ? `<tr class="gq-sep"><td colspan="${cols}">
                         <button class="role-btn ${ties[r.id] ? 'tied' : ''}" title="Click to switch between higher priority (>) and equal priority (=)" onclick="toggleGroupTie('${g.id}', '${r.id}')">${ties[r.id] ? '=' : '>'}</button>
@@ -6476,6 +6493,8 @@
                     <td>${dragHandleHTML(r.label)}</td>
                     <td><strong>${i + 1}. ${escapeHTML(r.label)}</strong></td>
                     ${quota}
+                    <td>${options(r)}</td>
+                    <td>${actions(r)}</td>
                 </tr>`;
             }).join('');
             const typingRow = withQuotas ? `<tr>
@@ -6486,8 +6505,19 @@
                     <td>${box('typing', typingConfig, 'brk', -1, 'Typing Break Rotation')}</td>
                     <td>${inGroup.filter(e => e.typing !== false).length}</td>
                     <td></td>
+                    <td><span class="ag-caption">Everyone else</span></td>
+                    <td></td>
                 </tr>` : '';
-            const head = withQuotas ? `<thead><tr><th></th><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th>Office total</th></tr></thead>` : '';
+            const head = withQuotas
+                ? `<thead><tr><th></th><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th>Office total</th><th>Options</th><th></th></tr></thead>`
+                : `<thead><tr><th></th><th>Assignment</th><th>Options</th><th></th></tr></thead>`;
+            const secondaryPick = withQuotas && primaryRoles().length > 0 ? `
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
+                    <select id="gsec-select-${g.id}" style="flex: 1; min-width: 160px;" aria-label="Assignment to make secondary">
+                        ${primaryRoles().map(r => `<option value="${r.id}">${escapeHTML(r.label)}</option>`).join('')}
+                    </select>
+                    <button style="background-color: #64748b;" title="Turn an assignment into a secondary role, carried on top of someone's main assignment" onclick="makeRoleSecondary(document.getElementById('gsec-select-${g.id}').value)">Make Secondary</button>
+                </div>` : '';
             return `<div class="sg-block" style="margin-top: 0; padding-top: 0; border-top: none;">
                 ${withQuotas && inGroup.length === 0 ? `<div class="oc-none" style="margin-bottom: 8px;">Nobody is in ${escapeHTML(g.name)} this week.</div>` : ''}
                 <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin: 2px 0 6px;">Roles higher up are staffed first when people are short. Drag a row by its ⠿ handle to move it. This order is for this group alone.</small>
@@ -6499,6 +6529,7 @@
                     <input type="text" id="gorder-new-${g.id}" placeholder="New assignment for ${escapeHTML(g.name)}" maxlength="40" style="flex: 1; min-width: 160px;" onkeydown="if (event.key === 'Enter') addGroupAssignment('${g.id}')">
                     <button onclick="addGroupAssignment('${g.id}')">Add Assignment</button>
                 </div>
+                ${secondaryPick}
             </div>`;
         }
 
