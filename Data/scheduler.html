@@ -3518,6 +3518,7 @@
                 <h2>Assignments</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Create assignments and set priority order</small>
                 <div id="office-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
+                <div id="office-coverage" style="margin-bottom: 12px;"></div>
                 <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
                     <span></span>
                     <header>Assignment</header>
@@ -6108,7 +6109,39 @@
             // The old list in the stations window is kept for its element ids but no longer shown
             renderRoleList('role-config-list', 'role-hierarchy-summary', 'cfg');
             renderRoleList('office-role-list', 'office-hierarchy-summary', 'off');
+            renderCoverageOverview();
             renderSecondarySettings();
+        }
+        // One grid of every assignment against every rotation group (a split group's sub groups each get a column):
+        // how many are needed per day, and how many people in that group this week can take it.
+        function renderCoverageOverview() {
+            const box = document.getElementById('office-coverage');
+            if (!box) return;
+            const leaves = leafGroups();
+            const list = primaryRoles();
+            if (leaves.length === 0 || list.length === 0) { box.innerHTML = ''; return; }
+            const staff = scheduledStaff();
+            const inGroup = new Map(leaves.map(g => [g.id, staff.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id)]));
+            const head = leaves.map(g => `<th>${escapeHTML(rotationGroupName(g.id))}<br><span class="ag-caption">${inGroup.get(g.id).length} this week</span></th>`).join('');
+            const rows = list.map(role => {
+                let needed = 0;
+                const cells = leaves.map(g => {
+                    const need = groupRuleOf(role, g.id).req;
+                    const eligible = inGroup.get(g.id).filter(e => e[role.prop]).length;
+                    needed += need;
+                    if (need === 0) return '<td class="ag-caption">–</td>';
+                    return `<td class="${need > eligible ? 'gq-short' : ''}">${need} needed · ${eligible} eligible${need > eligible ? ' ⚠️' : ''}</td>`;
+                }).join('');
+                return `<tr><td><strong>${escapeHTML(role.label)}</strong></td>${cells}<td>${needed} a day</td></tr>`;
+            }).join('');
+            const typingCells = leaves.map(g => `<td>${inGroup.get(g.id).filter(e => e.typing !== false).length} typing</td>`).join('');
+            box.innerHTML = `
+                <div class="role-sub-heading">Coverage by rotation group</div>
+                <table class="settings-table gq-table">
+                    <thead><tr><th>Assignment</th>${head}<th>Office total</th></tr></thead>
+                    <tbody>${rows}<tr><td><strong>Typing</strong></td>${typingCells}<td class="ag-caption">everyone else</td></tr></tbody>
+                </table>
+                <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">Needed is per day. Eligible is how many people in that group this week carry the assignment. Set the needed numbers on each group's tab.</small>`;
         }
 
         // Every assignment is the office's own: its quotas, order, name and options are all set here.
