@@ -3809,7 +3809,7 @@
             <div class="help-card">
                 <h2>6. Rotation groups (breaks and lunch)</h2>
                 <p>Every employee belongs to a rotation group. Each group has a name, its own shift start and end, AM break, lunch and PM break. A title (Supervisor, LPS IIII, LPS III, LPS II, LPS I) can have groups of its own; a title without any uses the groups for Everyone. People in a <strong>rotating</strong> group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a <strong>static</strong> group keep the same times every week.</p>
-                <p>A group can be split into <strong>sub groups</strong> (SGroup1, SGroup2 and so on), each with its own shift, breaks, lunch, roles and swaps. Each time someone reaches the group, they are put into one of its sub groups for that week. A <strong>rotating</strong> sub group moves everyone in the group on to the next sub group each time the group comes round. A <strong>static</strong> sub group only holds the people pinned to it on their card. One sub group can be the <strong>banker</strong>: one person each time the group comes round, in turn through everyone in the group.</p>
+                <p>A group can be split into <strong>sub groups</strong> (SGroup1, SGroup2 and so on), each with its own shift, breaks, lunch, roles and swaps. Each time someone reaches the group, they are put into one of its sub groups for that week. Sub groups are filled by fairness: everyone reaching the group is shared out over its sub groups, and each time the group comes round they move on to the next one. One sub group can be the <strong>banker</strong>: one person each time the group comes round, in turn through everyone in the group.</p>
             </div>
 
             <div class="help-card">
@@ -4494,7 +4494,7 @@
                 const subs = mapped.filter(g => g.parent === top.id).map(sub => {
                     const banker = !!sub.banker && sub.rotating && !bankerSet;
                     if (banker) bankerSet = true;
-                    const cleaned = { ...sub, title: top.title };
+                    const cleaned = { ...sub, title: top.title, rotating: true };
                     delete cleaned.banker;
                     return banker ? { ...cleaned, banker: true } : cleaned;
                 });
@@ -4783,30 +4783,23 @@
             return rotating[((rotating.indexOf(base) + weekNum - 1) % n + n) % n];
         }
 
-        // Pinned by hand to a static sub group of this group (emp.subPins[group id] = sub group id)
-        function isPinnedToStatic(emp, top) {
-            const pin = emp.subPins && emp.subPins[top.id];
-            return subGroupsOf(top.id).some(s => s.id === pin && !s.rotating);
-        }
 
-        // The sub group of a split group that a person is in this week. A pinned person stays in their static sub group.
-        // Everyone else in the group shares out over the rotating sub groups, and each time the group comes round they
-        // move on to the next one. The banker sub group takes one person each time the group comes round, in turn
-        // through everyone in the group; the rest share out over the other rotating sub groups.
+        // The sub group of a split group that a person is in this week. Sub groups are filled by fairness: everyone in the
+        // group is shared out over the sub groups, and each time the group comes round they move on to the next one. The
+        // banker sub group takes one person each time the group comes round, in turn through everyone in the group.
         function getSubGroupForWeek(emp, top, weekNum) {
             const subs = subGroupsOf(top.id);
-            const pin = subs.find(s => s.id === (emp.subPins && emp.subPins[top.id]) && !s.rotating);
-            if (pin) return pin;
-            const banker = subs.find(s => s.banker && s.rotating) || null;
-            const cycle = subs.filter(s => s.rotating && s !== banker);
-            if (cycle.length === 0) return banker || subs.find(s => !s.rotating) || subs[0];
-            // Everyone in the group this week who is not pinned, in list order
-            const pool = employees.filter(e => topGroupIdOf(e, weekNum) === top.id && !isPinnedToStatic(e, top));
+            const banker = subs.find(s => s.banker) || null;
+            const cycle = subs.filter(s => s !== banker);
+            if (cycle.length === 0) return banker || subs[0];
+            // Everyone in the group this week, in list order
+            const pool = employees.filter(e => topGroupIdOf(e, weekNum) === top.id);
             // How many times the group has come round: each week for a static group, else once per turn of the rotating groups
             const turns = Math.max(1, topGroupsOf(top.title).filter(g => g.rotating).length);
             const visit = top.rotating ? Math.floor((weekNum - 1) / turns) : weekNum - 1;
             const turn = ((visit % pool.length) + pool.length) % pool.length;
             if (banker && pool[turn] === emp) return banker;
+            // Positioned among the people who are not the banker this week, so each sub group gets an even share over time
             const rest = banker ? pool.filter(e => e !== pool[turn]) : pool;
             const i = rest.indexOf(emp);
             return cycle[((i + visit) % cycle.length + cycle.length) % cycle.length];
@@ -5393,36 +5386,22 @@
             }
         }
 
-        // The sub group row on a person's card. Only a split group has one. Static sub groups are pinned here by hand.
+        // The sub group row on a person's card. Only a split group has one; it is filled by fairness, so it is only shown.
         function employeeSubGroupRowHTML(emp) {
             const top = getTopGroupForWeek(emp, currentWeekNum);
             const subs = top ? subGroupsOf(top.id) : [];
             if (subs.length === 0) return '';
             const now = subs.find(s => s.id === getEmployeeActiveGroup(emp, currentWeekNum));
-            const statics = subs.filter(s => !s.rotating);
-            const pinned = isPinnedToStatic(emp, top) ? emp.subPins[top.id] : '';
-            const choices = `<option value="" ${pinned ? '' : 'selected'}>Rotates through the sub groups</option>`
-                + statics.map(s => `<option value="${s.id}" ${s.id === pinned ? 'selected' : ''}>${escapeHTML(s.name)} (static)</option>`).join('');
             return `
                         <div class="toggle-group-row">
                             <span class="toggle-group-label" title="The sub group this person is in this week">Sub group (active week):</span>
                             <div class="toggle-group-items">
-                                ${statics.length > 0 ? `<select onchange="setSubGroupPin('${emp.id}', '${top.id}', this.value)" style="padding: 4px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: 600;">${choices}</select>` : ''}
-                                <span class="ag-caption">Now: ${now ? escapeHTML(now.name) : ''}</span>
+                                <span class="ag-caption">${now ? escapeHTML(now.name) : ''}</span>
                             </div>
                         </div>`;
         }
 
-        // Pins a person to a static sub group of their group, or back to rotating ('' = rotates)
-        function setSubGroupPin(empId, groupId, subId) {
-            const emp = employees.find(e => e.id === empId);
-            if (!emp) return;
-            emp.subPins = { ...(emp.subPins || {}) };
-            if (subId) emp.subPins[groupId] = subId;
-            else delete emp.subPins[groupId];
-            sortAndRenderEmployees();
-            generateSchedule();
-        }
+
 
         function clearEmployeeDuties(id) {
             const emp = employees.find(e => e.id === id);
@@ -9081,11 +9060,7 @@
                     <tr class="rg-sub-row">
                         <td><span class="rg-tag rg-tag-sub">Sub group</span><input type="text" maxlength="30" value="${escapeHTML(s.name)}" aria-label="Sub group name" onchange="updateRotationGroup('${s.id}', 'name', this.value)"></td>
                         <td>
-                            <select aria-label="Rotating or static" onchange="updateRotationGroup('${s.id}', 'rotating', this.value === 'yes')">
-                                <option value="yes" ${s.rotating ? 'selected' : ''}>Rotating</option>
-                                <option value="no" ${s.rotating ? '' : 'selected'}>Static</option>
-                            </select>
-                            <label class="ag-caption" style="white-space: nowrap;"><input type="checkbox" ${s.banker ? 'checked' : ''} ${s.rotating ? '' : 'disabled'} onchange="setBankerSubGroup('${s.id}', this.checked)"> Banker</label>
+                            <label class="ag-caption" style="white-space: nowrap;"><input type="checkbox" ${s.banker ? 'checked' : ''} onchange="setBankerSubGroup('${s.id}', this.checked)"> Banker</label>
                         </td>
                         <td>${groupShiftText(s) || '<span class="ag-caption">whole day</span>'}</td>
                         <td>${subNow}</td>
@@ -9116,7 +9091,7 @@
                         </td>
                     </tr>${subRows}
                     <tr class="rg-sub-add">
-                        <td colspan="5"><button class="ag-link" title="Split this group into sub groups, each with its own hours, roles and swaps" onclick="addSubGroup('${g.id}')">+ Add sub group</button> <span class="ag-caption">Each time someone reaches ${escapeHTML(g.name)}, they are put into one of its sub groups.</span></td>
+                        <td colspan="5"><button class="ag-link" title="Split this group into sub groups, each with its own hours, roles and swaps" onclick="addSubGroup('${g.id}')">+ Add sub group</button> <span class="ag-caption">Each time someone reaches ${escapeHTML(g.name)}, they are put into one of its sub groups by fairness.</span></td>
                     </tr>`;
                 }).join('');
                 return `
