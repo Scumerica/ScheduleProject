@@ -610,9 +610,6 @@
             cursor: default;
         }
         /* Positions and quotas live in Settings, not on the stations page */
-        #win-config .sticky-rules {
-            display: none;
-        }
         /* Every page is reached from the tabs, so the old way back is not needed */
         /* Printing, exporting and resetting are in the top menu */
         #ev-print, #dc-export, #dc-print, #dc-reset, #fw-print, #hp-export, #hp-print, #ap-export, #ap-print, #ap-settings,
@@ -1013,14 +1010,6 @@
         }
 
         /* Sticky Rules Accordion Container */
-        .sticky-rules {
-            position: sticky;
-            top: -16px;
-            background: var(--panel-bg);
-            z-index: 5;
-            padding-top: 2px;
-            margin-bottom: 12px;
-        }
 
         /* Collapsible Section Accordions */
         details {
@@ -1117,18 +1106,8 @@
             color: var(--label-color);
         }
 
-        /* Role list: order buttons, name, three settings, rename/delete */
-        .role-row {
-            display: grid;
-            grid-template-columns: 28px 1.3fr 0.7fr 0.7fr 0.7fr 92px 76px;
-            gap: 6px;
-            align-items: center;
-            margin-bottom: 8px;
-            font-size: 0.8rem;
-        }
         .role-flags { display: flex; flex-direction: column; gap: 3px; }
         .role-station-type { width: 100% !important; padding: 3px 4px !important; font-size: 0.75rem !important; }
-        .role-flag-note { font-size: 0.72rem; color: var(--text-muted); }
         .role-drag { cursor: grab; user-select: none; font-size: 1.1rem; line-height: 1; color: var(--text-muted); text-align: center; padding: 4px 0; border-radius: 4px; }
         .role-drag:hover, .role-drag:focus-visible { color: var(--text); background: var(--input-bg); outline: none; }
         [data-drag-id].dragging { opacity: 0.4; }
@@ -1152,23 +1131,6 @@
             font-size: 0.68rem;
             font-weight: 600;
         }
-        .role-row header {
-            font-weight: 600;
-            color: var(--label-color);
-        }
-        .role-row label {
-            margin-bottom: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .role-row input {
-            min-width: 0;
-        }
-        .role-actions {
-            display: flex;
-            gap: 2px;
-        }
         .role-btn {
             padding: 2px 5px;
             font-size: 0.7rem;
@@ -1177,23 +1139,6 @@
         .role-btn:disabled {
             opacity: 0.3;
             cursor: default;
-        }
-        /* Clickable > / = marker between two roles */
-        .role-sep {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin: -4px 0 4px 52px;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-        }
-        .role-sep .role-btn {
-            min-width: 22px;
-            background-color: #64748b;
-            font-weight: 700;
-        }
-        .role-sep .role-btn.tied {
-            background-color: #d97706;
         }
 
         /* Cards & Lists */
@@ -1541,19 +1486,6 @@
         [data-theme="dark"] .badge.secondary-badge {
             color: #c4b5fd;
         }
-        .role-sub-heading {
-            margin: 10px 0 6px 0;
-            padding-top: 8px;
-            border-top: 1px solid var(--border);
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-        .role-secondary-mark {
-            text-align: center;
-            font-weight: 700;
-            color: #7c3aed;
-        }
         .secondary-setting {
             padding: 10px;
             margin-bottom: 8px;
@@ -1630,7 +1562,6 @@
         .switch input:checked + .switch-track { background: var(--primary); }
         .switch input:checked + .switch-track::after { left: 20px; }
         .switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
-        .role-row { grid-template-columns: 28px 1.3fr 0.7fr 0.7fr 0.7fr 124px 76px; }
         .role-blocks { margin: -2px 0 12px 52px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg); font-size: 0.8rem; }
         .rb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .gt-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid var(--border); }
@@ -1640,9 +1571,31 @@
         .gq-table input { width: 72px; margin: 0; }
         .gq-table tr.gq-on td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
         .gq-short { color: #dc2626; font-weight: 600; }
-        .role-total { font-size: 0.85rem; align-self: center; padding: 0 4px; }
-        .role-total small { display: block; font-size: 0.72rem; color: var(--text-muted); }
-        .role-total.muted { color: var(--text-muted); font-size: 0.75rem; }
+        .gq-heading { font-size: 0.95rem; margin: 14px 0 6px; }
+        .gq-priority { white-space: nowrap; }
+        .gq-priority .role-btn { margin-left: 6px; min-width: 24px; font-size: 0.85rem; font-weight: 700; background-color: #64748b; }
+        .gq-priority .role-btn.tied { background-color: #b45309; }
+        .gq-add { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .gq-add select { flex: 1; min-width: 160px; max-width: 360px; }
+        .gq-table td select { width: auto; margin: 0; }
+        .gq-name { white-space: nowrap; }
+        .gq-name .role-btn { margin-left: 4px; }
+        .gq-table .role-flag input { width: auto; }
+        .gq-table .role-flag { margin: 3px 0; }
+        .gq-options .ag-link { font-size: 0.75rem; }
+        .gq-add input { flex: 1; min-width: 160px; max-width: 360px; }
+        .oa-unused { font-size: 0.8rem; color: #b45309; font-weight: 600; }
+        [data-theme="dark"] .oa-unused { color: #fbbf24; }
+        .go-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+        .go-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--input-bg); font-size: 0.82rem; }
+        .go-head { display: flex; align-items: baseline; gap: 8px; }
+        .go-head .ag-caption { flex: 1; }
+        .go-shifts { margin: 4px 0 8px; color: var(--text-muted); }
+        .go-table { width: 100%; border-collapse: collapse; }
+        .go-table th { text-align: left; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; padding: 2px 4px; border-bottom: 1px solid var(--border); }
+        .go-table td { padding: 3px 4px; }
+        .go-table .go-none { color: var(--text-muted); }
+        .go-swaps { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
         .rb-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
         .rb-table th { text-align: left; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; padding: 2px 4px; }
         .rb-table td { padding: 2px 4px; }
@@ -3461,8 +3414,9 @@
 
             <div class="help-card settings-wide" data-scope="office" data-gtab="group">
                 <h2><span class="gt-name"></span>: assignments and quotas</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Enter daily staffing needs and define max rotation and break days.</small>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Add or remove this group's assignments and drag them into priority order: when staff are short, the ones at the top are filled first. Max Rotation and Break Rotation are in days; -1 means no limit. An assignment's name and options are shared by every group that has it.</small>
                 <div id="settings-group-quotas"></div>
+                <div id="settings-secondary"></div>
             </div>
 
             <div class="help-card settings-wide" data-scope="office" data-gtab="group">
@@ -3475,39 +3429,18 @@
 
             <div class="help-card settings-wide" data-scope="office">
                 <h2>Assignments</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Create assignments and set priority order</small>
-                <div id="office-hierarchy-summary" style="font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
-                <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
-                    <span></span>
-                    <header>Assignment</header>
-                    <header>Required (all groups)</header>
-                    <header>Max Rotation</header>
-                    <header>Break Rotation</header>
-                    <header>Options</header>
-                    <span></span>
-                </div>
-
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Every assignment in your office. To add, change or remove one, open a rotation group's tab.</small>
                 <div id="office-role-list"></div>
 
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <input type="text" id="office-new-role-name" placeholder="New assignment for this office" maxlength="40" style="flex: 1; min-width: 160px;" onkeydown="if (event.key === 'Enter') addRoleFromInput('office-new-role-name')">
-                    <button onclick="addRoleFromInput('office-new-role-name')">Add Assignment</button>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
-                    <select id="secondary-make-select" style="flex: 1; min-width: 160px;" aria-label="Assignment to make secondary"></select>
-                    <button id="btn-make-secondary" style="background-color: #64748b;" title="Turn an assignment into a secondary role, carried on top of someone's main assignment">Make Secondary</button>
-                </div>
+            </div>
+
+            <div class="help-card settings-wide" data-scope="office">
+                <h2>Rotation groups at a glance</h2>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">What is set on each group's tab. Open a tab to change it.</small>
+                <div id="settings-group-overview" class="go-grid"></div>
             </div>
 
             <!-- ===== Admin settings ===== -->
-            <div class="help-card" data-scope="office" data-requires="secondary">
-                <h2>Secondary (ghost) roles</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">
-                    A secondary role is carried on top of someone's main job, for example CRC for typists who may be pulled to the front. It takes no station, is not part of the hierarchy and does not count toward staffing or appointments. Each week its Required number of people are picked from those whose main job is one of the assignments ticked below, on a rotation of its own (Max Rotation and Break Rotation) that leaves the main assignments' rotation alone. Set its quotas in the assignment list.
-                </small>
-                <div id="settings-secondary"></div>
-            </div>
-
             <div class="help-card" data-scope="admin">
                 <h2>Fairness Assignment Limiter</h2>
                 <div style="display: flex; align-items: center; gap: 8px;">
@@ -3939,36 +3872,6 @@
             <span>Counter Roster Manager</span>
         </div>
         <div class="window-body">
-            <div class="sticky-rules">
-                <details open style="margin-bottom: 0;">
-                    <summary>Assignment Quotas & Break Rules</summary>
-                    <div class="collapsible-content">
-                        <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.75rem;">
-                            💡 Tip: Required is staff per <strong>day</strong>. Max Rotation and Break Rotation cooldown are both in <strong>days</strong> (5 = one work week). Assignments are held for the whole week, so use a Max Rotation of 5 or more. Days out do not count toward the cooldown. Enter <strong>-1</strong> for unlimited/zero cooldown.
-                        </small>
-                        <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.75rem;">
-                            ↕ The list order is the role hierarchy: roles higher up are staffed first when staff are short, and are listed first in the schedule. Use ▲ ▼ to reorder, and click the <strong>&gt;</strong> / <strong>=</strong> button between two roles to make them equal priority. Use ✎ to rename any assignment. An assignment you added can also be removed (✕) here; the default assignments can only be removed on the Settings page.
-                        </small>
-                        <div id="role-hierarchy-summary" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg);"></div>
-                        <div class="role-row" style="border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px;">
-                            <span></span>
-                            <header>Assignment</header>
-                            <header>Required (all groups)</header>
-                            <header>Max Rotation</header>
-                            <header>Break Rotation</header>
-                            <span></span>
-                        </div>
-
-                        <div id="role-config-list"></div>
-
-                        <div style="display: flex; gap: 6px;">
-                            <input type="text" id="new-role-name" placeholder="New role name" maxlength="40" style="flex: 1; min-width: 0;">
-                            <button id="btn-add-role">Add Role</button>
-                        </div>
-                    </div>
-                </details>
-            </div>
-
             <details open>
                 <summary>Add Counters</summary>
                 <div class="collapsible-content">
@@ -4054,7 +3957,7 @@
                     <tr>
                         <th><button class="sort-btn" data-sort="name" title="Sort by employee name">Employee <span class="sort-arrow"></span></button></th>
                         <th><button class="sort-btn" data-sort="station" title="Sort by station">Station <span class="sort-arrow"></span></button></th>
-                        <th><button class="sort-btn" data-sort="position" title="Sort by assignment">Assignment <span class="sort-arrow"></span></button></th>
+                        <th><button class="sort-btn" data-sort="position" title="Sort by current assignment">Current Assignment <span class="sort-arrow"></span></button></th>
                         <th title="Where the person moves to in an assignment swap, and when">Swaps</th>
                         <th><button class="sort-btn" data-sort="next" title="Sort by days until the next special assignment">Next Assignment <span class="sort-arrow"></span></button></th>
                         <th><button class="sort-btn" data-sort="start" title="Sort by shift start">Start <span class="sort-arrow"></span></button></th>
@@ -4427,6 +4330,7 @@
                 ...(g.shiftName ? { shiftName: String(g.shiftName) } : {}),
                 ...(Array.isArray(g.moreShifts) && g.moreShifts.some(Boolean) ? { moreShifts: g.moreShifts.filter(Boolean).map(s => ({ id: String(s.id || newShiftId()), name: String(s.name || ''), ...cleanShiftTimes(s) })) } : {}),
                 ...(Number.isInteger(g.maxAuxPerWeek) ? { maxAuxPerWeek: Math.max(-1, g.maxAuxPerWeek) } : {}),
+                ...(Array.isArray(g.assignments) ? { assignments: g.assignments.filter((a, i, all) => a && a.id && all.findIndex(x => x && x.id === a.id) === i).map(a => ({ id: String(a.id), tie: !!a.tie })) } : {}),
                 ...(g.hideBreaks && ['am', 'lunch', 'pm'].some(s => g.hideBreaks[s]) ? { hideBreaks: Object.fromEntries(['am', 'lunch', 'pm'].filter(s => g.hideBreaks[s]).map(s => [s, true])) } : {})
             }));
             // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
@@ -5840,6 +5744,113 @@
             return { req: Math.max(0, parseInt(pick('req', 0)) || 0), rot: pick('rot', role.rot), brk: pick('brk', role.brk) };
         }
 
+        // ---- Each rotation group's own assignments, in priority order ----
+        // group.assignments = [{ id, tie }]: the assignments its people work, highest priority first. tie means equal
+        // priority with the one above it. Secondary roles are in the same list, but have no priority. A group without
+        // a list (an older file) works every assignment in the office's order, until ensureGroupAssignmentLists gives it one.
+        function groupAssignmentList(g) {
+            const list = Array.isArray(g.assignments) ? g.assignments : roles.map(r => ({ id: r.id, tie: !!r.tieWithPrev }));
+            return list.map(a => ({ tie: !!a.tie, role: roles.find(r => r.id === a.id) })).filter(a => a.role);
+        }
+
+        // Its main assignments as [{ role, tie, tier }]: equal ones share a tier, 0 is the highest
+        function groupPrimaries(g) {
+            let tier = -1;
+            return groupAssignmentList(g).filter(a => !a.role.secondary).map((a, i) => {
+                const tie = i > 0 && a.tie;
+                if (!tie) tier++;
+                return { role: a.role, tie: tie, tier: tier };
+            });
+        }
+
+        function groupSecondaries(g) {
+            return groupAssignmentList(g).map(a => a.role).filter(r => r.secondary && r.enabled !== false);
+        }
+
+        function groupHasRole(groupId, role) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            return !g || !role || !Array.isArray(g.assignments) || g.assignments.some(a => a.id === role.id);
+        }
+
+        // Whether a person's rotation group this week works the assignment (given by name)
+        function groupWorksRole(emp, roleName, weekNum) {
+            return groupHasRole(getEmployeeActiveGroup(emp, weekNum), roles.find(r => r.name === roleName));
+        }
+
+        function ensureGroupAssignmentLists() {
+            rotationGroups.forEach(g => {
+                if (Array.isArray(g.assignments)) return;
+                // A group of only supervisory people starts with none, as they are never given one
+                const people = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
+                const list = groupAssignmentList(g);
+                const idle = people.length > 0 && people.every(isSupervisory) && !list.some(a => groupRuleOf(a.role, g.id).req > 0);
+                g.assignments = idle ? [] : list.map(a => ({ id: a.role.id, tie: a.tie }));
+            });
+        }
+
+        // The group's list with its main assignments in this order, the secondary roles after them
+        function setGroupPrimaries(g, list) {
+            g.assignments = list.map((a, i) => ({ id: a.role.id, tie: i > 0 && !!a.tie }))
+                .concat(groupAssignmentList(g).filter(a => a.role.secondary).map(a => ({ id: a.role.id, tie: false })));
+            refreshAfterRoleChange();
+        }
+
+        // Puts an assignment in a group, last in its order, with one person a day to start with
+        function addGroupAssignment(groupId, roleId) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            const role = roles.find(r => r.id === roleId);
+            if (!g || !role) return;
+            ensureGroupAssignmentLists();
+            if (groupHasRole(groupId, role)) return;
+            g.assignments.push({ id: roleId, tie: false });
+            setGroupQuota(roleId, groupId, 'req', 1);
+        }
+
+        function removeGroupAssignment(groupId, roleId) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            const role = roles.find(r => r.id === roleId);
+            if (!g || !role) return;
+            ensureGroupAssignmentLists();
+            if (!rotationGroups.some(x => x.id !== groupId && groupHasRole(x.id, role))) return deleteRole(roleId, g.name);
+            const holders = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === groupId
+                && (role.secondary ? (e.secondaryRoles || []).includes(role.name) : e.weekRole === role.name)).length;
+            if (holders > 0 && !confirm(`Remove ${role.label} from ${g.name}? ${holders} ${holders === 1 ? 'person has' : 'people have'} it this week and will be given something else. It stays in your other groups.`)) return;
+            g.assignments = g.assignments.filter(a => a.id !== roleId);
+            setGroupQuota(roleId, groupId, 'req', 0);
+        }
+
+        // The = and > markers stay where they are; only the assignments change places
+        function placeGroupAssignment(groupId, roleId, indexOf) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            if (!g) return;
+            const list = groupPrimaries(g);
+            const ties = list.map(a => a.tie);
+            const from = list.findIndex(a => a.role.id === roleId);
+            if (from < 0) return;
+            const [moved] = list.splice(from, 1);
+            const to = indexOf(list, from);
+            if (to < 0 || to > list.length) return;
+            list.splice(to, 0, moved);
+            setGroupPrimaries(g, list.map((a, i) => ({ role: a.role, tie: ties[i] })));
+        }
+
+        function moveGroupAssignment(groupId, roleId, delta) {
+            placeGroupAssignment(groupId, roleId, (list, from) => from + delta);
+        }
+
+        function reorderGroupAssignment(groupId, dragId, targetId, after) {
+            placeGroupAssignment(groupId, dragId, list => {
+                const target = list.findIndex(a => a.role.id === targetId);
+                return target < 0 ? -1 : target + (after ? 1 : 0);
+            });
+        }
+
+        function toggleGroupTie(groupId, roleId) {
+            const g = rotationGroups.find(x => x.id === groupId);
+            if (!g) return;
+            setGroupPrimaries(g, groupPrimaries(g).map(a => a.role.id === roleId ? { ...a, tie: !a.tie } : a));
+        }
+
         function roleBlocks(role) {
             if (!role) return null;
             if (role.groupRules) return rotationGroups.map(g => ({ group: g.id, need: groupRuleOf(role, g.id).req })).filter(b => b.need > 0);
@@ -5883,9 +5894,10 @@
                 left -= n;
             });
             if (left === 0) return counts;
-            const groups = workingGroups();
+            const having = workingGroups().filter(g => groupHasRole(g.id, role));
+            const groups = having.length > 0 ? having : workingGroups();
             const inGroup = g => scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
-            let weights = groups.map(g => inGroup(g).filter(e => e[role.prop]).length);
+            let weights = groups.map(g => inGroup(g).filter(e => e[role.prop] || (role.secondary && !role.tickedOnly)).length);
             if (weights.every(w => w === 0)) weights = groups.map(g => inGroup(g).length);
             if (weights.every(w => w === 0)) weights = groups.map(() => 1);
             const sum = weights.reduce((a, b) => a + b, 0);
@@ -5901,7 +5913,8 @@
         // Required was changed outside the group tabs has its Required shared out over the groups. Swaps from before
         // swaps belonged to a group are given to each group whose people take assignments.
         function ensureGroupRules() {
-            primaryRoles().forEach(role => {
+            if (employees.length > 0) ensureGroupAssignmentLists();
+            roles.forEach(role => {
                 const groupSum = role.groupRules ? rotationGroups.reduce((sum, g) => sum + groupRuleOf(role, g.id).req, 0) : null;
                 const total = role.groupRules ? Math.max(0, parseInt(role.req) || 0) : getRoleRules(role.name).req;
                 if (role.groupRules && groupSum === total) return;
@@ -5916,6 +5929,8 @@
                     brk: old[g.id] && old[g.id].brk !== undefined ? old[g.id].brk : role.brk
                 });
                 role.req = Math.max(0, total);
+                // A group given places always has the assignment in its list
+                rotationGroups.forEach(g => { if (counts[g.id] > 0 && !groupHasRole(g.id, role)) g.assignments.push({ id: role.id, tie: false }); });
                 delete role.useGroups;
                 delete role.groupNeeds;
             });
@@ -5965,112 +5980,91 @@
         // ROLE MANAGEMENT (custom roles & hierarchy)
         // ==========================================
 
-        // The position list is drawn twice: on the main screen (quotas, order and renaming; a default
-        // position cannot be removed there) and on the Settings page (everything).
+        // The Office tab lists each assignment and its basic info, to read only. They are added, changed and removed
+        // on the rotation groups' tabs.
         function renderRoleConfig() {
-            // The old list in the stations window is kept for its element ids but no longer shown
-            renderRoleList('role-config-list', 'role-hierarchy-summary', 'cfg');
-            renderRoleList('office-role-list', 'office-hierarchy-summary', 'off');
+            renderOfficeAssignments();
             renderSecondarySettings();
         }
 
-        // Every assignment is the office's own: its quotas, order, name and options are all set here.
-        // Rows are dragged by their ⠿ handle (or moved with the arrow keys on it) to set the hierarchy.
-        function renderRoleList(listId, summaryId, idPrefix) {
-            const listEl = document.getElementById(listId);
-            if (!listEl) return;
-            listEl.innerHTML = '';
-            const roles = primaryRoles();   // the hierarchy is made of main positions only
-
-            const settingInputs = (id, cfg) => ['req', 'rot', 'brk'].map(field => {
-                const value = parseInt(cfg[field]);
-                return `<input type="number" id="${idPrefix}-${field === 'req' ? 'cap' : field}-${id}" value="${isNaN(value) ? '' : value}" min="-1" oninput="updateRoleSetting('${id}', '${field}', this.value)">`;
+        function renderOfficeAssignments() {
+            const box = document.getElementById('office-role-list');
+            if (!box) return;
+            const rows = visibleRoles().map(role => {
+                const users = rotationGroups.filter(g => groupHasRole(g.id, role));
+                const everyone = role.secondary && !secondaryRotates(role);
+                const station = role.secondary ? 'None needed' : STATION_TYPES.find(t => t.key === roleStationType(role)).label
+                    + (roleStationType(role) === 'typing' && role.seatsLast ? ', seats last' : '');
+                return `
+                    <tr>
+                        <td><strong title="${escapeHTML(role.name)}">${escapeHTML(role.label)}</strong></td>
+                        <td>${role.secondary ? 'Secondary' : 'Main'}</td>
+                        <td>${station}</td>
+                        <td>${everyone ? 'Everyone selected for it' : Math.max(0, getRoleRules(role.name).req)}</td>
+                        <td>${users.length === 0 ? '<span class="oa-unused">Not in any group</span>'
+                            : users.map(g => `${escapeHTML(g.name)}${everyone ? '' : ` (${groupRuleOf(role, g.id).req})`}`).join(', ')}</td>
+                    </tr>`;
             }).join('');
-            // Main assignments and Typing take their quotas from each rotation group's tab: this list shows the office total
-            const byGroup = (id, cfg) => {
-                const split = id === 'typing' ? '' : rotationGroups.filter(g => groupRuleOf(cfg, g.id).req > 0).map(g => `${g.name} ${groupRuleOf(cfg, g.id).req}`).join(' · ');
-                const note = 'Set on each rotation group\'s tab';
-                return `<span class="role-total" title="${escapeHTML(split || note)}">${id === 'typing' ? 'Everyone else' : getRoleRules(cfg.name).req}${split ? `<small>${escapeHTML(split)}</small>` : ''}</span>
-                    <span class="role-total muted" title="${note}">by group</span><span class="role-total muted" title="${note}">by group</span>`;
-            };
-            const flags = role => `
-                    <div class="role-flags">
-                        ${stationTypeSelectHTML(role, `setRoleStationType('${role.id}', this.value)`)}
-                        ${roleStationType(role) === 'typing' ? `
-                        <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the assignment without a station, and no warning is shown.">
-                            <input type="checkbox" ${role.seatsLast ? 'checked' : ''} onchange="setRoleSeatsLast('${role.id}', this.checked)"> Seats last
-                        </label>` : ''}
+            box.innerHTML = `
+                <table class="settings-table oa-table">
+                    <thead><tr><th>Assignment</th><th>Type</th><th>Station</th><th>Needed per day</th><th>Rotation groups</th></tr></thead>
+                    <tbody>
+                        ${rows}
+                        <tr><td><strong>Typing</strong></td><td>Always included</td><td>Typing station</td><td>Everyone else</td><td>All</td></tr>
+                    </tbody>
+                </table>`;
+        }
+
+        // Main or secondary. Turning a main assignment into a secondary one asks first, so the list is redrawn in case it is declined.
+        function setRoleType(id, type) {
+            if (type === 'secondary') makeRoleSecondary(id); else makeRolePrimary(id);
+            renderRoleConfig();
+        }
+
+        // ---- The Office tab's overview: what each group's tab holds, to read at a glance ----
+        function renderGroupOverview() {
+            const box = document.getElementById('settings-group-overview');
+            if (!box) return;
+            box.innerHTML = rotationGroups.map(g => {
+                const people = scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
+                const everyone = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
+                const limit = (n, none) => parseInt(n) === -1 ? none : `${n} days`;
+                const line = (role, mark) => {
+                    const q = groupRuleOf(role, g.id);
+                    const ticked = people.filter(e => e[role.prop]).length;
+                    const short = !role.secondary && q.req > ticked;
+                    return `<tr class="${q.req > 0 || (role.secondary && !secondaryRotates(role)) ? '' : 'go-none'}">
+                        <td>${mark}</td><td>${escapeHTML(role.label)}</td>
+                        ${role.secondary && !secondaryRotates(role) ? '<td colspan="3">everyone selected for it</td>'
+                            : `<td class="${short ? 'gq-short' : ''}"${short ? ` title="Only ${ticked} in ${escapeHTML(g.name)} can work it"` : ''}>${q.req}${short ? ' ⚠️' : ''}</td><td>${limit(q.rot, 'no limit')}</td><td>${limit(q.brk, 'none')}</td>`}
+                    </tr>`;
+                };
+                const primaries = groupPrimaries(g), secondaries = groupSecondaries(g);
+                const swaps = lunchSwapRules.filter(rule => rule.group === g.id);
+                const shifts = groupShifts(g).map(s => {
+                    const times = [['am', 'break'], ['lunch', 'lunch'], ['pm', 'break']].filter(([slot]) => breakShownFor(g.id, slot)).map(([slot, word]) => `${word} ${s[slot]}`);
+                    const extra = (s.overrides || []).length;
+                    return `<div>${groupShifts(g).length > 1 ? `<strong>${escapeHTML(shiftLabel(g, s))}:</strong> ` : ''}${s.start && s.end ? `${formatClock(s.start)}–${formatClock(s.end)}` : 'Whole day'}${times.length > 0 ? ` · ${times.join(', ')}` : ''}${extra > 0 ? ` · ${extra} override${extra === 1 ? '' : 's'}` : ''}</div>`;
+                }).join('');
+                return `
+                    <div class="go-card">
+                        <div class="go-head">
+                            <strong>${escapeHTML(g.name)}</strong>
+                            <span class="ag-caption">${g.title ? `${escapeHTML(titleGroupName(g.title))} · ` : ''}${g.rotating ? 'Rotating' : 'Static'} · ${everyone} ${everyone === 1 ? 'person' : 'people'} this week</span>
+                            <button class="ag-link" onclick="openSettingsGroupTab('${g.id}')">Open tab</button>
+                        </div>
+                        <div class="go-shifts">${shifts}</div>
+                        ${primaries.length + secondaries.length === 0 ? `<div class="ag-caption">${people.length === 0 && everyone > 0 ? 'Supervisory: breaks and lunch only' : 'Typing only'}</div>` : `
+                        <table class="go-table">
+                            <thead><tr><th title="Priority">#</th><th>Assignment</th><th>Per day</th><th>Max</th><th>Break</th></tr></thead>
+                            <tbody>${primaries.map(a => line(a.role, a.tier + 1)).join('')}${secondaries.map(r => line(r, '<span title="Secondary">+</span>')).join('')}</tbody>
+                        </table>`}
+                        ${swaps.length === 0 ? '' : `<div class="go-swaps">${swaps.map(rule => {
+                            const [left, right] = lunchSwapSides(rule);
+                            return `<div>⇄ ${rule.time ? formatClock(rule.time) : 'no time set'}: ${escapeHTML(lunchSwapSideText(left))} ⇄ ${escapeHTML(lunchSwapSideText(right))}</div>`;
+                        }).join('')}</div>`}
                     </div>`;
-            const actions = role => `
-                    <div class="role-actions">
-                        <button class="role-btn" title="Rename" onclick="renameRole('${role.id}')">✎</button>
-                        <button class="role-btn btn-danger" title="Remove this assignment" onclick="deleteRole('${role.id}')">✕</button>
-                    </div>`;
-
-            const tiers = getRoleTierMap();
-            document.getElementById(summaryId).textContent = roles.length === 0 ? 'No assignments yet: everyone works Typing. Add one below.' : roles
-                .map((r, idx) => (idx === 0 ? '' : (r.tieWithPrev ? ' = ' : ' > ')) + r.label)
-                .join('');
-
-            roles.forEach((role, idx) => {
-                if (idx > 0) {
-                    const sep = document.createElement('div');
-                    sep.className = 'role-sep';
-                    sep.innerHTML = `
-                        <button class="role-btn ${role.tieWithPrev ? 'tied' : ''}" title="Click to switch between higher priority (>) and equal priority (=)" onclick="toggleRoleTie('${role.id}')">${role.tieWithPrev ? '=' : '>'}</button>
-                        <span>${role.tieWithPrev ? 'equal priority' : 'higher priority than'}</span>
-                    `;
-                    listEl.appendChild(sep);
-                }
-
-                const row = document.createElement('div');
-                row.className = 'role-row';
-                row.dataset.dragId = role.id;
-                row.innerHTML = `
-                    ${dragHandleHTML(role.label)}
-                    <label title="${escapeHTML(role.name)}">${tiers[role.name] + 1}. ${escapeHTML(role.label)}</label>
-                    ${byGroup(role.id, role)}
-                    ${flags(role)}
-                    ${actions(role)}
-                `;
-                listEl.appendChild(row);
-            });
-            enableDragReorder(listEl, (dragId, targetId, after) => reorderRole(dragId, targetId, after), id => moveRole(id, -1), id => moveRole(id, 1));
-
-            const typingRow = document.createElement('div');
-            typingRow.className = 'role-row';
-            typingRow.innerHTML = `
-                    <span></span>
-                    <label title="Everyone not on an assignment above works a typing station">Typing</label>
-                    ${byGroup('typing', typingConfig)}
-                    <span class="role-flag-note">Everyone else</span>
-                    <span></span>
-            `;
-            listEl.appendChild(typingRow);
-
-            // Secondary roles: own quotas and rotation, outside the hierarchy
-            const secondaries = secondaryRoles();
-            if (secondaries.length > 0) {
-                const heading = document.createElement('div');
-                heading.className = 'role-sub-heading';
-                heading.textContent = 'Secondary roles (carried on top of a main assignment)';
-                listEl.appendChild(heading);
-            }
-            secondaries.forEach(role => {
-                const drawn = (role.drawFrom || []).map(id => id === TYPING_POSITION ? 'Typing' : (roles.find(r => r.id === id) || {}).label).filter(x => x);
-                const row = document.createElement('div');
-                row.className = 'role-row';
-                // Out of the rotation, everyone ticked carries it, so it has no quotas to set
-                const offTitle = `${role.label} is not rotated: everyone ticked for it carries it. Turn rotation on under Settings.`;
-                row.innerHTML = `
-                    <span class="role-secondary-mark" title="Secondary role">+</span>
-                    <label title="${escapeHTML(role.name)}: picked from ${escapeHTML(drawn.join(', ') || 'no assignments yet')}">${escapeHTML(role.label)}</label>
-                    ${secondaryRotates(role) ? settingInputs(role.id, role) : ['cap', 'rot', 'brk'].map(f => `<input type="number" id="${idPrefix}-${f}-${role.id}" placeholder="–" disabled title="${escapeHTML(offTitle)}">`).join('')}
-                    <span></span>
-                    ${actions(role)}
-                `;
-                listEl.appendChild(row);
-            });
+            }).join('');
         }
 
         // ---- Drag to reorder ----
@@ -6164,10 +6158,6 @@
             refreshAfterRoleChange();
         }
 
-        function setRoleInfoDesk(id, on) {
-            setRoleStationType(id, on ? 'info' : 'typing');
-        }
-
         function setSecondaryEnabled(id, on) {
             const role = roles.find(r => r.id === id);
             if (!role) return;
@@ -6184,102 +6174,67 @@
             generateSchedule();
         }
 
-        function updateRoleSetting(id, field, value) {
-            const target = id === 'typing' ? typingConfig : roles.find(r => r.id === id);
-            if (!target) return;
-            target[field] = parseInt(value);
-            sortAndRenderEmployees();
-            generateSchedule();
+        // Orders open slots by priority. A slot that belongs to a rotation group (its block, or slot.group) follows that
+        // group's own order. Assignments of equal priority take turns (one slot each, then a second each, ...) so that
+        // when staff are short the shortage is shared between them.
+        function slotTierFinder() {
+            const byGroup = new Map();
+            return slot => {
+                const id = (slot.block && slot.block.group) || slot.group || '';
+                if (!byGroup.has(id)) {
+                    const g = rotationGroups.find(x => x.id === id) || { assignments: undefined };
+                    byGroup.set(id, Object.fromEntries(groupPrimaries(g).map(a => [a.role.name, a.tier])));
+                }
+                const tier = byGroup.get(id)[slot.role];
+                return tier === undefined ? 999 : tier;
+            };
         }
 
-        function moveRole(id, delta) {
-            // Only main positions are ordered; secondary roles stay after them
-            const ordered = primaryRoles();
-            const idx = ordered.findIndex(r => r.id === id);
-            const target = idx + delta;
-            if (idx < 0 || target < 0 || target >= ordered.length) return;
-
-            // The > and = markers stay where they are; only the two roles trade places
-            const ties = ordered.map(r => !!r.tieWithPrev);
-            [ordered[idx], ordered[target]] = [ordered[target], ordered[idx]];
-            ordered.forEach((r, i) => r.tieWithPrev = ties[i]);
-            roles = ordered.concat(allSecondaryRoles());
-            refreshAfterRoleChange();
-        }
-
-        // Puts a dragged assignment before or after another one. As with ▲ ▼, the > and = markers stay in place.
-        function reorderRole(dragId, targetId, after) {
-            const ordered = primaryRoles();
-            const ties = ordered.map(r => !!r.tieWithPrev);
-            const from = ordered.findIndex(r => r.id === dragId);
-            if (from < 0 || !ordered.some(r => r.id === targetId)) return;
-            const [moved] = ordered.splice(from, 1);
-            const target = ordered.findIndex(r => r.id === targetId);
-            ordered.splice(target + (after ? 1 : 0), 0, moved);
-            ordered.forEach((r, i) => r.tieWithPrev = i > 0 && ties[i]);
-            roles = ordered.concat(allSecondaryRoles());
-            refreshAfterRoleChange();
-        }
-
-        function toggleRoleTie(id) {
-            const role = roles.find(r => r.id === id);
-            if (!role) return;
-            role.tieWithPrev = !role.tieWithPrev;
-            refreshAfterRoleChange();
-        }
-
-        // Tier number for each role: a role marked "=" shares the tier of the role above it
-        function getRoleTierMap() {
-            const tiers = {};
-            let tier = 0;
-            primaryRoles().forEach((r, idx) => {
-                if (idx > 0 && !r.tieWithPrev) tier++;
-                tiers[r.name] = tier;
-            });
-            return tiers;
-        }
-
-        // Orders open slots by tier. Roles of equal priority take turns (one slot each, then a second
-        // each, ...) so that when staff are short the shortage is shared between them.
         function sortByHierarchy(slots) {
-            const tiers = getRoleTierMap();
+            const tierOf = slotTierFinder();
             const names = getRoleNames();
             const seen = {};
             slots.forEach(s => {
-                seen[s.role] = (seen[s.role] || 0) + 1;
-                s.turn = seen[s.role];
+                const key = `${s.role}|${(s.block && s.block.group) || s.group || ''}`;
+                seen[key] = (seen[key] || 0) + 1;
+                s.turn = seen[key];
+                s.tier = tierOf(s);
             });
-            return slots.sort((a, b) => (tiers[a.role] - tiers[b.role]) || (a.turn - b.turn) || (names.indexOf(a.role) - names.indexOf(b.role)));
+            return slots.sort((a, b) => (a.tier - b.tier) || (a.turn - b.turn) || (names.indexOf(a.role) - names.indexOf(b.role)));
         }
 
         // Returns an error message, or '' when the name can be used
         function validateRoleName(name, ignoreId) {
-            if (!name) return 'Please enter a role name.';
+            if (!name) return 'Please enter a name for the assignment.';
             if (name.length > 40) return 'Role names can be up to 40 characters.';
             if (/^(out|unassigned|counter|typing)\b/i.test(name)) return 'Role names cannot start with Out, Unassigned, Counter or Typing.';
             if (/\(Counter\s+\d+\)$/i.test(name)) return 'Role names cannot end with a counter number.';
             if (roles.some(r => r.id !== ignoreId && (r.name.toLowerCase() === name.toLowerCase() || r.label.toLowerCase() === name.toLowerCase()))) {
-                return `A role named "${name}" already exists.`;
+                return `An assignment named "${name}" already exists.`;
             }
             return '';
         }
 
-        document.getElementById('btn-add-role').addEventListener('click', () => addRoleFromInput('new-role-name'));
 
-        function addRoleFromInput(inputId) {
-            const input = document.getElementById(inputId);
+        // Creates an assignment from the name typed on a rotation group's tab and puts it in that group. The name of one
+        // the office already has adds that one.
+        function createGroupAssignment(groupId, secondary) {
+            const input = document.getElementById(secondary ? 'gq-new-secondary' : 'gq-new-main');
             const name = input.value.trim().replace(/\s+/g, ' ');
+            const known = visibleRoles().find(r => !!r.secondary === secondary && [r.name, r.label].some(x => x.toLowerCase() === name.toLowerCase()));
+            if (known && !groupHasRole(groupId, known)) return addGroupAssignment(groupId, known.id);
             const error = validateRoleName(name, null);
             if (error) {
                 alert(error);
                 return;
             }
 
+            ensureGroupAssignmentLists();
             const id = 'role_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            const role = { id: id, prop: id, name: name, label: name, req: 0, rot: 5, brk: 5 };
-            roles = primaryRoles().concat(role, allSecondaryRoles());
-            input.value = '';
-            refreshAfterRoleChange();
+            const role = { id: id, prop: id, name: name, label: name, req: 0, rot: 5, brk: 5, groupRules: {} };
+            if (secondary) Object.assign(role, { secondary: true, drawFrom: [TYPING_POSITION] });
+            roles = secondary ? roles.concat(role) : primaryRoles().concat(role, allSecondaryRoles());
+            addGroupAssignment(groupId, id);
         }
 
         // Carries an employee's history and current/frozen position over to the new role name
@@ -6339,12 +6294,13 @@
             refreshAfterRoleChange();
         }
 
-        function deleteRole(id) {
+        // lastGroup: the only rotation group that has it, when it is removed on that group's tab
+        function deleteRole(id, lastGroup) {
             const role = roles.find(r => r.id === id);
             if (!role) return;
 
             const holders = employees.filter(e => e[role.prop]).length;
-            if (!confirm(`Remove the assignment "${role.name}"? It will be removed from ${holders} employee(s) and from every station.`)) return;
+            if (!confirm(`Remove the assignment "${role.name}"? ${lastGroup ? `${lastGroup} is the only group that has it, so it will be removed from the office. ` : ''}It will be removed from ${holders} employee(s) and from every station.`)) return;
 
             employees.forEach(emp => {
                 delete emp[role.prop];
@@ -6376,6 +6332,7 @@
             });
 
             roles = roles.filter(r => r.id !== id);
+            rotationGroups.forEach(g => { if (Array.isArray(g.assignments)) g.assignments = g.assignments.filter(a => a.id !== id); });
             refreshAfterRoleChange();
         }
 
@@ -6558,7 +6515,7 @@
                 const restThreshold = getRestWaiveThreshold(rules, activeEmps.filter(e => e[rules.toggleProp]).length);
 
                 const groups = [...new Set(employees.map(e => getEmployeeActiveGroup(e, weekNum)))];
-                groups.forEach(grp => {
+                groups.filter(grp => groupHasRole(grp, roles.find(r => r.name === role))).forEach(grp => {
                     const groupEmps = activeEmps.filter(e => getEmployeeActiveGroup(e, weekNum) === grp);
                     const qualifiedInGroup = groupEmps.filter(e => e[rules.toggleProp]);
                     const availableInGroup = qualifiedInGroup.filter(e => {
@@ -6714,6 +6671,10 @@
             employees.forEach(e => {
                 if (e.weekRole && !QUOTA_ROLES.includes(e.weekRole)) releaseWeekRole(e);
             });
+
+            // Highest priority first, each group's places by that group's own order
+            const tierOf = slotTierFinder();
+            vacancies.sort((a, b) => tierOf(a) - tierOf(b));
 
             // Free for the scheduler to place: anyone with a duty assigned for the week (or "No special duty") is not
             const isFree = e => !e.weekRole && !e.frozen && daysOutCount(e) < 5 && !e.weekDuty;
@@ -7151,13 +7112,26 @@
                 slot.outHolder = idx >= 0 ? outHolders.splice(idx, 1)[0] : null;
             });
 
-            // Higher roles in the hierarchy get their cover first; equal roles take turns
+            // Each open place follows its rotation group's priority order: the absent holder's group, or for a place
+            // nobody holds, a group that is short of holders
+            QUOTA_ROLES.forEach(role => {
+                const left = (getRoleRules(role).blocks || []).flatMap(b => Array.from({ length: b.need }, () => b.group));
+                employees.filter(e => e.weekRole === role && e.weekBlock).forEach(e => {
+                    const i = left.indexOf(e.weekBlock.group);
+                    if (i >= 0) left.splice(i, 1);
+                });
+                slotsToFill.filter(s => s.role === role).forEach(s => {
+                    s.group = s.outHolder ? ((s.outHolder.weekBlock || {}).group || '') : (left.shift() || '');
+                });
+            });
+
+            // Higher priority places get their cover first; equal ones take turns
             sortByHierarchy(slotsToFill);
             const canCover = e => !auxAssignments[e.id] && !e.weekRole && e.weekDuty !== 'none' && !overrideOf(e);
 
             slotsToFill.forEach(slot => {
                 const block = slot.outHolder ? slot.outHolder.weekBlock : null;
-                const qualified = getPrioritizedCandidates(slot.role).filter(e => canCover(e) && e[slot.rules.toggleProp] && shiftCoversBlock(e, weekNum, block));
+                const qualified = getPrioritizedCandidates(slot.role).filter(e => canCover(e) && e[slot.rules.toggleProp] && shiftCoversBlock(e, weekNum, block) && groupWorksRole(e, slot.role, weekNum));
                 const ready = qualified.filter(e => isEligible(e, slot.role, slot.rules));
                 const coverGroup = slot.outHolder ? getEmployeeActiveGroup(slot.outHolder, weekNum) : null;
                 const byRestLeft = (a, b) => restRemaining(a, slot.role, slot.rules) - restRemaining(b, slot.role, slot.rules);
@@ -8717,7 +8691,7 @@
             return emp.typing !== false ? TYPING_POSITION : null;
         }
 
-        function ensureSecondaryPicks() {
+        function ensureSecondaryPicks(weekNum = currentWeekNum) {
             const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
             const valid = new Set(secondaryRoles().map(r => r.name));
             employees.forEach(emp => {
@@ -8725,15 +8699,15 @@
             });
 
             secondaryRoles().forEach(role => {
-                const rules = getRoleRules(role.name);
                 const drawFrom = role.drawFrom || [];
                 const holds = emp => emp.secondaryRoles.includes(role.name);
                 const drop = emp => emp.secondaryRoles = emp.secondaryRoles.filter(name => name !== role.name);
-                const canCarry = emp => !emp.frozen && daysOutCount(emp) < 5 && drawFrom.includes(primaryKeyOf(emp)) && (!role.tickedOnly || emp[role.prop]);
+                const inItsGroup = emp => groupWorksRole(emp, role.name, weekNum);
+                const canCarry = emp => !emp.frozen && inItsGroup(emp) && daysOutCount(emp) < 5 && drawFrom.includes(primaryKeyOf(emp)) && (!role.tickedOnly || emp[role.prop]);
 
                 if (!secondaryRotates(role)) {
                     employees.forEach(emp => {
-                        const carries = daysOutCount(emp) < 5 && drawFrom.includes(primaryKeyOf(emp)) && !!emp[role.prop];
+                        const carries = inItsGroup(emp) && daysOutCount(emp) < 5 && drawFrom.includes(primaryKeyOf(emp)) && !!emp[role.prop];
                         if (carries && !holds(emp)) emp.secondaryRoles.push(role.name);
                         if (!carries && holds(emp)) drop(emp);
                     });
@@ -8744,22 +8718,27 @@
                 employees.forEach(emp => {
                     if (holds(emp) && !canCarry(emp)) drop(emp);
                 });
-                const needed = Math.max(0, rules.req);
-                const holders = employees.filter(holds);
-                holders.slice(needed).forEach(drop);
-                const open = needed - Math.min(holders.length, needed);
-                if (open <= 0) return;
+                // Each group has its own number and rotation, filled from its own people
+                rotationGroups.forEach(g => {
+                    const rules = getRoleRules(role.name, g.id);
+                    const people = employees.filter(emp => getEmployeeActiveGroup(emp, weekNum) === g.id);
+                    const needed = Math.max(0, rules.req);
+                    const holders = people.filter(holds);
+                    holders.slice(needed).forEach(drop);
+                    const open = needed - Math.min(holders.length, needed);
+                    if (open <= 0) return;
 
-                const restLeft = emp => rules.breakRot === -1 ? 0 : ((emp.history[role.name] || {}).breakRemaining || 0);
-                const since = emp => (emp.secondarySince || {})[role.name] || 0;
-                const total = emp => (emp.secondaryTotal || {})[role.name] || 0;
-                const candidates = employees.filter(emp => canCarry(emp) && !holds(emp) && daysOutCount(emp) <= 2);
+                    const restLeft = emp => rules.breakRot === -1 ? 0 : ((emp.history[role.name] || {}).breakRemaining || 0);
+                    const since = emp => (emp.secondarySince || {})[role.name] || 0;
+                    const total = emp => (emp.secondaryTotal || {})[role.name] || 0;
+                    const candidates = people.filter(emp => canCarry(emp) && !holds(emp) && daysOutCount(emp) <= 2);
 
-                // Whoever has gone longest without it, then fewest days on it; if too few are rested,
-                // those closest to finishing their rest
-                const rested = candidates.filter(emp => restLeft(emp) <= 0).sort((a, b) => (since(b) - since(a)) || (total(a) - total(b)));
-                const resting = candidates.filter(emp => restLeft(emp) > 0).sort((a, b) => (restLeft(a) - restLeft(b)) || (since(b) - since(a)));
-                rested.concat(resting).slice(0, open).forEach(emp => emp.secondaryRoles.push(role.name));
+                    // Whoever has gone longest without it, then fewest days on it; if too few are rested,
+                    // those closest to finishing their rest
+                    const rested = candidates.filter(emp => restLeft(emp) <= 0).sort((a, b) => (since(b) - since(a)) || (total(a) - total(b)));
+                    const resting = candidates.filter(emp => restLeft(emp) > 0).sort((a, b) => (restLeft(a) - restLeft(b)) || (since(b) - since(a)));
+                    rested.concat(resting).slice(0, open).forEach(emp => emp.secondaryRoles.push(role.name));
+                });
             });
         }
 
@@ -8783,13 +8762,14 @@
             if (!box) return;
             const positions = [{ id: TYPING_POSITION, label: 'Typing' }].concat(primaryRoles().map(r => ({ id: r.id, label: r.label })));
 
-            box.innerHTML = secondaryRoles().length === 0
-                ? '<div class="oc-none">No secondary roles yet.</div>'
-                : secondaryRoles().map(role => `
+            const group = rotationGroups.find(g => g.id === settingsGroupTab);
+            const list = group ? groupSecondaries(group) : [];
+            box.innerHTML = list.length === 0 ? '' : `
+                <h3 class="gq-heading">Who carries each secondary assignment</h3>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">A secondary assignment takes no station and does not count toward staffing or appointments. Each week the Required number of people are picked for it from those whose main job is ticked below, on a rotation of its own. These choices are shared by every group that has it.</small>` + list.map(role => `
                     <div class="secondary-setting">
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                             <strong style="flex: 1;">${escapeHTML(role.name)}</strong>
-                            <button class="role-btn" style="padding: 4px 8px;" onclick="makeRolePrimary('${role.id}')" title="Turn this back into a normal assignment that takes a station">Make Main Assignment</button>
                         </div>
                         <label style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 0.8rem;">
                             <input type="checkbox" ${secondaryRotates(role) ? 'checked' : ''} onchange="setSecondaryRotate('${role.id}', this.checked)">
@@ -8806,10 +8786,6 @@
                             </label>` : `
                             <div style="margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">Not rotated: everyone ticked for ${escapeHTML(role.label)} on their card carries it, as an "if needed" role, while their main job is one ticked above. Their days on it are still counted.</div>`}
                     </div>`).join('');
-
-            const select = document.getElementById('secondary-make-select');
-            select.innerHTML = primaryRoles().length === 0 ? '<option value="">No assignments yet</option>' : primaryRoles().map(r => `<option value="${r.id}">${escapeHTML(r.name)}</option>`).join('');
-            document.getElementById('btn-make-secondary').disabled = primaryRoles().length === 0;
         }
 
         function setSecondaryDrawFrom(roleId, posId, checked) {
@@ -8880,10 +8856,6 @@
             normalizeRoleOrder();
             refreshAfterRoleChange();
         }
-
-        document.getElementById('btn-make-secondary').addEventListener('click', () => {
-            makeRoleSecondary(document.getElementById('secondary-make-select').value);
-        });
 
         // ==========================================
         // SETTINGS PAGE (the office's backend variables)
@@ -9050,6 +9022,9 @@
             const limiter = document.getElementById('settings-group-limiter');
             if (limiter) limiter.innerHTML = g ? groupLimiterHTML(g) : '';
             quotas.innerHTML = g ? groupQuotasHTML(g) : '';
+            if (g) enableDragReorder(quotas, (dragId, targetId, after) => reorderGroupAssignment(g.id, dragId, targetId, after), id => moveGroupAssignment(g.id, id, -1), id => moveGroupAssignment(g.id, id, 1));
+            renderGroupOverview();
+            renderSecondarySettings();
             renderLunchSwapRules();
         }
 
@@ -9146,36 +9121,80 @@
                 </div>`;
         }
 
+        // The group's assignments: added and removed here, dragged into priority order, with the group's own numbers
         function groupQuotasHTML(g) {
-            const list = primaryRoles();
             const inGroup = scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
+            const primaries = groupPrimaries(g), secondaries = groupSecondaries(g);
             const box = (ownerId, owner, field, min, label) => `<input type="number" min="${min}" value="${groupRuleOf(owner, g.id)[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${ownerId}', '${g.id}', '${field}', this.value)">`;
-            const rows = list.map(role => {
-                const q = groupRuleOf(role, g.id);
-                const ticked = inGroup.filter(e => e[role.prop]).length;
-                const split = rotationGroups.filter(x => groupRuleOf(role, x.id).req > 0).map(x => `${escapeHTML(x.name)} ${groupRuleOf(role, x.id).req}`).join(' · ');
-                return `<tr class="${q.req > 0 ? 'gq-on' : ''}">
-                    <td><strong>${escapeHTML(role.label)}</strong></td>
+            const boxes = role => `
                     <td>${box(role.id, role, 'req', 0, `${role.label} from ${g.name} per day`)}</td>
                     <td>${box(role.id, role, 'rot', -1, `${role.label} Max Rotation`)}</td>
-                    <td>${box(role.id, role, 'brk', -1, `${role.label} Break Rotation`)}</td>
+                    <td>${box(role.id, role, 'brk', -1, `${role.label} Break Rotation`)}</td>`;
+            const removeButton = role => `<td><button class="role-btn btn-danger" title="Remove from ${escapeHTML(g.name)}" aria-label="Remove ${escapeHTML(role.label)} from ${escapeHTML(g.name)}" onclick="removeGroupAssignment('${g.id}', '${role.id}')">✕</button></td>`;
+            const nameCell = role => `<td class="gq-name"><strong title="${escapeHTML(role.name)}">${escapeHTML(role.label)}</strong><button class="role-btn" title="Rename, in every group that has it" aria-label="Rename ${escapeHTML(role.label)}" onclick="renameRole('${role.id}')">✎</button></td>`;
+            const typeLink = role => `<button class="ag-link" title="${role.secondary ? 'An assignment of its own for the week, in every group that has it' : 'Carried on top of someone\'s main assignment, without a station, in every group that has it'}" onclick="setRoleType('${role.id}', '${role.secondary ? 'main' : 'secondary'}')">Make ${role.secondary ? 'main' : 'secondary'}</button>`;
+            const optionsCell = role => `<td class="gq-options">${role.secondary ? '' : stationTypeSelectHTML(role, `setRoleStationType('${role.id}', this.value)`)}
+                        ${!role.secondary && roleStationType(role) === 'typing' ? `
+                        <label class="role-flag" title="Seated only after the typing staff, in a station that is left over. With none free the person works the assignment without a station, and no warning is shown.">
+                            <input type="checkbox" ${role.seatsLast ? 'checked' : ''} onchange="setRoleSeatsLast('${role.id}', this.checked)"> Seats last
+                        </label>` : ''}
+                        ${typeLink(role)}</td>`;
+            // A new one, or one another group already has
+            const adder = (kind, list) => `
+                <div class="gq-add">
+                    <input type="text" id="gq-new-${kind}" maxlength="40" placeholder="New ${kind} assignment" aria-label="Name of a new ${kind} assignment for ${escapeHTML(g.name)}" onkeydown="if (event.key === 'Enter') createGroupAssignment('${g.id}', ${kind === 'secondary'})">
+                    <button onclick="createGroupAssignment('${g.id}', ${kind === 'secondary'})">Add Assignment</button>
+                </div>
+                ${list.length === 0 ? '' : `
+                <div class="gq-add">
+                    <select id="gq-add-${kind}" aria-label="${kind === 'main' ? 'Main' : 'Secondary'} assignment your office already has">${list.map(r => `<option value="${r.id}">${escapeHTML(r.name)}</option>`).join('')}</select>
+                    <button style="background-color: #64748b;" onclick="addGroupAssignment('${g.id}', document.getElementById('gq-add-${kind}').value)">Add Existing</button>
+                </div>`}`;
+
+            const mainRows = primaries.map((a, i) => {
+                const role = a.role;
+                const q = groupRuleOf(role, g.id);
+                const ticked = inGroup.filter(e => e[role.prop]).length;
+                return `<tr class="${q.req > 0 ? 'gq-on' : ''}" data-drag-id="${role.id}">
+                    <td>${dragHandleHTML(role.label)}</td>
+                    <td class="gq-priority">${a.tier + 1}${i === 0 ? '' : ` <button class="role-btn ${a.tie ? 'tied' : ''}" title="${a.tie ? 'Equal priority with the one above. Click to change to >.' : 'The one above has higher priority. Click to change to =.'}" aria-label="${escapeHTML(role.label)}: ${a.tie ? 'equal priority with' : 'lower priority than'} ${escapeHTML(primaries[i - 1].role.label)}" onclick="toggleGroupTie('${g.id}', '${role.id}')">${a.tie ? '=' : '&gt;'}</button>`}</td>
+                    ${nameCell(role)}
+                    ${optionsCell(role)}
+                    ${boxes(role)}
                     <td class="${q.req > ticked ? 'gq-short' : ''}">${ticked}${q.req > ticked ? ` ⚠️ fewer than ${q.req}` : ''}</td>
-                    <td>${getRoleRules(role.name).req}${split ? ` <span class="ag-caption">(${split})</span>` : ''}</td>
+                    ${removeButton(role)}
                 </tr>`;
             }).join('');
             const typingRow = `<tr>
+                    <td></td><td></td>
                     <td><strong>Typing</strong></td>
+                    <td></td>
                     <td><span class="ag-caption">Everyone else</span></td>
                     <td>${box('typing', typingConfig, 'rot', -1, 'Typing Max Rotation')}</td>
                     <td>${box('typing', typingConfig, 'brk', -1, 'Typing Break Rotation')}</td>
                     <td>${inGroup.filter(e => e.typing !== false).length}</td>
                     <td></td>
                 </tr>`;
-            return `${inGroup.length === 0 ? `<div class="oc-none" style="margin-bottom: 8px;">Nobody is in ${escapeHTML(g.name)} this week.</div>` : ''}
+            const secondaryRows = secondaries.map(role => `<tr>
+                    ${nameCell(role)}
+                    ${optionsCell(role)}
+                    ${secondaryRotates(role) ? boxes(role) : '<td colspan="3"><span class="ag-caption">Not rotated: everyone selected for it carries it</span></td>'}
+                    ${removeButton(role)}
+                </tr>`).join('');
+            return `${inGroup.length === 0 ? `<div class="oc-none" style="margin-bottom: 8px;">Nobody who takes assignments is in ${escapeHTML(g.name)} this week.</div>` : ''}
+                <h3 class="gq-heading">Main assignments</h3>
                 <table class="settings-table gq-table">
-                    <thead><tr><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th>Office total</th></tr></thead>
-                    <tbody>${list.length === 0 ? '<tr><td colspan="6">No assignments yet: add them on the Office tab.</td></tr>' : rows}${typingRow}</tbody>
-                </table>`;
+                    <thead><tr><th></th><th>Priority</th><th>Assignment</th><th>Options</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th>Eligible in ${escapeHTML(g.name)}</th><th></th></tr></thead>
+                    <tbody id="gq-main-rows">${mainRows}${typingRow}</tbody>
+                </table>
+                ${adder('main', primaryRoles().filter(r => !primaries.some(a => a.role === r)))}
+                <h3 class="gq-heading">Secondary assignments</h3>
+                ${secondaries.length > 0 ? `
+                <table class="settings-table gq-table">
+                    <thead><tr><th>Assignment</th><th>Options</th><th>Required</th><th>Max Rotation</th><th>Break Rotation</th><th></th></tr></thead>
+                    <tbody>${secondaryRows}</tbody>
+                </table>` : `<div class="oc-none">None in ${escapeHTML(g.name)}. A secondary assignment is carried on top of someone's main assignment.</div>`}
+                ${adder('secondary', secondaryRoles().filter(r => !secondaries.includes(r)))}`;
         }
 
         // After the groups change everyone is checked: a person whose group has gone is put in another of their title's
@@ -9333,6 +9352,8 @@
                 ...model,
                 overrides: [],
                 moreShifts: undefined, shiftId: undefined, shiftName: undefined,
+                // The same assignments and order, with no places of its own until they are entered
+                ...(Array.isArray(model.assignments) ? { assignments: model.assignments.map(a => ({ ...a })) } : {}),
                 id: 'rg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 title: title,
                 name: `${title ? title + ' ' : ''}Group ${own.length + 1}`
@@ -9351,7 +9372,7 @@
             if (!confirm(`Remove "${group.name}"? ${members > 0 ? `Its ${members} ${members === 1 ? 'person moves' : 'people move'} to another group of the same title. ` : ''}Its assignment quotas and swaps are removed with it.`)) return;
             rotationGroups = rotationGroups.filter(g => g.id !== id);
             // Each assignment's office total becomes what the other groups give
-            primaryRoles().forEach(role => {
+            roles.forEach(role => {
                 if (!role.groupRules) return;
                 delete role.groupRules[id];
                 role.req = rotationGroups.reduce((sum, g) => sum + groupRuleOf(role, g.id).req, 0);
@@ -9630,8 +9651,7 @@
         function applySettingsScope() {
             if (settingsScope === 'admin' && !adminMode) settingsScope = 'office';
             document.querySelectorAll('#settings-view .help-card[data-scope]').forEach(card => {
-                // The secondary roles card appears only once an admin has switched a secondary role on
-                card.hidden = card.dataset.scope !== settingsScope || (card.dataset.requires === 'secondary' && secondaryRoles().length === 0)
+                card.hidden = card.dataset.scope !== settingsScope
                     // Each settings page shows the Office tab's cards or the open group's
                     || (card.dataset.gtab || 'office') !== (rotationGroups.some(g => g.id === settingsGroupTab) ? 'group' : 'office');
             });
@@ -12425,7 +12445,7 @@
             } else {
                 const rows = buildScheduleRows(assignments, currentWeekNum + offset, iso).filter(row => assignments[row.id] !== undefined);
                 sortScheduleRows(rows, scheduleSort);
-                html += `<table><thead><tr><th>Employee</th><th>Assignment</th><th>Start</th><th>AM Break</th><th>Lunch</th><th>PM Break</th><th>End</th><th>Public Notes</th><th>Private Notes</th></tr></thead><tbody>${rows.map(row => {
+                html += `<table><thead><tr><th>Employee</th><th>Current Assignment</th><th>Start</th><th>AM Break</th><th>Lunch</th><th>PM Break</th><th>End</th><th>Public Notes</th><th>Private Notes</th></tr></thead><tbody>${rows.map(row => {
                     const emp = employees.find(e => e.id === row.id);
                     const away = row.pos.startsWith('Out') ? allDayAbsence(emp, iso) : null;
                     let doing = row.pos.startsWith('Out') ? (away ? absenceLabel(away) : 'Out') : describePositionForStaff(row.pos);
@@ -13029,9 +13049,9 @@
             settings.__roles = JSON.stringify(roles.map(r => [r.id, r.name, r.secondary]));
             assignmentNoteRoles().forEach(r => settings[`__note_${r.id}`] = JSON.stringify([r.publicNotes || '', r.privateNotes || '']));
             // Each group's quotas are compared one by one; the office totals they make up are not logged again
-            primaryRoles().forEach(r => delete settings[r.id]);
+            roles.forEach(r => delete settings[r.id]);
             settings.typing = JSON.stringify({ ...config.typing, groupRules: undefined });
-            primaryRoles().map(r => [r.id, r]).concat([['typing', typingConfig]]).forEach(([id, owner]) => {
+            roles.map(r => [r.id, r]).concat([['typing', typingConfig]]).forEach(([id, owner]) => {
                 if (owner.groupRules) rotationGroups.forEach(g => settings[`__quota_${id}|${g.id}`] = JSON.stringify(groupRuleOf(owner, g.id)));
             });
             // Rotation groups are compared one by one, for a clearer log
@@ -13195,7 +13215,7 @@
                     const [ownerId, groupId] = k.slice(8).split('|');
                     const owner = ownerId === 'typing' ? typingConfig : roles.find(r => r.id === ownerId);
                     // A removed assignment or group is logged as that
-                    if (!owner || !now.settings[k] || !rotationGroups.some(g => g.id === groupId)) return;
+                    if (!owner || !now.settings[k] || !rotationGroups.some(g => g.id === groupId) || (ownerId !== 'typing' && !groupHasRole(groupId, owner))) return;
                     const q = groupRuleOf(owner, groupId);
                     const show = n => parseInt(n) === -1 ? 'no limit' : n;
                     return add(`${rotationGroupName(groupId)}: ${ownerId === 'typing' ? 'Typing' : owner.label} now ${ownerId === 'typing' ? '' : `Required ${q.req}, `}Max Rotation ${show(q.rot)}, Break Rotation ${show(q.brk)}`);
@@ -13216,6 +13236,15 @@
                     if (!!(b.hideBreaks || {})[s] !== !!(a.hideBreaks || {})[s]) add(`${label}: ${words} ${(a.hideBreaks || {})[s] ? 'hidden on' : 'shown on'} the schedule`);
                 });
                 if (b.maxAuxPerWeek !== a.maxAuxPerWeek) add(`${label}: Fairness Assignment Limiter ${a.maxAuxPerWeek === undefined ? 'back to the office default' : (a.maxAuxPerWeek === -1 ? 'set to no limit' : `set to ${a.maxAuxPerWeek}`)}`);
+                // Its assignments and their order; a list given to an older file is not a change
+                if (Array.isArray(b.assignments) && Array.isArray(a.assignments)) {
+                    const labelOf = id => (roles.find(r => r.id === id) || {}).label;
+                    const has = (group, id) => group.assignments.some(x => x.id === id);
+                    a.assignments.filter(x => !has(b, x.id) && labelOf(x.id)).forEach(x => add(`${label}: ${labelOf(x.id)} added`));
+                    b.assignments.filter(x => !has(a, x.id) && labelOf(x.id)).forEach(x => add(`${label}: ${labelOf(x.id)} removed`));
+                    const order = (group, other) => JSON.stringify(group.assignments.filter(x => has(other, x.id)));
+                    if (order(b, a) !== order(a, b)) add(`${label}: assignment priority is now ${groupPrimaries(a).map((x, i) => (i === 0 ? '' : (x.tie ? ' = ' : ' > ')) + x.role.label).join('')}`);
+                }
                 // Shift by shift, matched by id
                 const byId = group => Object.fromEntries(groupShifts(group).map(s => [shiftIdOf(group, s), s]));
                 const bs = byId(b), as = byId(a);
@@ -13570,7 +13599,7 @@
                 if (!emp.secondaryTotal) emp.secondaryTotal = {};
 
                 secondaryRoles().forEach(role => {
-                    const rules = getRoleRules(role.name);
+                    const rules = getRoleRules(role.name, getEmployeeActiveGroup(emp, weekNum));
                     if (!emp.history[role.name]) emp.history[role.name] = { consecutive: 0, breakRemaining: 0 };
                     const hist = emp.history[role.name];
 
@@ -13641,7 +13670,7 @@
             // New week: secondary roles rotate too, by the same Max Rotation rule as the main positions
             employees.forEach(emp => {
                 (emp.secondaryRoles || []).slice().forEach(name => {
-                    const rules = getRoleRules(name);
+                    const rules = getRoleRules(name, getEmployeeActiveGroup(emp, weekNum));
                     const role = roles.find(r => r.name === name);
                     if (!rules || !role || !secondaryRotates(role)) return;
                     if (!emp.history[name]) emp.history[name] = { consecutive: 0, breakRemaining: 0 };
@@ -13709,7 +13738,7 @@
                 let weekStart = currentWeekStart;
                 for (let n = 0; n <= nDays; n++) {
                     ensureWeekPlan(week);
-                    ensureSecondaryPicks();
+                    ensureSecondaryPicks(week);
                     const { assignments } = computeAssignmentsForDay(day, week, weekStart);
                     activeAssignments = assignments;
                     days.push({ dayKey: day, weekNum: week, weekOffset: weekOffset, assignments: assignments, secondary: Object.fromEntries(employees.filter(e => (e.secondaryRoles || []).length > 0).map(e => [e.id, e.secondaryRoles.slice()])) });
@@ -13974,7 +14003,17 @@
 
             if (testModeActive) {
                 testModeSavedRoles = JSON.stringify(roles);
-                roles = JSON.parse(JSON.stringify(SAMPLE_ROLES));
+                // The standard assignments, one without a station, and two secondary ones: one picked by rotation, one
+                // carried by everyone ticked for it
+                roles = JSON.parse(JSON.stringify(SAMPLE_ROLES)).filter(r => r.id !== 'testing').concat([
+                    { id: 'test_greeter', prop: 'test_greeter', name: 'Lobby Greeter', label: 'Greeter', req: 0, rot: 5, brk: 5, noStation: true },
+                    { id: 'test_mail', prop: 'test_mail', name: 'Mail Duty', label: 'Mail', req: 0, rot: 5, brk: 5, secondary: true, drawFrom: [TYPING_POSITION] },
+                    { id: 'test_closing', prop: 'test_closing', name: 'Closing Duties', label: 'Closing', req: 0, rot: 5, brk: 5, secondary: true, drawFrom: [TYPING_POSITION, 'training'], rotate: false }
+                ]);
+                const noteRole = (id, publicNotes, privateNotes = '') => Object.assign(roles.find(r => r.id === id), { publicNotes: publicNotes, privateNotes: privateNotes });
+                noteRole('info', 'Open the lobby doors at the start of the day');
+                noteRole('cdl', 'Pick up the CDL tablet before the first test', 'Tablet is in the supervisor office');
+                noteRole('test_greeter', 'Direct customers to check-in');
                 const sampleNames = [
                     "Aiden Bennett", "Noah Brooks", "Liam Carter", "Isabella Foster", "Olivia Harper",
                     "Jackson Hayes", "Ava Mitchell", "Sophia Reed", "Emma Sullivan", "Mason Thompson",
@@ -14014,7 +14053,9 @@
                 const classCMStaff = pickSome(20);
                 const cdlStaff = pickSome(10);
                 const bankerStaff = pickSome(12);
-                const trainingStaff = pickSome(8);
+                const trainingStaff = pickSome(14);
+                const greeterStaff = pickSome(16);
+                const closingStaff = pickSome(10);
 
                 // Absences: 2 out all week, 10 out one day, 3 out two days (~5 of 64 out per day)
                 const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri'];
@@ -14114,13 +14155,30 @@
                     appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
                     lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups
                 });
-                // A sample swap: Information Desk and Class C/M trade places at 1:30 PM
-                lunchSwapRules = [{ id: 'test_swap_1', time: '13:30', sides: [['info'], ['classcm']] }];
-                // Staggered nine-hour shifts, so the first group in is the first to leave
-                // Rotation groups A, B and C for everyone, plus a static group for the supervisors
-                rotationGroups = defaultRotationGroups();
-                [['A', '07:00', '16:00'], ['B', '08:00', '17:00'], ['C', '09:00', '18:00']].forEach(([id, start, end]) => Object.assign(rotationGroups.find(g => g.id === id), { start: start, end: end }));
-                rotationGroups.push({ id: 'test_sup', title: 'Supervisor', name: 'Supervisors', rotating: false, start: '07:30', am: '9:45 AM', lunch: '12:30 PM', pm: '3:00 PM', end: '17:30' });
+                // Swaps: Group A's information desk trades with Class C/M at 1:30 PM, with partners from Group A or B, and
+                // Group C's trades with typing at 2:30 PM inside the group
+                lunchSwapRules = [
+                    { id: 'test_swap_1', group: 'A', time: '13:30', sides: [['info'], ['classcm']], partnerGroups: ['A', 'B'] },
+                    { id: 'test_swap_2', group: 'C', time: '14:30', sides: [['info'], [TYPING_POSITION]], partnerGroups: ['C'] }
+                ];
+                // Each rotation group has its own assignments, priority order (tie: equal with the one above), hours and
+                // shifts. Everyone moves through A, B and C; supervisors and leads have static groups of their own.
+                const list = (...ids) => ids.map(id => ({ id: id.replace('=', ''), tie: id.startsWith('=') }));
+                const meetingISO = addDaysISO(currentWeekStart, 9);
+                rotationGroups = cleanRotationGroups([
+                    { id: 'A', name: 'Group A', start: '07:00', am: '9:10 AM', lunch: '11:00 AM', pm: '2:00 PM', end: '16:00',
+                        assignments: list('info', 'cdl', 'classcm', 'banker', 'test_mail'),
+                        overrides: [{ date: meetingISO, start: '07:00', am: '9:10 AM', lunch: '11:00 AM', pm: '3:10 PM', end: '16:30' }] },
+                    { id: 'B', name: 'Group B', shiftName: 'Early', start: '08:00', am: '9:30 AM', lunch: '12:00 PM', pm: '3:00 PM', end: '17:00',
+                        assignments: list('classcm', '=info', 'training', 'test_greeter', 'test_mail', 'test_closing'),
+                        overrides: [{ day: 'fri', start: '07:30', am: '9:30 AM', lunch: '11:30 AM', pm: '2:30 PM', end: '16:30' }],
+                        moreShifts: [{ id: 'test_shift_b2', name: 'Late', start: '08:30', am: '10:10 AM', lunch: '12:30 PM', pm: '3:30 PM', end: '17:30' }] },
+                    { id: 'C', name: 'Group C', maxAuxPerWeek: -1, start: '09:00', am: '10:40 AM', lunch: '1:00 PM', pm: '3:45 PM', end: '18:00',
+                        assignments: list('info', 'training', 'classcm', '=cdl', 'test_closing') },
+                    { id: 'test_sup', title: 'Supervisor', name: 'Supervisors', rotating: false, hideBreaks: { am: true, pm: true }, assignments: [], start: '07:30', am: '9:45 AM', lunch: '12:30 PM', pm: '3:00 PM', end: '17:30' },
+                    { id: 'test_lead', title: 'Lead', name: 'Leads', rotating: false, assignments: [], shiftName: 'Opening', start: '07:00', am: '9:00 AM', lunch: '11:30 AM', pm: '2:15 PM', end: '16:00',
+                        moreShifts: [{ id: 'test_shift_l2', name: 'Closing', start: '09:00', am: '10:45 AM', lunch: '1:30 PM', pm: '4:00 PM', end: '18:00' }] }
+                ].map(g => ({ title: '', rotating: true, ...g })));
                 syncRotationGroups();
                 DAYS_MAP.forEach(d => {
                     appointmentHours[d.key] = { start: '07:00', end: '18:00' };
@@ -14138,9 +14196,17 @@
                 testModeSavedLog = dutyLog;
                 dutyLog = {};
                 calendarEvents = {};
-                calendarEvents[addDaysISO(currentWeekStart, 9)] = [{ id: 'test_cal_1', type: 'hours', start: '14:00', end: '15:00', label: 'All-staff meeting' }];
-                calendarEvents[addDaysISO(currentWeekStart, 18)] = [{ id: 'test_cal_2', type: 'half', half: 'pm', label: 'Early close' }];
-                calendarEvents[addDaysISO(currentWeekStart, 21)] = [{ id: 'test_cal_3', type: 'closed', label: 'Office holiday' }];
+                const addEvent = (offset, entry) => {
+                    const date = addDaysISO(currentWeekStart, offset);
+                    calendarEvents[date] = (calendarEvents[date] || []).concat({ id: `test_cal_${offset}_${(calendarEvents[date] || []).length}`, ...entry });
+                };
+                // One day with two blocks, a meeting, an entry over several days, a half day and a closed day
+                addEvent(3, { type: 'hours', start: '08:00', end: '08:30', label: 'Morning huddle' });
+                addEvent(3, { type: 'hours', start: '16:30', end: '17:00', label: 'Afternoon huddle' });
+                addEvent(9, { type: 'hours', start: '14:00', end: '15:00', label: 'All-staff meeting' });
+                [14, 15, 16].forEach(n => addEvent(n, { type: 'hours', start: '07:00', end: '07:30', label: 'System maintenance' }));
+                addEvent(18, { type: 'half', half: 'pm', label: 'Early close' });
+                addEvent(21, { type: 'closed', label: 'Office holiday' });
 
                 employees = [];
                 sampleNames.forEach((fullName, idx) => {
@@ -14152,7 +14218,7 @@
                         title: idx % 32 === 0 ? 'Supervisor' : (idx % 16 === 8 ? 'Lead' : 'LPS'),
                         // Supervisors and leads are supervisory: on the schedule only for their breaks and lunch
                         supervisory: idx % 32 === 0 || idx % 16 === 8,
-                        breakGroup: groups[groupOrder.indexOf(idx) % 3],
+                        breakGroup: idx % 32 === 0 ? 'test_sup' : (idx % 16 === 8 ? 'test_lead' : groups[groupOrder.indexOf(idx) % 3]),
                         outDays: outDaysByIdx[idx] || { mon: false, tue: false, wed: false, thu: false, fri: false },
                         plannedWeeks: plannedByIdx[idx] || {},
                         partialOut: partialByIdx[idx] || {},
@@ -14162,6 +14228,8 @@
                         banker: bankerStaff.has(idx),
                         info: infoStaff.has(idx),
                         training: trainingStaff.has(idx),
+                        test_greeter: greeterStaff.has(idx),
+                        test_closing: closingStaff.has(idx),
                         frozen: false,
                         frozenPosition: '',
                         fixedCounter: '',
@@ -14171,6 +14239,50 @@
                         shiftsSinceLastAux: {}
                     });
                 });
+
+                // Entries on the staff calendar, each for someone who is at work and not booked at that time
+                const booked = new Set();
+                const today = toISODate(new Date());
+                const freeStaff = (dates, ok = () => true) => employees.find(emp => !isSupervisory(emp) && !booked.has(emp.id) && ok(emp)
+                    && dates.every(date => !isOutAllDayOn(emp, date) && partialOutOf(emp, date).length === 0));
+                const bookStaff = (offsets, ok, place) => {
+                    const dates = offsets.map(n => addDaysISO(currentWeekStart, n));
+                    const emp = freeStaff(dates, ok);
+                    if (!emp) return;
+                    booked.add(emp.id);
+                    dates.forEach((date, i) => place(emp, date, i));
+                };
+                // Called out: this week's days so far, one all day and one for the rest of the day
+                dayKeys.map((_, n) => n).filter(n => n === 0 || addDaysISO(currentWeekStart, n) <= today).forEach(n => {
+                    bookStaff([n], undefined, (emp, date) => placeTimeOff(emp, date, 'day', '', '', { type: 'callout', note: 'Sick' }));
+                    if (n % 2 === 0) bookStaff([n], undefined, (emp, date) => placeTimeOff(emp, date, 'part', '13:00', '18:00', { type: 'callout', note: 'Left early, sick' }));
+                });
+                // At work on something else: all day, part of a day, and several days each with its own time
+                bookStaff([1, 2], undefined, (emp, date) => placeTimeOff(emp, date, 'day', '', '', { type: 'alt', task: 'New hire orientation', where: 'Conference Room' }));
+                bookStaff([0], undefined, (emp, date) => placeTimeOff(emp, date, 'part', '10:00', '12:00', { type: 'alt', task: 'Inventory', where: 'Supply Room' }));
+                bookStaff([7, 8, 10], undefined, (emp, date, i) => placeTimeOff(emp, date, 'part', ['08:00', '13:00', '10:00'][i], ['10:00', '15:00', '12:00'][i], { type: 'alt', task: 'Refresher training', where: 'Training Room' }));
+                // Repeating: a weekly task and every other Friday off
+                [
+                    { offset: 1, kind: 'part', start: '14:00', end: '15:00', repeat: 'weekly', spec: { type: 'alt', task: 'Safety walk', where: 'Parking lot' } },
+                    { offset: 4, kind: 'day', start: '', end: '', repeat: 'biweekly', spec: { type: 'off', note: 'Every other Friday off' } }
+                ].forEach((s, n) => bookStaff([0, 1, 2, 3, 4].map(w => s.offset + 7 * w), undefined, (emp, date, i) => {
+                    if (i > 0) return;
+                    const series = { id: 'test_series_' + n, kind: s.kind, start: s.start, end: s.end, spec: absenceSpec(s.spec), first: date, repeat: s.repeat, until: addDaysISO(currentWeekStart, 7 * 12), expandedThrough: '' };
+                    emp.timeOffSeries = [series];
+                    expandTimeOffSeries(emp, series);
+                }));
+                // Assignments put on the calendar: a whole day, part of a day, and part of every Thursday
+                const assign = (emp, date, roleId, start, end, note, series = '') => {
+                    if (!emp.calAssign) emp.calAssign = {};
+                    emp.calAssign[date] = [{ id: `test_ca_${emp.id}_${date}`, role: roles.find(r => r.id === roleId).name, start: start, end: end, note: note, series: series }];
+                };
+                bookStaff([2], emp => emp.classCM, (emp, date) => assign(emp, date, 'classcm', '', '', 'Requested examiner'));
+                bookStaff([0], emp => emp.info, (emp, date) => assign(emp, date, 'info', '11:00', '13:00', 'Lunch cover'));
+                bookStaff([3, 10, 17, 24], emp => emp.training, (emp, date) => assign(emp, date, 'training', '13:00', '15:00', 'Weekly class', 'test_ca_series'));
+
+                // Two people who keep the same station, and someone who has left the office
+                employees.filter(emp => !isSupervisory(emp) && !booked.has(emp.id)).slice(0, 2).forEach((emp, i) => emp.fixedCounter = 10 + i);
+                inactiveEmployees = [{ ...JSON.parse(JSON.stringify(employees[1])), id: 'test_emp_left', name: 'Marcus Whitfield', fixedCounter: '', outDays: blankOutDays(), plannedWeeks: {}, partialOut: {}, dayInfo: {}, privateNotes: 'Transferred to another office' }];
 
                 // 1-6 information desks, 7-56 typing stations, 57-65 desks for road test / CDL / other duties
                 counterStations = [];
@@ -14187,25 +14299,35 @@
                     counterStations.push({
                         id: 'test_cntr_' + i,
                         number: i,
-                        allowed: allowed
+                        allowed: allowed,
+                        publicNotes: i === 1 ? 'Accessible desk' : (i === 7 ? 'Has the document scanner' : ''),
+                        privateNotes: i === 20 ? 'Printer is slow, ticket open' : ''
                     });
                 }
 
-                // Daily staffing: 6 info desks, 4 road test, 2 CDL, 3 other duties (1 banker + 2 training)
-                const testConfig = {
-                    info: { req: 6, rot: 5, brk: 5 },
-                    classcm: { req: 4, rot: 5, brk: 5 },
-                    cdl: { req: 2, rot: 5, brk: 5 },
-                    banker: { req: 1, rot: 5, brk: 15 },
-                    training: { req: 2, rot: 5, brk: 5 }
+                // How many each group needs a day, with the assignment's max and break rotation. Together: 6 info desks,
+                // 4 Class C/M, 2 CDL, 1 banker, 2 training and 1 greeter, plus 2 on mail duty.
+                const testQuotas = {
+                    info: { A: [2, 5, 5], B: [2, 5, 5], C: [2, 5, 10] },
+                    classcm: { A: [1, 5, 5], B: [2, 5, 5], C: [1, 5, 5] },
+                    cdl: { A: [1, 5, 5], C: [1, 5, 10] },
+                    banker: { A: [1, 5, 15] },
+                    training: { B: [1, 5, 5], C: [1, 5, 5] },
+                    test_greeter: { B: [1, 5, 10] },
+                    test_mail: { A: [1, 5, 5], B: [1, 5, 5] }
                 };
-                Object.keys(testConfig).forEach(k => {
-                    const role = roles.find(r => r.id === k);
-                    if (role) Object.assign(role, testConfig[k]);
+                Object.keys(testQuotas).forEach(id => {
+                    const quotas = Object.entries(testQuotas[id]);
+                    const first = quotas[0][1];
+                    Object.assign(roles.find(r => r.id === id), {
+                        req: quotas.reduce((sum, [, q]) => sum + q[0], 0), rot: first[1], brk: first[2],
+                        groupRules: Object.fromEntries(quotas.map(([g, q]) => [g, { req: q[0], rot: q[1], brk: q[2] }]))
+                    });
                 });
+                ensureShiftSeats();
                 renderRoleConfig();
 
-                alert("Test Mode Activated:\n- 64 employees added\n- 6 information desks, 50 typing stations, 9 assignment desks created\n- Daily staffing set to 6 Info, 4 Class C/M, 2 CDL, 1 Banker, 2 Training\n- Varied days off, part-day time off, assignments and calendar entries planned for the coming weeks\n- Appointments 7 AM to 6 PM, road tests 9 AM to 3 PM, CDL road tests 9 AM to 1 PM\n- Shifts: Group A 7 AM to 4 PM, Group B 8 AM to 5 PM, Group C 9 AM to 6 PM\n- Short 20 min, Long 20 min, Class C road test 30 min, CDL road test 60 min\n- Typing appointments posted 35% Short, 65% Long");
+                alert("Sample office loaded:\n- 64 employees: 2 supervisors, 4 leads and 58 LPS\n- Groups A, B and C rotate, each with its own assignments, priority order and hours. Group B has two shifts.\n- Supervisors and Leads have static groups\n- 6 information desks, 50 typing stations and 9 assignment desks\n- Secondary assignments, swaps, notes and shift overrides\n- Time off, call outs, repeating entries and office calendar entries over the coming weeks");
             } else {
                 employees = [];
                 counterStations = [];
@@ -14292,7 +14414,8 @@
                 hours: setupHoursFrom(appointmentHours, true),
                 roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupBlocksFrom(roadTestHours),
                 cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupBlocksFrom(cdlTestHours),
-                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === '')))
+                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === ''))).map(g => testModeActive ? { ...g, assignments: undefined } : g),
+                roleOrder: current.map(r => r.id)
             };
         }
 
@@ -15411,6 +15534,16 @@
             roles = JSON.parse(JSON.stringify(d.roles));
             normalizeRoleOrder();
             const roleIds = new Set(roles.map(r => r.id));
+            // Groups that were here before keep their own assignments and order. An assignment added in setup goes to
+            // every group, and an order changed in setup becomes every group's order.
+            const order = primaryRoles().map(r => r.id);
+            const added = order.filter(id => !d.roleOrder.includes(id));
+            const reordered = order.join('|') !== d.roleOrder.filter(id => roleIds.has(id)).concat(added).join('|');
+            rotationGroups.forEach(g => {
+                if (!Array.isArray(g.assignments)) return;
+                const list = g.assignments.filter(a => roleIds.has(a.id)).concat(added.map(id => ({ id: id, tie: false })));
+                g.assignments = reordered ? order.filter(id => list.some(a => a.id === id)).map(id => ({ id: id, tie: false })) : list;
+            });
             // Setup does not ask about swaps: the office keeps the ones it has, less any whose group or assignments are gone
             lunchSwapRules = cleanLunchSwapRules(lunchSwapRules)
                 .map(rule => ({ ...rule, sides: rule.sides.map(side => side.filter(id => id === TYPING_POSITION || roleIds.has(id))) }))
