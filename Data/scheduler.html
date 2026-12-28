@@ -615,8 +615,8 @@
         }
         /* Every page is reached from the tabs, so the old way back is not needed */
         /* Printing, exporting and resetting are in the top menu */
-        #ev-print, #dc-export, #dc-print, #dc-reset, #help-print, #fw-print, #hp-export, #hp-print, #ap-export, #ap-print, #ap-settings,
-        #ev-close, #settings-close, #dc-close, #help-close, #oc-close, #fw-close, #hp-close, #ap-close {
+        #ev-print, #dc-export, #dc-print, #dc-reset, #fw-print, #hp-export, #hp-print, #ap-export, #ap-print, #ap-settings,
+        #ev-close, #settings-close, #dc-close, #oc-close, #fw-close, #hp-close, #ap-close {
             display: none !important;
         }
 
@@ -2545,11 +2545,7 @@
             background-color: var(--summary-bg);
         }
 
-        /* How Scheduling Works page */
-        .help-body {
-            max-width: 920px;
-            line-height: 1.55;
-        }
+        /* The cards on the Settings pages */
         .help-card {
             margin-bottom: 14px;
             padding: 14px 18px;
@@ -3260,7 +3256,7 @@
             <button class="nav-cat" data-cat="rosters" title="Office Schedule, Employee Cards, Counter Cards, Time Off &amp; Office Calendar">🗂️ Schedule Management</button>
             <button class="nav-cat" data-cat="schedules" title="4-Week View, Employee View">📅 Schedules</button>
             <button class="nav-cat" data-cat="analytics" title="Assignment Count, Hourly Assignments, Appointments to Publish">📊 Analytics</button>
-            <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings and How Scheduling Works">⚙️ Settings</button>
+            <button class="nav-cat" data-cat="settings" id="nav-settings" title="Office settings">⚙️ Settings</button>
         </nav>
 
         <div class="banner-controls">
@@ -3300,7 +3296,6 @@
             <button id="btn-duty-counters">Assignment Count</button>
             <button id="btn-appointments">Appointments to Publish</button>
             <button id="btn-settings">Settings</button>
-            <button id="btn-help">How Scheduling Works</button>
         </div>
     </header>
 
@@ -3714,152 +3709,6 @@
             <tbody id="dc-tbody"></tbody>
         </table>
         <div id="dc-empty" class="ev-empty" hidden>No one matches that name.</div>
-    </div>
-
-    <!-- How Scheduling Works: plain-language explanation of the logic -->
-    <div id="help-view" class="full-view" hidden>
-        <div class="ev-header">
-            <div>
-                <div class="ev-title">How Scheduling Works</div>
-                <div class="ev-subtitle">A plain-language walk through what the scheduler does and why.</div>
-            </div>
-            <div class="ev-controls ev-no-print">
-                <button id="help-print" style="background-color: #059669;">Print</button>
-                <button id="help-close" style="background-color: #475569;">Office Schedule</button>
-            </div>
-        </div>
-
-        <div class="help-body">
-            <div class="help-card">
-                <h2>The short version</h2>
-                <p>Once a week the scheduler hands out the special assignments. Each day it only adjusts for who is out. A person normally does the same job, at the same station, with the same breaks, for the whole week.</p>
-                <p>When it has a choice, it picks whoever has waited longest for a turn. When it does not have enough people, it fills the most important roles first and tells you where it had to bend a rule.</p>
-            </div>
-
-            <div class="help-card">
-                <h2>Your current settings</h2>
-                <div id="help-settings"></div>
-            </div>
-
-            <div class="help-card">
-                <h2>1. What you tell it</h2>
-                <ul>
-                    <li><strong>Who can do what.</strong> The assignment checkboxes on each employee card. Typing means they can work a typing station.</li>
-                    <li><strong>Who can sit at each station.</strong> On each station card, the Typing and Info Desk ticks say who may sit there. The ticks for the other assignments mark a <strong>preferred station</strong>: someone on that assignment is seated there when it is free, and otherwise takes any free typing station. Banker, Class C/M and CDL are seated after the typing staff, so they never take a station a typist needs. These ticks do not limit which appointments or transactions a station serves.</li>
-                    <li><strong>How many of each role you need.</strong> The Required number for each role, per day.</li>
-                    <li><strong>Who is out, and when.</strong> Staff time off (whole days or part of a day) is added and removed on the Office Calendar. Employee cards show it for the week picked on their calendar button, but it cannot be changed there.</li>
-                </ul>
-            </div>
-
-            <div class="help-card">
-                <h2>2. At the start of each week</h2>
-                <ol>
-                    <li><strong>Count the openings.</strong> Each role needs its Required number of people, less anyone frozen in that role.</li>
-                    <li><strong>Supervisor overrides come first.</strong> Anyone you gave an assignment for the week (the pencil button on the schedule, or Assignment on their card) gets it, even if they are resting, over the Fairness Assignment Limiter or not ticked for it.</li>
-                    <li><strong>Anyone who owes a week goes next.</strong> A person who held a role but was out three or more days of that week is put back on the same role.</li>
-                    <li><strong>Fixed-station staff take a role their station allows</strong>, if one is open and they can be picked.</li>
-                    <li><strong>The rest are filled in hierarchy order.</strong> Higher roles pick before lower ones. Roles marked equal take turns, one assignment each.</li>
-                    <li><strong>The fairest person is picked.</strong> Among those who can be picked, the one who has gone longest without holding any weekly assignment goes first. Ties go to whoever has worked the fewest special-assignment days overall.</li>
-                    <li><strong>Everyone gets a station.</strong> Assignment holders get a station that allows their role. Everyone else gets a typing station, and those who have been left Unassigned most often get one first.</li>
-                </ol>
-            </div>
-
-            <div class="help-card">
-                <h2>3. Who can be picked</h2>
-                <p>For a role in a given week, a person must:</p>
-                <ul>
-                    <li>be ticked for that assignment,</li>
-                    <li>not be resting from that role,</li>
-                    <li>be under the Fairness Assignment Limiter,</li>
-                    <li>be out no more than two days that week,</li>
-                    <li>not be frozen, and not be marked "No special assignment" for the week.</li>
-                </ul>
-                <p>If nobody meets all of these, the scheduler does not leave the role empty. It takes the person closest to finishing their rest, then someone over the Fairness Assignment Limiter, and shows a warning naming them.</p>
-            </div>
-
-            <div class="help-card">
-                <h2>4. Each day</h2>
-                <ol>
-                    <li>Anyone marked out shows as Out.</li>
-                    <li>Frozen employees keep their assignment.</li>
-                    <li><strong>One-day overrides are applied.</strong> A person you overrode for that day takes the assignment you chose; whoever loses the assignment works a typing station for the day.</li>
-                    <li>Assignment holders work their role at their own station.</li>
-                    <li>If a holder is out, a stand-in covers for that day only. The stand-in comes from the holder's rotation group when possible, is chosen by the same fairness order, uses the holder's station, and goes back to their own job the next day.</li>
-                    <li>Everyone else works their typing station. A person without one takes a station that is free that day, or shows as Unassigned.</li>
-                </ol>
-            </div>
-
-            <div class="help-card">
-                <h2>5. Rest, limits and rotation</h2>
-                <ul>
-                    <li><strong>Max Rotation</strong> is the most days in a row on one role. With 5, a person does one week and rotates off. With 10, they may stay a second week.</li>
-                    <li><strong>Break Rotation</strong> is how many days a person rests from that role afterwards. Only days they are present count, so a day out does not shorten the rest.</li>
-                    <li><strong>The Fairness Assignment Limiter</strong> caps special-assignment days across all roles, so nobody goes from one assignment straight into another week after week.</li>
-                    <li><strong>The call-out rule.</strong> A holder who is out three or more days of their week earns no rest and gets the same role again the next week.</li>
-                    <li><strong>Rest that cannot be sustained is shortened.</strong> If a rest period is longer than the number of qualified people can cover, it is cut for that day and a warning says by how much.</li>
-                </ul>
-            </div>
-
-            <div class="help-card">
-                <h2>6. Rotation groups (breaks and lunch)</h2>
-                <p>Every employee belongs to a rotation group. Each group has a name and one or more shifts, each with its own start and end, AM break, lunch and PM break. A title (Supervisor, LPS IIII, LPS III, LPS II, LPS I) can have groups of its own; a title without any uses the groups for Everyone. People in a <strong>rotating</strong> group move to the next rotating group of their title each week, in the order listed, so nobody keeps the same lunch hour permanently. People in a <strong>static</strong> group stay in it.</p>
-                <p><strong>Several shifts in one group.</strong> Shifts are added on the group's own tab in Office Settings. The group's people are split over its shifts as evenly as possible and take them in turn: in a static group everyone moves to the next shift each week, and in rotating groups they move to the next shift each time they come back round to the group. Each shift can have overrides of its own, either every week on a weekday or once on a date.</p>
-            </div>
-
-            <div class="help-card">
-                <h2>7. Assignment swaps (at a set time)</h2>
-                <p>Swaps are set up under Settings. Each swap has two sides, each holding one or more assignments (for example Information Desk on one side, Class C/M + CDL on the other), and its own time. People on one side trade places at that time, one for one, with people on the other. A pair must each be ticked for the other's assignment, partners on the same shift are matched first, then those in the same rotation group, and as many pairs as possible are made. Swaps at the same time are matched in the order listed; a later swap starts from where everyone is after the earlier ones, so a person can swap more than once. Anyone left without a partner is told to check with a supervisor. There are no swaps on a blocked day, and no swap whose time is blocked. A swap with no time set is not made.</p>
-            </div>
-
-            <div class="help-card">
-                <h2>8. The office calendar</h2>
-                <ul>
-                    <li><strong>A blocked day</strong> is nobody's work day. It counts toward no one's assignment, rest or days out.</li>
-                    <li><strong>Half days and blocked hours</strong> close that part of the day for appointments. They are noted on the schedules but do not change who works where.</li>
-                </ul>
-            </div>
-
-            <div class="help-card">
-                <h2>9. The forecast</h2>
-                <p>The Next Assignment column, the 🔜 icon, the 4-Week View and the Employee View are all worked out the same way: the scheduler plays the schedule forward 30 work days on a copy of the roster, using the days off, assignments and calendar entries already planned. It updates the moment any of those change.</p>
-            </div>
-
-            <div class="help-card">
-                <h2>10. What the warnings mean</h2>
-                <table>
-                    <thead><tr><th>Warning</th><th>Meaning</th></tr></thead>
-                    <tbody>
-                        <tr><td>Staff Shortage</td><td>Fewer qualified people are present than the role requires.</td></tr>
-                        <tr><td>Rotation Delay</td><td>Enough people are qualified, but too many are resting.</td></tr>
-                        <tr><td>Station Error / Bottleneck</td><td>No station, or too few stations, allow this role.</td></tr>
-                        <tr><td>Intra-Group Shortage</td><td>Someone qualified is out and nobody else in their rotation group can cover.</td></tr>
-                        <tr><td>Rest Shortened</td><td>The Break Rotation was cut for the day because the pool is too small to sustain it.</td></tr>
-                        <tr><td>Rest Waived / Fairness Assignment Limiter Waived</td><td>A named person was used early or over the limit because no one else was available.</td></tr>
-                        <tr><td>Assignment Not Applied</td><td>More people were assigned to a role than it requires.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="help-card admin-hide">
-                <h2>11. Appointments to publish</h2>
-                <p>Appointments to Publish shows how many appointments of each type to post for each day, or for each hour, 30 minutes or 20 minutes of one day. The numbers come from who the schedule has in each assignment, minute by minute, after breaks, lunches, time off and swaps. Nothing there changes who works where.</p>
-            </div>
-
-            <div class="help-card admin-only">
-                <h2>11. Appointments to publish</h2>
-                <p>The appointment groups in Settings turn the staff schedule into a number of appointments to post for each day. Nothing here changes who works where.</p>
-                <ol>
-                    <li><strong>Place the staff, minute by minute.</strong> For each group, the people the schedule puts in its ticked assignments that day. Typing means anyone at a typing counter. A person is left out while on their break or lunch, on a day out, during any part-day time off set on their card, and before their break group's shift starts or after it ends. A paired Information Desk or Class C/M person counts in their partner's assignment once their own lunch is over.</li>
-                    <li><strong>Add up the staff time.</strong> Only the group's hours for the day count (appointment hours or road test hours). A blocked day gives nothing; the blocked half of a half day and any blocked hours are taken out.</li>
-                    <li><strong>Share it by weight.</strong> Each appointment type or sub-group takes its weight's share. A sub-group adds the minutes of its own ticked assignments, if it has any, and shares the total out again.</li>
-                    <li><strong>Divide by the transaction time.</strong> An appointment is counted in the column where its minutes are complete, and whatever is left over carries into the next. A day's total is its minutes divided by the time limit, rounded down, with extra added for the type's no-show rate.</li>
-                </ol>
-                <p>The page shows a whole week by day, or any one day by the hour, 30 minutes or 20 minutes (the "Show by" buttons beside the days). The choice only changes how the day is split into columns; the day's total is the same. The day table also lists how many people are on break or lunch, off, or not on shift in each column.</p>
-                <p><strong>Tapering.</strong> The graph on the page weights each 30 minutes of the day against the others; a point can be set on the hour or the half hour. A day's appointments are spread over its hours by staff time multiplied by the hour's weight, so the number for the day does not change: an hour dragged down gets fewer and the others share what it gave up. With a flat line every hour simply gets what its staff can do. Click an hour to add a point and drag it; double-click a point to remove it. The curve can be the same every day, or a weekday can have its own. A group or a single appointment type can also be given a curve of its own: an appointment type uses its own curve if it has one, otherwise the nearest group above it that has one, otherwise the curve for all appointments.</p>
-                <p>Weights can be read two ways, chosen in Settings. As a share of <strong>appointments</strong>, 40% Long and 60% Short posts 4 Long for every 6 Short. As a share of <strong>staff time</strong>, Long gets 40% of the minutes, which is fewer appointments because each one takes longer.</p>
-                <p>Weights in a group that add up to less than 100 leave the rest of its time unposted, for walk-ins or catching up. Weights over 100 are scaled down to fit.</p>
-            </div>
-        </div>
     </div>
 
     <!-- Office Calendar: blocked days, half days and special hours -->
@@ -6232,12 +6081,14 @@
         }
 
         function enableDragReorder(container, onDrop, onUp, onDown) {
-            let dragId = null;
+            container.dragId = null;   // shared by every row, whichever redraw set the row up
             const rows = () => [...container.querySelectorAll('[data-drag-id]')];
             const clearMarks = () => rows().forEach(row => row.classList.remove('drop-before', 'drop-after', 'dragging'));
             rows().forEach(row => {
                 const handle = row.querySelector('.role-drag');
-                if (!handle) return;
+                // A row still on the page from the last redraw is already set up
+                if (!handle || row.dragReady) return;
+                row.dragReady = true;
                 // Only the handle starts a drag, so the boxes in the row can still be clicked and typed in
                 handle.addEventListener('mousedown', () => row.draggable = true);
                 handle.addEventListener('mouseup', () => row.draggable = false);
@@ -6250,18 +6101,18 @@
                     if (moved) moved.focus();
                 });
                 row.addEventListener('dragstart', e => {
-                    dragId = row.dataset.dragId;
+                    container.dragId = row.dataset.dragId;
                     e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', dragId);
+                    e.dataTransfer.setData('text/plain', container.dragId);
                     row.classList.add('dragging');
                 });
                 row.addEventListener('dragend', () => {
                     row.draggable = false;
-                    dragId = null;
+                    container.dragId = null;
                     clearMarks();
                 });
                 row.addEventListener('dragover', e => {
-                    if (!dragId || row.dataset.dragId === dragId) return;
+                    if (!container.dragId || row.dataset.dragId === container.dragId) return;
                     e.preventDefault();
                     const box = row.getBoundingClientRect();
                     const after = e.clientY > box.top + box.height / 2;
@@ -6269,12 +6120,12 @@
                     row.classList.add(after ? 'drop-after' : 'drop-before');
                 });
                 row.addEventListener('drop', e => {
-                    if (!dragId || row.dataset.dragId === dragId) return;
+                    if (!container.dragId || row.dataset.dragId === container.dragId) return;
                     e.preventDefault();
                     const box = row.getBoundingClientRect();
                     const after = e.clientY > box.top + box.height / 2;
-                    const id = dragId;
-                    dragId = null;
+                    const id = container.dragId;
+                    container.dragId = null;
                     clearMarks();
                     onDrop(id, row.dataset.dragId, after);
                 });
@@ -7588,7 +7439,7 @@
                 { toggle: 'toggleLunchSwapPosition', time: 'setLunchSwapTime', remove: 'removeLunchSwapRule', partners: 'toggleSwapPartnerGroup', groupName: group.name });
         }
 
-        // The swap list, for Settings and for setup. choices: the assignments a side can hold. handlers: the names of
+        // The swap list in Settings. choices: the assignments a side can hold. handlers: the names of
         // the functions a change calls, (ruleId, side, positionId, on), (ruleId, time) and (ruleId).
         function lunchSwapEditorHTML(rules, choices, handlers) {
             const valid = new Set(choices.map(c => c.id));
@@ -9730,8 +9581,7 @@
             ] },
             settings: { tabs: [
                 { key: 'office', label: 'Office Settings', open: () => openSettingsScope('office') },
-                { key: 'admin', label: '🔑 Admin Settings', adminOnly: true, open: () => openSettingsScope('admin') },
-                { key: 'help', label: 'How Scheduling Works', open: clickOpener('btn-help') }
+                { key: 'admin', label: '🔑 Admin Settings', adminOnly: true, open: () => openSettingsScope('admin') }
             ] }
         };
 
@@ -9746,7 +9596,7 @@
                 'fourweek-view': ['schedules', 'fourweek'], 'employee-view': ['schedules', 'employeeview'], 'hourly-view': ['analytics', 'hourly'],
                 'calendar-view': ['rosters', 'calendar'],
                 'counters-view': ['analytics', 'counters'], 'appointments-view': ['analytics', 'appointments'], 'history-view': ['analytics', 'history'],
-                'settings-view': ['settings', settingsScope], 'help-view': ['settings', 'help']
+                'settings-view': ['settings', settingsScope]
             };
             const byPage = { 'win-schedule': ['rosters', 'supervisor'], 'win-employees': ['rosters', 'employees'], 'win-config': ['rosters', 'stations'] };
             const [cat, tab] = open ? (byView[open.id] || ['rosters', 'supervisor']) : (byPage[document.body.dataset.page] || ['rosters', 'supervisor']);
@@ -9801,7 +9651,6 @@
         const PAGE_ACTIONS = {
             'employee-view': { print: 'ev-print' },
             'counters-view': { print: 'dc-print', exportCsv: 'dc-export', reset: 'dc-reset' },
-            'help-view': { print: 'help-print' },
             'fourweek-view': { print: 'fw-print' },
             'hourly-view': { print: 'hp-print', exportCsv: 'hp-export' },
             'appointments-view': { print: 'ap-print', exportCsv: 'ap-export' },
@@ -12192,43 +12041,6 @@
         });
 
         // ==========================================
-        // HOW SCHEDULING WORKS (in-app explanation, with the office's current settings)
-        // ==========================================
-
-        function renderHelpSettings() {
-            const show = value => value === -1 ? 'no limit' : value;
-            const dutyLimit = getMaxAuxPerWeek();
-            document.getElementById('help-settings').innerHTML = `
-                <p><strong>Role hierarchy:</strong> ${escapeHTML(document.getElementById('role-hierarchy-summary').textContent)}</p>
-                <table>
-                    <thead><tr><th>Role</th><th>Required per day</th><th>Max Rotation (days in a row)</th><th>Break Rotation (rest days)</th></tr></thead>
-                    <tbody>
-                        ${visibleRoles().map(r => { const rules = getRoleRules(r.name); return `<tr><td>${escapeHTML(r.name)}</td><td>${rules.req}</td><td>${show(rules.maxRot)}</td><td>${show(rules.breakRot)}</td></tr>`; }).join('')}
-                    </tbody>
-                </table>
-                <p><strong>Fairness Assignment Limiter:</strong> ${dutyLimit === -1 ? 'off' : `${dutyLimit} special-assignment days in any ${DUTY_WINDOW_DAYS} work days`}${rotationGroups.filter(g => Number.isInteger(g.maxAuxPerWeek)).map(g => `; ${escapeHTML(g.name)}: ${g.maxAuxPerWeek === -1 ? 'off' : g.maxAuxPerWeek}`).join('')}.
-                   <strong>Assignment swaps:</strong> ${lunchSwapRules.length === 0 ? 'none set up' : lunchSwapRules.map(rule => { const sides = lunchSwapSides(rule); return `${rule.group ? `${escapeHTML(rotationGroupName(rule.group))}: ` : ''}${escapeHTML(lunchSwapSideText(sides[0]))} ⇄ ${escapeHTML(lunchSwapSideText(sides[1]))} ${rule.time ? `at ${formatClock(rule.time)}` : '(no time set, not made)'}`; }).join('; ')}.</p>
-            `;
-        }
-
-        function openHelp() {
-            renderHelpSettings();
-            closeFullViews();
-            document.body.classList.add('full-view-open');
-            document.getElementById('help-view').hidden = false;
-            document.getElementById('help-view').scrollTop = 0;
-        }
-
-        function closeHelp() {
-            document.body.classList.remove('full-view-open');
-            document.getElementById('help-view').hidden = true;
-        }
-
-        document.getElementById('btn-help').addEventListener('click', openHelp);
-        document.getElementById('help-close').addEventListener('click', closeHelp);
-        document.getElementById('help-print').addEventListener('click', () => window.print());
-
-        // ==========================================
         // EMPLOYEE VIEW (read-only four-week summary for staff)
         // ==========================================
 
@@ -14452,20 +14264,19 @@
             { key: 'office', label: 'Office' },
             { key: 'hours', label: 'Hours' },
             { key: 'shifts', label: 'Shifts' },
-            { key: 'roles', label: 'Assignments' },
-            { key: 'swaps', label: 'Swaps' },
+            { key: 'roles', label: 'Office Assignments' },
             { key: 'count', label: 'Team size' },
-            { key: 'names', label: 'Names' },
-            { key: 'permissions', label: 'Permissions' },
+            { key: 'names', label: 'Employees' },
+            { key: 'permissions', label: 'Employee Assignments' },
             { key: 'counterCount', label: 'Counters' },
-            { key: 'counters', label: 'Counter rules' }
+            { key: 'counters', label: 'Counter Assignments' }
         ];
-        // -1 = the welcome screen, 0 to 9 = the steps, SETUP_STEPS.length = the finish screen
+        // -1 = the welcome screen, 0 to 8 = the steps, SETUP_STEPS.length = the finish screen
         let setupStep = -1;
         let setupDraft = null;
         let setupError = '';
 
-        // Everyone added in setup starts as an LPS II; each person's title can be changed on the Names step
+        // Everyone added in setup starts as an LPS II; each person's title can be changed on the Employees step
         const SETUP_DEFAULT_TITLE = 'LPS II';
 
         // Secondary roles are left out: a new office has none until it makes one in Settings
@@ -14481,9 +14292,7 @@
                 hours: setupHoursFrom(appointmentHours, true),
                 roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupBlocksFrom(roadTestHours),
                 cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupBlocksFrom(cdlTestHours),
-                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === ''))),
-                // Swaps start blank, whatever the office had
-                swaps: []
+                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === '')))
             };
         }
 
@@ -14549,6 +14358,40 @@
             if (!show) stopSetupCelebration();
         }
 
+        // Makes what is on screen match the new HTML by changing only the parts that differ. The boxes and buttons stay
+        // the same ones, so they keep the cursor and focus. A box given no value in the HTML keeps what was typed in it,
+        // as does one marked data-keep; an opened section stays open.
+        function updateInPlace(target, html) {
+            const wanted = document.createElement('template');
+            wanted.innerHTML = html;
+            const match = (from, to) => {
+                const now = [...from.childNodes], next = [...to.childNodes];
+                next.forEach((node, i) => {
+                    const old = now[i];
+                    if (!old) { from.appendChild(node); return; }
+                    if (old.nodeType !== node.nodeType || old.nodeName !== node.nodeName || (old.id || '') !== (node.id || '')) { old.replaceWith(node); return; }
+                    if (node.nodeType !== Node.ELEMENT_NODE) {
+                        if (old.nodeValue !== node.nodeValue) old.nodeValue = node.nodeValue;
+                        return;
+                    }
+                    const keep = node.hasAttribute('data-keep');
+                    [...old.attributes].forEach(a => { if (!node.hasAttribute(a.name) && !(a.name === 'open' && node.nodeName === 'DETAILS')) old.removeAttribute(a.name); });
+                    [...node.attributes].forEach(a => { if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value); });
+                    if (node.nodeName === 'TEXTAREA') return;
+                    if (node.nodeName === 'INPUT') {
+                        if (node.type === 'checkbox' || node.type === 'radio') old.checked = node.checked;
+                        else if (!keep && node.hasAttribute('value') && old.value !== node.value) old.value = node.value;
+                        return;
+                    }
+                    const chosen = node.nodeName === 'SELECT' ? (keep ? old.value : node.value) : null;
+                    match(old, node);
+                    if (chosen !== null && old.value !== chosen) old.value = chosen;
+                });
+                now.slice(next.length).forEach(node => node.remove());
+            };
+            match(target, wanted.content);
+        }
+
         // Redrawing the same step keeps where it was scrolled to; only a new step starts at the top and fades in
         let setupLastRendered = null;
 
@@ -14571,18 +14414,20 @@
                 return;
             }
 
-            document.getElementById('setup-progress').innerHTML = SETUP_STEPS.map((s, i) =>
-                `<div class="setup-dot ${i < setupStep ? 'done' : (i === setupStep ? 'current' : '')}">${i + 1}. ${s.label}</div>`).join('');
+            updateInPlace(document.getElementById('setup-progress'), SETUP_STEPS.map((s, i) =>
+                `<div class="setup-dot ${i < setupStep ? 'done' : (i === setupStep ? 'current' : '')}">${i + 1}. ${s.label}</div>`).join(''));
             const finishing = setupStep === SETUP_STEPS.length;
             document.getElementById('setup-step-count').textContent = finishing ? 'Ready to go' : `Step ${setupStep + 1} of ${SETUP_STEPS.length}`;
             document.getElementById('setup-next').textContent = finishing ? 'Open my schedule →' : (setupStep === SETUP_STEPS.length - 1 ? 'Review →' : 'Next →');
 
             fitSetupLists();
             const html = finishing ? setupFinishHTML() : ({
-                office: setupOfficeHTML, hours: setupHoursHTML, shifts: setupShiftsHTML, roles: setupRolesHTML, swaps: setupSwapsHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
+                office: setupOfficeHTML, hours: setupHoursHTML, shifts: setupShiftsHTML, roles: setupRolesHTML, count: setupCountHTML, names: setupNamesHTML, permissions: setupPermissionsHTML,
                 counterCount: setupCounterCountHTML, counters: setupCountersHTML
             })[SETUP_STEPS[setupStep].key]();
-            body.innerHTML = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
+            const page = html + (setupError ? `<div class="setup-error">⚠️ ${escapeHTML(setupError)}</div>` : '');
+            // A change on the step being shown updates only what is different, so nothing flickers or loses its place
+            if (sameStep) updateInPlace(body, page); else body.innerHTML = page;
             if (SETUP_STEPS[setupStep] && SETUP_STEPS[setupStep].key === 'roles') {
                 const list = document.getElementById('setup-role-list');
                 if (list) enableDragReorder(list, setupReorderRole, id => setupMoveRole(id, -1), id => setupMoveRole(id, 1));
@@ -14760,7 +14605,7 @@
                     <button class="setup-choice featured" onclick="setupBegin()">
                         <span class="setup-choice-icon">🚀</span>
                         <strong>Begin initial setup</strong>
-                        <span>Ten quick steps to configure your office, hours, shifts, assignments, swaps, team, and counters.</span>
+                        <span>Nine quick steps to configure your office, hours, shifts, assignments, team, and counters.</span>
                     </button>
                 </div>
                 <p class="setup-lead" style="margin: 18px 0 0; font-size: 0.85rem;">Just looking around? <button class="setup-link" onclick="setupTry()">Explore with a sample office</button></p>`;
@@ -14935,48 +14780,6 @@
                 </div>`;
         }
 
-        // ---- Swaps step: timed swaps between the assignments just set up ----
-        function setupSwapChoices() {
-            return [{ id: TYPING_POSITION, label: 'Typing' }].concat(setupPrimaryRoles().map(r => ({ id: r.id, label: r.label })));
-        }
-
-        function setupSwapsHTML() {
-            return `
-                <div class="setup-emoji">⇄</div>
-                <h1 id="setup-title">Assignment swaps</h1>
-                <p class="setup-lead">Does your office have people trade assignments partway through the day? In a swap, people in the assignments on one side trade places, one for one, with people on the other side, at the time you set. This is optional; skip it if your office has none.</p>
-                <div id="setup-swaps">${lunchSwapEditorHTML(setupDraft.swaps, setupSwapChoices(), { toggle: 'setupToggleSwap', time: 'setupSwapTime', remove: 'setupRemoveSwap' })}</div>
-                <button type="button" class="setup-secondary" style="margin-top: 8px;" onclick="setupAddSwap()">＋ Add swap</button>`;
-        }
-
-        function setupAddSwap() {
-            setupDraft.swaps.push({ id: newAppointmentId(), time: '', sides: [[], []] });
-            setupError = '';
-            renderSetup();
-        }
-
-        function setupToggleSwap(ruleId, sideIdx, positionId, on) {
-            const rule = setupDraft.swaps.find(r => r.id === ruleId);
-            if (!rule) return;
-            rule.sides[sideIdx] = rule.sides[sideIdx].filter(id => id !== positionId);
-            if (on) rule.sides[sideIdx].push(positionId);
-            setupError = '';
-            renderSetup();
-        }
-
-        function setupSwapTime(ruleId, value) {
-            const rule = setupDraft.swaps.find(r => r.id === ruleId);
-            if (!rule) return;
-            rule.time = value || '';
-            renderSetup();
-        }
-
-        function setupRemoveSwap(ruleId) {
-            setupDraft.swaps = setupDraft.swaps.filter(r => r.id !== ruleId);
-            setupError = '';
-            renderSetup();
-        }
-
         // ---- Shifts step ----
         // The rotation groups for everyone, edited as a list: rotating shifts take turns through the weeks, and a
         // static group keeps the same people on the same times every week. Blank starts and ends mean office hours.
@@ -15050,7 +14853,7 @@
             return `
                 <div class="setup-emoji">🔁</div>
                 <h1 id="setup-title">Working shifts</h1>
-                <p class="setup-lead">Add a shift for each set of break and lunch times your office uses. <strong>Rotating</strong> shifts take turns: their people move to the next rotating shift each week. A <strong>static</strong> group keeps the same people on the same times every week; you pick who is in it on the Names step.</p>
+                <p class="setup-lead">Add a shift for each set of break and lunch times your office uses. <strong>Rotating</strong> shifts take turns: their people move to the next rotating shift each week. A <strong>static</strong> group keeps the same people on the same times every week; you pick who is in it on the Employees step.</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table setup-shifts">
                         <thead><tr><th>Name</th><th>Type</th><th>Starts</th><th>Morning break</th><th>Lunch</th><th>Afternoon break</th><th>Ends</th><th></th></tr></thead>
@@ -15139,8 +14942,8 @@
             const cols = setupPermissionColumns();
             return `
                 <div class="setup-emoji">✅</div>
-                <h1 id="setup-title">Permissions</h1>
-                <p class="setup-lead">Select the roles each employee is qualified to perform. Supervisory staff are never given an assignment, so they can be left with nothing ticked.</p>
+                <h1 id="setup-title">Employee Assignments</h1>
+                <p class="setup-lead">Select the assignments each employee is qualified to perform. Supervisory staff are never given an assignment, so they can be left with nothing selected.</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table">
                         <thead><tr><th>Employee</th>${cols.map(c => `
@@ -15150,7 +14953,7 @@
                         <tbody>
                             ${setupDraft.people.map((p, i) => `
                                 <tr>
-                                    <td style="white-space: nowrap;"><strong>${escapeHTML(p.last)}, ${escapeHTML(p.first)}</strong> <span class="ag-caption">${escapeHTML(p.title)}</span>${p.supervisory ? ' <span class="ag-caption" title="Supervisory staff are never given an assignment, so nothing needs to be ticked">· Supervisory, none needed</span>' : ''}</td>
+                                    <td style="white-space: nowrap;"><strong>${escapeHTML(p.last)}, ${escapeHTML(p.first)}</strong> <span class="ag-caption">${escapeHTML(p.title)}</span>${p.supervisory ? ' <span class="ag-caption" title="Supervisory staff are never given an assignment, so nothing needs to be selected">· Supervisory, none needed</span>' : ''}</td>
                                     ${cols.map(c => `<td class="center"><input type="checkbox" ${p.perms[c.prop] ? 'checked' : ''} onchange="setupDraft.people[${i}].perms['${c.prop}'] = this.checked"></td>`).join('')}
                                 </tr>`).join('')}
                         </tbody>
@@ -15158,30 +14961,29 @@
                 </div>`;
         }
 
-        // The office's assignments: add, rename, remove and drag into order, with their quotas. Typing is always there.
+        // The office's assignments: add, rename, remove and drag into order. Typing is always there. A new one needs
+        // 1 person a day, 5 days on and 5 off, until its quotas are set in Office Settings; one the office had keeps its own.
         function setupRolesHTML() {
             const list = setupPrimaryRoles();
-            const num = (r, field) => `<input type="number" min="-1" value="${r[field]}" aria-label="${escapeHTML(r.label)} ${field === 'req' ? 'required per day' : (field === 'rot' ? 'max rotation' : 'break rotation')}" onchange="setupRoleField('${r.id}', '${field}', this.value)">`;
             return `
                 <div class="setup-emoji">🎯</div>
                 <h1 id="setup-title">What assignments does your office have?</h1>
-                <p class="setup-lead">Add each assignment your staff can be given, besides Typing, and how many people it needs each day. Drag ⠿ to put them in order of priority: assignments higher in the list are filled first when staff are short.</p>
+                <p class="setup-lead">Add each assignment your staff can be given, besides Typing.</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table setup-roles">
-                        <thead><tr><th></th><th>Assignment</th><th>Required per day</th><th>Max Rotation</th><th>Break Rotation</th><th title="Typing station: also gets a typing station. No station: non-typing, only the assignment. Info desk: works the information desks.">Station</th><th></th></tr></thead>
+                        <thead><tr><th></th><th>Assignment</th><th title="Typing station: also gets a typing station. No station: non-typing, only the assignment. Info desk: works the information desks.">Station</th><th></th></tr></thead>
                         <tbody id="setup-role-list">
                             ${list.map(r => `
                                 <tr data-drag-id="${r.id}">
                                     <td>${dragHandleHTML(r.label)}</td>
                                     <td><input type="text" value="${escapeHTML(r.name)}" maxlength="40" aria-label="Assignment name" onchange="setupRenameRole('${r.id}', this.value)"></td>
-                                    <td>${num(r, 'req')}</td><td>${num(r, 'rot')}</td><td>${num(r, 'brk')}</td>
                                     <td>${stationTypeSelectHTML(r, `setupSetStationType('${r.id}', this.value)`)}</td>
                                     <td><button type="button" class="role-btn btn-danger" title="Remove ${escapeHTML(r.label)}" onclick="setupRemoveRole('${r.id}')">✕</button></td>
                                 </tr>`).join('')}
                             <tr class="setup-typing-row">
                                 <td></td>
                                 <td><strong>Typing</strong> <span class="ag-caption">everyone not on an assignment</span></td>
-                                <td colspan="5" class="ag-caption">Always included</td>
+                                <td colspan="2" class="ag-caption">Always included</td>
                             </tr>
                         </tbody>
                     </table>
@@ -15191,7 +14993,7 @@
                     <button type="button" onclick="setupAddRole()">＋ Add assignment</button>
                 </div>
                 ${list.length === 0 ? '<div class="setup-hint" style="margin-top: 12px;">No assignments yet. You can carry on with Typing only and add assignments later in Settings.</div>' : ''}
-                <div class="setup-hint" style="margin-top: 12px;"><strong>Max Rotation</strong> is how many days in a row someone can work the assignment, and <strong>Break Rotation</strong> the days off it before they can have it again. Use -1 for no limit. <strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station, a <em>no station</em> (non-typing) assignment gets only the assignment, and <em>info desk</em> is for the assignment that staffs your information desks. In the last step you can tick a counter for an assignment, and whoever is on it will always sit there.</div>`;
+                <div class="setup-hint" style="margin-top: 12px;"><strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station, a <em>no station</em> (non-typing) assignment gets only the assignment, and <em>info desk</em> is for the assignment that staffs your information desks. In the last step you can tick a counter for an assignment, and whoever is on it will always sit there. How many people each assignment needs a day, and how long someone stays on it, are set in <strong>Settings → Office Settings</strong>.</div>`;
         }
 
         // Same rules as naming an assignment in Settings, checked against the draft's own list
@@ -15214,7 +15016,7 @@
             }
             renderSetup();
             const again = document.getElementById('setup-new-role');
-            if (again) { if (setupError) again.value = name; again.focus(); }
+            if (again) { again.value = setupError ? name : ''; again.focus(); }
         }
 
         function setupRenameRole(id, value) {
@@ -15227,11 +15029,6 @@
                 role.label = name;
             }
             renderSetup();
-        }
-
-        function setupRoleField(id, field, value) {
-            const role = setupDraft.roles.find(r => r.id === id);
-            if (role) role[field] = parseInt(value);
         }
 
         function setupSetStationType(id, type) {
@@ -15336,7 +15133,7 @@
             return `
                 <div class="setup-emoji">🪑</div>
                 <h1 id="setup-title">Counter set up</h1>
-                <p class="setup-lead">A few quick questions to label your stations with their counter number and roles.</p>
+                <p class="setup-lead">A few quick questions to label your stations with their counter number and assignments.</p>
                 ${questions.join('')}`;
         }
 
@@ -15352,15 +15149,15 @@
             const first = setupDraft.counterStart, last = setupDraft.counterStart + setupDraft.counterCount - 1;
             return `
                 <div class="setup-emoji">🧭</div>
-                <h1 id="setup-title">What type of role can sit at each counter?</h1>
+                <h1 id="setup-title">Counter Assignment</h1>
                 <p class="setup-lead"><strong>Typing and Info Desk:</strong> Select which counters can be used for general typing or info desk coverage.<br><strong>Other assignment columns:</strong> Assign a designated counter for specific assignments. Staff working that assignment sit there when it's open or at any available typing counter otherwise.<br>None of these selections limit which appointment types a counter can serve.</p>
                 <div class="setup-hint" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
                     ⚡ Quick fill:
-                    <select id="setup-fill-prop" style="width: auto;">${options}</select>
+                    <select id="setup-fill-prop" data-keep style="width: auto;">${options}</select>
                     for counters
-                    <input type="number" id="setup-fill-from" value="${first}" min="${first}" max="${last}" style="width: 80px;">
+                    <input type="number" id="setup-fill-from" data-keep value="${first}" min="${first}" max="${last}" style="width: 80px;">
                     to
-                    <input type="number" id="setup-fill-to" value="${last}" min="${first}" max="${last}" style="width: 80px;">
+                    <input type="number" id="setup-fill-to" data-keep value="${last}" min="${first}" max="${last}" style="width: 80px;">
                     <button type="button" onclick="setupQuickFill(true)">Select</button>
                     <button type="button" class="setup-secondary" style="padding: 6px 12px;" onclick="setupQuickFill(false)">Deselect</button>
                 </div>
@@ -15383,7 +15180,6 @@
 
         function setupFinishHTML() {
             const d = setupDraft;
-            const needed = setupPrimaryRoles().reduce((sum, r) => sum + Math.max(0, parseInt(r.req) || 0), 0);
             const replacing = employees.length > 0 && !testModeActive;
             return `
                 <div class="setup-celebrate" aria-hidden="true">
@@ -15394,7 +15190,7 @@
                 <p class="setup-lead">Here's <strong>${escapeHTML(d.office)}</strong>! Open the schedule to get started with SWIFT Sync!</p>
                 <div class="setup-summary">
                     <div><strong>${d.people.length}</strong>employees</div>
-                    <div><strong>${needed}</strong>assignments filled each day</div>
+                    <div><strong>${setupPrimaryRoles().length}</strong>${setupPrimaryRoles().length === 1 ? 'assignment' : 'assignments'} besides Typing</div>
                     <div><strong>${d.counters.length}</strong>counters</div>
                 </div>
                 ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster, counters, office hours, road test hours and shifts you have now. Your appointment settings stay as they are.</div>` : ''}
@@ -15458,6 +15254,9 @@
             if (people.some(p => !p.first)) problems.push('Some lines had no comma, so they have no first name yet. Fill them in below.');
             if (unknown.length > 0) problems.push(`These were not recognized as assignments, so they were left off: ${unknown.join('; ')}. After the role, use Supervisory or the name of an assignment.`);
             setupError = problems.join(' ');
+            const box = document.getElementById('setup-paste');
+            box.value = '';
+            box.closest('details').open = false;
             renderSetup();
         }
 
@@ -15465,13 +15264,6 @@
 
         function setupValidate() {
             const key = setupStep < SETUP_STEPS.length ? SETUP_STEPS[setupStep].key : '';
-            if (key === 'swaps') {
-                const valid = new Set(setupSwapChoices().map(c => c.id));
-                const half = setupDraft.swaps.findIndex(rule => rule.sides.some(side => !side.some(id => valid.has(id))));
-                if (half !== -1) return `Swap ${half + 1} needs at least one assignment on each side. Tick some, or remove it with ✕.`;
-                const untimed = setupDraft.swaps.findIndex(rule => !rule.time);
-                if (untimed !== -1) return `Set the time for swap ${untimed + 1}, or remove it with ✕.`;
-            }
             if (key === 'shifts') {
                 const shifts = setupShiftsError();
                 if (shifts) return shifts;
@@ -15498,13 +15290,11 @@
             if (key === 'permissions') {
                 // Supervisory people are never given an assignment, so they need nothing ticked
                 const none = setupDraft.people.filter(p => !p.supervisory && !Object.values(p.perms).some(Boolean));
-                if (none.length > 0) return `${none.map(p => `${p.last}, ${p.first}`).slice(0, 5).join('; ')}${none.length > 5 ? '…' : ''} ${none.length === 1 ? 'has' : 'have'} nothing ticked. Tick at least Typing so they can be scheduled.`;
+                if (none.length > 0) return `${none.map(p => `${p.last}, ${p.first}`).slice(0, 5).join('; ')}${none.length > 5 ? '…' : ''} ${none.length === 1 ? 'has' : 'have'} nothing selected. Select at least Typing so they can be scheduled.`;
             }
             if (key === 'roles') {
                 const unnamed = setupPrimaryRoles().find(r => setupRoleNameError(r.name, r.id));
                 if (unnamed) return setupRoleNameError(unnamed.name, unnamed.id);
-                const bad = setupPrimaryRoles().filter(r => ['req', 'rot', 'brk'].some(f => isNaN(parseInt(r[f])) || parseInt(r[f]) < -1));
-                if (bad.length > 0) return `Check the numbers for ${bad.map(r => r.label).join(', ')}: use whole numbers, or -1 for no limit.`;
                 const typed = (document.getElementById('setup-new-role') || {}).value;
                 if (typed && typed.trim()) return `"${typed.trim()}" has not been added yet. Click ＋ Add assignment, or clear the box.`;
             }
@@ -15617,13 +15407,14 @@
             rotationGroups = JSON.parse(JSON.stringify(d.groups)).concat(rotationGroups.filter(g => g.title !== ''));
             syncRotationGroups();
 
-            // The office's assignments are the ones from the Assignments step
+            // The office's assignments are the ones from the Office Assignments step
             roles = JSON.parse(JSON.stringify(d.roles));
             normalizeRoleOrder();
             const roleIds = new Set(roles.map(r => r.id));
-            // The swaps are the ones from the Swaps step
-            lunchSwapRules = cleanLunchSwapRules(JSON.parse(JSON.stringify(d.swaps)))
-                .map(rule => ({ ...rule, sides: rule.sides.map(side => side.filter(id => id === TYPING_POSITION || roleIds.has(id))) }));
+            // Setup does not ask about swaps: the office keeps the ones it has, less any whose group or assignments are gone
+            lunchSwapRules = cleanLunchSwapRules(lunchSwapRules)
+                .map(rule => ({ ...rule, sides: rule.sides.map(side => side.filter(id => id === TYPING_POSITION || roleIds.has(id))) }))
+                .filter(rule => rule.sides.every(side => side.length > 0) && (!rule.group || rotationGroups.some(g => g.id === rule.group)));
 
             employees = [];
             inactiveEmployees = [];
