@@ -49,11 +49,11 @@ Dates are `YYYY-MM-DD`. Times are 24-hour `HH:MM`, except break and lunch times 
 | `secondary-duty` | Secondary roles a person carries for the week | `from`, `to` (lists of names) |
 | `week-assignment` | A person's assignment set for a whole week | `week`, `from`, `to` |
 | `qualification` | An assignment selected or unselected on a card, or typing | `assignment`, or `field`, `from`, `to` |
-| `group` | A person moved to another rotation group | `from`, `to` |
-| `roster` | Added, removed, made inactive or active | The person's title, group and assignments, or `active` |
-| `person` | Another change to a card: name, title, notes, frozen | `field`, `from`, `to` |
+| `group` | A person moved to another Schedule Group, Shift Group or Rotation Group | `level` (`schedule`, `shift` or `rotation`), `from`, `to`; `in` is the Shift Group for a `rotation` entry. The weekly turns are not logged. |
+| `roster` | Added, removed, made inactive or active | The person's `title` (Schedule Group), `group` (Shift Group) and assignments, or `active` |
+| `person` | Another change to a card: name, notes, frozen | `field`, `from`, `to` |
 | `quota`, `settings` | Required and rotation numbers; office settings | `setting`, `from`, `to` |
-| `counter`, `group-setup` | Counters; rotation groups, shifts and priority order | In `what` only |
+| `counter`, `group-setup` | Counters; Schedule Groups, Shift Groups, Rotation Groups and priority order | In `what` only |
 | `calendar` | Office closed, half days, blocked hours | `entries` |
 | `schedule` | Day advanced or gone back, records reset | |
 | `session` | File opened, user changed, admin sign-in and exit | |
@@ -61,6 +61,18 @@ Dates are `YYYY-MM-DD`. Times are 24-hour `HH:MM`, except break and lunch times 
 Repeating bookings have one entry for each day, plus one with `first`, `repeat` and `until`.
 
 `move` and `swap` entries cover the day the schedule was on when the edit was made. For an edit to a later day, the result is in that day's `dutyLog` record.
+
+## Group names
+
+The app and the saved file use different words for the three levels:
+
+| In the app | In the file |
+|---|---|
+| Schedule Group | `title` on a person or group (blank is Everyone); short names in `config.scheduleGroups` |
+| Shift Group | `config.rotationGroups`; a person's `breakGroup` |
+| Rotation Group | The shifts inside a Shift Group (`moreShifts`); a person's `shiftSeat` |
+
+Entries made before December 29, 2026 say "title" for Schedule Group, "rotation group" for Shift Group and "shift" for Rotation Group. A title change was then a `person` entry.
 
 ## dutyLog: what each day ended up as
 
@@ -74,7 +86,7 @@ Keys that do not start with `__` are employee IDs. The value is a role `id`, or 
 | `__why` | `{ empId: { via, with, for, noSwap } }`, how they came to it (below) |
 | `__steps` | `{ empId: [ { time, to, via, withId, back, unpaired } ] }`, timed swaps. `via` is `override` or `group`. `back` means returning to their own place. `unpaired` means nobody was there to swap with. |
 | `__overrides` | `{ empId: [ { assignment, start, end, partner, reason } ] }`. Blank times mean all day. `partner` is an employee ID, `none` for no swap, or blank for automatic. |
-| `__shifts` | `{ key: { group, shift, start, am, lunch, pm, end, people: [empId] } }`, who worked which shift, with that day's times |
+| `__shifts` | `{ key: { group, shift, start, am, lunch, pm, end, people: [empId] } }`, who worked which Shift Group (`group`) and Rotation Group (`shift`, blank if there is only one), with that day's times |
 | `__away` | `{ empId: { type, task, where, note } }`, all-day absences. `type` is `off`, `callout` or `alt` (secondary assignment). |
 | `__parts` | `{ empId: [ { start, end, type, task, where, note } ] }`, part-day absences |
 | `__secondary` | `{ empId: [role id] }`, secondary roles carried |
