@@ -2509,6 +2509,15 @@
             border-radius: 8px;
             background-color: var(--panel-bg);
         }
+        .ag-intro { margin: 0 0 8px; font-size: 0.9rem; }
+        .ag-guide { margin-bottom: 14px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--summary-bg); font-size: 0.88rem; line-height: 1.5; }
+        .ag-guide summary { display: flex; justify-content: flex-start; gap: 6px; border: none; cursor: pointer; font-weight: 700; padding: 0; background: none; }
+        .ag-guide summary::before { content: "▸ "; }
+        .ag-guide[open] summary::before { content: "▾ "; }
+        .ag-guide h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+        .ag-guide p { margin: 4px 0 8px; }
+        .ag-guide ol, .ag-guide ul { margin: 4px 0 8px; padding-left: 22px; }
+        .ag-guide li { margin-bottom: 4px; }
         .help-card h2 {
             margin: 0 0 8px 0;
             font-size: 1.05rem;
@@ -3457,10 +3466,46 @@
 
             <div class="help-card settings-wide" data-scope="admin">
                 <h2>Appointment groups and weights</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 10px; font-size: 0.8rem;">
-                    A group shares its staff time among what is inside it, by weight. Click <strong>Staffed by</strong> on a group to choose its assignments; a group inside another can also just take its weight's share of the group above. Groups nest up to 5 levels, one colour per level. A total under 100% holds the rest back, unposted.
-                    Each appointment type has a <strong>no-show</strong> rate: that share of its appointments is expected not to come, so extra are published to fill the time (at 25%, 4 are published for every 3 the staff time can serve).
-                </small>
+                <p class="ag-intro">These groups turn the staff schedule into the number of appointments to publish each day. They never change who works where.</p>
+                <details class="ag-guide">
+                    <summary>How this works</summary>
+                    <h3>The steps, for each day</h3>
+                    <ol>
+                        <li><strong>Count the staff time.</strong> For each group, SWIFT Sync adds up the minutes people spend on the assignments selected under <strong>Staffed by</strong>, during the hours chosen there. Breaks, lunch, time off, secondary assignments booked on the calendar, blocked hours and time outside a person's shift are left out. Swaps and overrides count from the minute they start.</li>
+                        <li><strong>Share it by weight.</strong> The group's minutes are divided among the appointment types and sub-groups inside it.</li>
+                        <li><strong>Divide by the transaction time.</strong> Each type's minutes, divided by how long one appointment takes, is how many the staff can serve.</li>
+                        <li><strong>Add extra for no-shows.</strong> Enough extra are published that the people who do come fill the time. At 25%, 4 are published for every 3 the staff can serve. The day's number is then rounded down.</li>
+                    </ol>
+                    <h3>What a weight means</h3>
+                    <p>Example: a group has 420 staff minutes. A Long takes 30 minutes and has a weight of 40. A Short takes 15 minutes and has a weight of 60. Both have a 20% no-show rate.</p>
+                    <table class="settings-table">
+                        <thead><tr><th>A weight is a share of</th><th>Long (40)</th><th>Short (60)</th></tr></thead>
+                        <tbody>
+                            <tr><td>The appointments posted</td><td>240 min: staff can serve 8, publish <strong>10</strong></td><td>180 min: staff can serve 12, publish <strong>15</strong></td></tr>
+                            <tr><td>The staff time</td><td>168 min: staff can serve 5.6, publish <strong>7</strong></td><td>252 min: staff can serve 16.8, publish <strong>21</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <p>By appointments, 4 in every 10 published are Long, so Long gets more of the time because each one takes longer. By staff time, Long gets 40% of the minutes, however many appointments that makes. If the no-show rates differ, a share by appointments is of the ones staff can serve, before the extra is added.</p>
+                    <ul>
+                        <li><strong>Under 100:</strong> the rest of the group's time is held back and not published, for walk-ins or catching up.</li>
+                        <li><strong>Over 100:</strong> the weights are scaled down to fit.</li>
+                        <li><strong>0:</strong> none of that type are published.</li>
+                    </ul>
+                    <h3>Groups inside groups</h3>
+                    <ul>
+                        <li>A sub-group gets its weight's share of the group above, plus the time of any assignments selected for it. It then shares that total among what is inside it.</li>
+                        <li>With no assignments of its own, a sub-group has only its share from above. If no group above it has staff either, it has nothing to publish.</li>
+                        <li>A group at the top level has no weight, because there is nothing above it to share.</li>
+                        <li>Select each assignment in one group only. In two groups, the same staff time is counted twice.</li>
+                        <li>Groups can go 5 levels deep, with a color for each level.</li>
+                    </ul>
+                    <h3>If a number looks wrong</h3>
+                    <ul>
+                        <li><strong>Nothing to publish:</strong> check that the type has a transaction time and a weight, that its group or one above it has assignments selected, and that the hours are set for that day.</li>
+                        <li><strong>Too many or too few:</strong> check the no-show rate, the total under the group, and whether an assignment is selected in more than one group.</li>
+                        <li><strong>More or fewer at certain hours:</strong> that is the tapering curve on Appointments to Publish. It moves appointments between hours and does not change the staff time.</li>
+                    </ul>
+                </details>
                 <div class="ag-row ag-presets">
                     <span class="ag-caption">Presets</span>
                     <select id="appt-preset-select" title="This office's saved sets of groups, weights and no-show rates. They are saved and exported with the office."></select>
