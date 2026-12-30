@@ -252,14 +252,22 @@
         .setup-hours input[type="time"] { width: 100%; min-width: 120px; }
         .setup-blocks .hour-block input[type="time"] { width: 128px; min-width: 0; }
         .setup-blocks .hour-blocks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-        .setup-table.setup-shifts th, .setup-table.setup-shifts td { padding-left: 3px; padding-right: 3px; }
+        .setup-table.setup-shifts th, .setup-table.setup-shifts td { padding-left: 2px; padding-right: 2px; }
         .setup-table.setup-shifts th { white-space: normal; vertical-align: bottom; }
         .setup-table.setup-shifts input[type="time"] { width: 100%; min-width: 0; padding-left: 4px; padding-right: 2px; }
         .setup-table.setup-shifts input[type="text"] { width: 100%; min-width: 0; }
         .setup-table.setup-shifts td:first-child { min-width: 86px; }
-        .setup-table.setup-shifts td:nth-child(2) input { min-width: 60px; }
-        .setup-table.setup-shifts td:nth-child(3) { min-width: 104px; }
+        .setup-table.setup-shifts td:nth-child(2) input { min-width: 86px; padding-left: 6px; padding-right: 6px; }
+        .setup-table.setup-shifts td:nth-child(3) { min-width: 92px; }
         .setup-table.setup-shifts select { width: 100%; }
+        .setup-section { margin-bottom: 14px; max-height: none; }
+        .setup-section-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 12px; }
+        .setup-section-head input[type="text"] { width: 230px; font-weight: 600; }
+        .setup-section-head input.setup-section-short { width: 130px; font-weight: 400; }
+        .setup-section-head .rg-remove { margin-left: auto; }
+        .setup-section-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+        .setup-section-foot .setup-secondary { padding: 7px 12px; font-size: 0.85rem; }
+        .setup-section-empty { margin: 0; padding: 4px 12px; color: var(--text-muted); font-size: 0.88rem; }
         .setup-emoji {
             font-size: 2.6rem;
             line-height: 1;
@@ -635,7 +643,8 @@
         .cv-swatch { width: 22px; border-top: 3px solid; display: inline-block; }
         .cv-swatch.dashed { border-top-style: dashed; }
         .cv-chart { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--card-bg, transparent); }
-        .cv-chart svg { width: 100%; height: auto; display: block; }
+        .cv-chart svg { width: 100%; height: auto; max-height: 420px; display: block; }
+        .cv-box { margin-bottom: 18px; break-inside: avoid; }
         .cv-grid { stroke: var(--border); stroke-width: 1; }
         .cv-axis { fill: var(--text-muted); font-size: 12px; }
         .home-greeting {
@@ -2055,6 +2064,7 @@
             border: 1px solid var(--border);
             border-radius: 6px;
         }
+        .rg-label { margin-bottom: 4px; color: var(--text-muted); font-weight: 700; }
         .rg-head {
             display: flex;
             gap: 10px;
@@ -3174,7 +3184,7 @@
 
         <!-- The four categories, always in view. Each opens its own pages as tabs below the bar. -->
         <nav class="main-nav" aria-label="Main">
-            <button class="nav-cat" data-cat="home" title="Today at a glance and hour-by-hour coverage">🏠 Home</button>
+            <button class="nav-cat" data-cat="home" title="Today at a glance">🏠 Home</button>
             <button class="nav-cat" data-cat="rosters" title="Office Schedule, Employee Cards, Counter Cards, Time Off &amp; Office Calendar">🗂️ Schedule Management</button>
             <button class="nav-cat" data-cat="schedules" title="4-Week View, Employee View">📅 Schedules</button>
             <button class="nav-cat" data-cat="analytics" title="Assignment Count, Hourly Assignments, Appointments to Publish">📊 Analytics</button>
@@ -3270,19 +3280,6 @@
                 <div id="home-upcoming"></div>
             </div>
         </div>
-    </div>
-
-    <!-- Hour-by-hour coverage: how many staff are on each assignment through the day, as a line graph -->
-    <div id="coverage-view" class="full-view" hidden>
-        <div class="ev-header">
-            <div>
-                <div class="ev-title">Hour-by-Hour Coverage</div>
-                <div id="cv-sub" class="ev-subtitle"></div>
-            </div>
-        </div>
-        <div id="cv-days" class="ev-days ev-no-print"></div>
-        <div id="cv-legend" class="cv-legend"></div>
-        <div id="cv-chart" class="cv-chart"></div>
     </div>
 
     <!-- Work History: where one person worked on each recorded day, for any span of dates -->
@@ -3409,9 +3406,9 @@
             <div class="help-card settings-wide" data-scope="office">
                 <h2>Schedule Groups and Shift Groups</h2>
                 <ul class="rg-explain">
-                    <li><strong>Schedule Group:</strong> the people listed together on the schedule. Create one here, then choose it on each person's employee card.</li>
-                    <li><strong>Shift Group:</strong> sets hours, breaks, assignments, quotas and swaps, on its own tab at the top. <strong>Rotating</strong>: its people move to the next rotating Shift Group in the same Schedule Group each week, in the order listed. <strong>Static</strong>: its people stay.</li>
-                    <li><strong>Rotation Group:</strong> a set of hours inside a Shift Group. People take them in turn. Add them on the Shift Group's tab.</li>
+                    <li><strong>Schedule Group:</strong> Groups employees by operational function: LPS, Lead, Supervisor, etc.</li>
+                    <li><strong>Shift Group:</strong> Sets work hour shifts per week</li>
+                    <li><strong>Rotation Group:</strong> Staggers breaks, lunches, and duties for efficiency</li>
                 </ul>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">The short name is what the schedule shows; leave it blank to use the full name.</small>
                 <div id="settings-rotation-groups"></div>
@@ -3572,7 +3569,6 @@
         <div class="ev-header">
             <div>
                 <div class="ev-title">Assignment Count</div>
-                <div class="ev-subtitle">Days each person has worked each assignment, with the number of separate times beside it (for example 10 2× is ten days over two stints). Darker cells are higher than others in the same column.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <input type="text" id="dc-search" placeholder="Find a name...">
@@ -3616,7 +3612,6 @@
         <div class="ev-header">
             <div>
                 <div class="ev-title">Office Calendar</div>
-                <div class="ev-subtitle">Office closures, and staff time off and secondary assignments. Everything here is noted on the schedule, the 4-Week View and the Employee View.</div>
             </div>
             <div class="ev-controls">
                 <button id="oc-close" style="background-color: #475569;">Office Schedule</button>
@@ -3711,7 +3706,6 @@
         <div class="ev-header">
             <div>
                 <div id="hp-title" class="ev-title"></div>
-                <div class="ev-subtitle">Each cell displays the primary assignment for that hour.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <select id="hp-week" style="width: auto;" title="Select week view"></select>
@@ -3726,6 +3720,13 @@
         <div id="hp-days" class="ev-days ev-no-print"></div>
         <div id="hp-period" class="ap-period"></div>
         <div id="hp-notes" class="fw-legend"></div>
+
+        <!-- Hour-by-hour coverage: how many staff are on each assignment through the day, as a line graph -->
+        <div id="cv-box" class="cv-box">
+            <div class="ap-period" style="font-size: 0.95rem;">Hour-by-Hour Coverage</div>
+            <div id="cv-legend" class="cv-legend"></div>
+            <div id="cv-chart" class="cv-chart"></div>
+        </div>
 
         <div class="fw-legend">
             <span class="fw-chip fw-duty">Special assignment · station</span>
@@ -3915,10 +3916,6 @@
 
             <div class="shift-summary-bar" id="group-summary-bar"></div>
 
-            <small style="display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 8px;">
-                🔜 marks who is next up for a special assignment (by the next weekly rotation). <strong>Next Assignment</strong> counts work days until each person's next special assignment. It is a forecast based on the days off and assignments planned for the coming weeks.
-            </small>
-
             <table>
                 <thead>
                     <tr>
@@ -4074,11 +4071,12 @@
 
         // ---- Schedule Groups, Shift Groups and Rotation Groups ----
         // What the app calls them, and what the code and the saved files call them:
-        //   Schedule Group: emp.title and group.title ('' is Everyone), with their short names in scheduleGroups
+        //   Schedule Group: emp.title and group.title ('' is Everyone, in offices set up before the
+        //                   wizard asked for a Schedule Group), with their short names in scheduleGroups
         //   Shift Group:    rotationGroups, emp.breakGroup
         //   Rotation Group: the shifts inside a Shift Group (groupShifts), emp.shiftSeat
         // rotationGroups = [{ id, title, name, short, rotating, start, am, lunch, pm, end }]. short is the name the schedules
-        // use (left out: the full name). A Schedule Group with no Shift Groups of its own shares Everyone's. A person is
+        // use (left out: the full name). A Schedule Group with no Shift Groups of its own shares the main one's (mainTitle). A person is
         // in one Shift Group of their Schedule Group; in a rotating one they move to the next rotating one of the same
         // Schedule Group each week, in list order, while the people in a static one stay in it. Break times are
         // '9:10 AM' text, shift start and end 'HH:MM' ('' = works the whole day).
@@ -4202,7 +4200,8 @@
 
         let rotationGroups = defaultRotationGroups();
         // The Schedule Groups that were created or given a short name: [{ name, short }]. Others exist because people
-        // or Shift Groups are in them; titlesInUse() lists them all. '' is Everyone and is always there.
+        // or Shift Groups are in them; titlesInUse() lists them all. '' is Everyone, which only offices that have
+        // Shift Groups in it show.
         let scheduleGroups = [];
 
         function cleanScheduleGroups(list) {
@@ -4347,18 +4346,25 @@
                 ...(Array.isArray(g.assignments) ? { assignments: g.assignments.filter((a, i, all) => a && a.id && all.findIndex(x => x && x.id === a.id) === i).map(a => ({ id: String(a.id), tie: !!a.tie })) } : {}),
                 ...(g.hideBreaks && ['am', 'lunch', 'pm'].some(s => g.hideBreaks[s]) ? { hideBreaks: Object.fromEntries(['am', 'lunch', 'pm'].filter(s => g.hideBreaks[s]).map(s => [s, true])) } : {})
             }));
-            // Groups of a title that no longer exists are dropped. There is always at least one group for everyone.
+            // Groups of a title that no longer exists are dropped. There is always at least one group.
             groups.splice(0, groups.length, ...groups.filter(g => g.title !== null));
-            return groups.some(g => g.title === '') ? groups : defaultRotationGroups().concat(groups);
+            return groups.length > 0 ? groups : defaultRotationGroups();
         }
 
-        // The groups a person with this title can be in: their title's own, or else the ones for everyone
+        // The Schedule Group whose Shift Groups are shared by any that have none of their own. Offices from before the
+        // setup wizard asked for one have '' (Everyone); in the others it is the first one that has Shift Groups.
+        function mainTitle(groups = rotationGroups) {
+            return groups.length === 0 || groups.some(g => g.title === '') ? '' : groups[0].title;
+        }
+
+        // The groups a person with this title can be in: their title's own, or else the shared ones
         function groupsForTitle(title) {
             const own = rotationGroups.filter(g => g.title === title && title !== '');
-            return own.length > 0 ? own : rotationGroups.filter(g => g.title === '');
+            const main = mainTitle();
+            return own.length > 0 ? own : rotationGroups.filter(g => g.title === main);
         }
 
-        // The groups a person moves among: their Schedule Group's own, or Everyone's
+        // The groups a person moves among: their Schedule Group's own, or the shared ones
         function groupsOf(emp) {
             return groupsForTitle(titleOf(emp));
         }
@@ -4405,6 +4411,9 @@
         // Puts anyone who is not in one of their Schedule Group's Shift Groups into the rotating one with fewest people
         // (static ones keep only the people put in them on purpose)
         function ensureGroupAssignments() {
+            // Where there is no Everyone, a person with no Schedule Group goes in the main one
+            const main = mainTitle();
+            if (main) employees.concat(inactiveEmployees).forEach(emp => { if (!titleOf(emp)) emp.title = main; });
             employees.forEach(emp => {
                 const groups = groupsOf(emp);
                 if (groups.some(g => g.id === emp.breakGroup)) return;
@@ -4732,14 +4741,14 @@
         }
 
         // The suggestions a title box offers as it is typed in
-        function refreshTitleSuggestions(extra = []) {
+        function refreshTitleSuggestions(extra = [], first = []) {
             let list = document.getElementById('title-suggestions');
             if (!list) {
                 list = document.createElement('datalist');
                 list.id = 'title-suggestions';
                 document.body.appendChild(list);
             }
-            list.innerHTML = officeTitles(extra).map(t => `<option value="${escapeHTML(t)}"></option>`).join('');
+            list.innerHTML = [...new Set(first.concat(officeTitles(extra)))].map(t => `<option value="${escapeHTML(t)}"></option>`).join('');
         }
 
         // Anyone can be marked Supervisory. They appear only on the Office Schedule, for their breaks and lunch:
@@ -5146,7 +5155,7 @@
                             <span class="toggle-group-label" title="People in the same Schedule Group are listed together on the schedule">Schedule Group:</span>
                             <div class="toggle-group-items">
                                 <select class="card-group" aria-label="Schedule Group" onchange="updateEmployeeTitle('${emp.id}', this.value)">
-                                    ${[''].concat(titlesInUse()).map(t => `<option value="${escapeHTML(t)}" ${t === titleOf(emp) ? 'selected' : ''}>${escapeHTML(titleGroupName(t))}</option>`).join('')}
+                                    ${(mainTitle() === '' ? [''] : []).concat(titlesInUse()).map(t => `<option value="${escapeHTML(t)}" ${t === titleOf(emp) ? 'selected' : ''}>${escapeHTML(titleGroupName(t))}</option>`).join('')}
                                 </select>
                                 <span class="toggle-group-label" style="margin-left: 12px;" title="Yes: shown only on the Office Schedule for their breaks and lunch, and used for nothing else">Supervisory:</span>
                                 <label class="switch">
@@ -9168,11 +9177,12 @@
             renderGroupTab();
             const box = document.getElementById('settings-rotation-groups');
             if (!box) return;
-            const sections = [{ title: '', label: 'Everyone' }].concat(titlesInUse().map(t => ({ title: t, label: titleGroupName(t) })));
+            const main = mainTitle();
+            const sections = (main === '' ? [{ title: '', label: 'Everyone' }] : []).concat(titlesInUse().map(t => ({ title: t, label: titleGroupName(t) })));
             box.innerHTML = sections.map(section => {
                 const groups = rotationGroups.filter(g => g.title === section.title);
                 const people = employees.filter(e => titleOf(e) === section.title).length;
-                const sharing = section.title === '' ? titlesInUse().filter(t => !rotationGroups.some(g => g.title === t)) : [];
+                const sharing = section.title === main ? titlesInUse().filter(t => !rotationGroups.some(g => g.title === t)) : [];
                 const arg = escapeHTML(JSON.stringify(section.title));
                 const rows = groups.map((g, i) => {
                     const now = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
@@ -9192,20 +9202,21 @@
                             <button class="ag-link" title="Hours, assignments, quotas and swaps for ${escapeHTML(g.name)}" onclick="openSettingsGroupTab('${g.id}')">Open tab</button>
                             <button class="ag-icon" title="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', -1)">▲</button>
                             <button class="ag-icon" title="Move down" ${i === groups.length - 1 ? 'disabled' : ''} onclick="moveRotationGroup('${g.id}', 1)">▼</button>
-                            <button class="ag-link rg-remove" ${canRemoveShiftGroup(g) ? 'title="Remove this Shift Group"' : 'disabled title="Everyone must always have at least one Shift Group"'} aria-label="Remove ${escapeHTML(g.name)}" onclick="removeRotationGroup('${g.id}')">Remove</button>
+                            <button class="ag-link rg-remove" ${canRemoveShiftGroup(g) ? 'title="Remove this Shift Group"' : 'disabled title="There must always be at least one Shift Group"'} aria-label="Remove ${escapeHTML(g.name)}" onclick="removeRotationGroup('${g.id}')">Remove</button>
                         </td>
                     </tr>`;
                 }).join('');
                 return `
                     <div class="rg-section">
+                        <div class="rg-label">Schedule Group</div>
                         <div class="rg-head">
                             ${section.title === '' ? '<strong>Everyone</strong>' : `
                             <input type="text" maxlength="${TITLE_MAX}" value="${escapeHTML(section.title)}" aria-label="Schedule Group name" onchange="renameScheduleGroup(${arg}, this.value)">
                             <input type="text" class="rg-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML((scheduleGroups.find(s => s.name === section.title) || {}).short || '')}" placeholder="Short name" title="The heading used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(section.title)}" onchange="setScheduleGroupShort(${arg}, this.value)">`}
-                            <span class="ag-caption">${people} ${people === 1 ? 'person' : 'people'}${section.title !== '' && groups.length === 0 ? ' · shares the Shift Groups for Everyone' : ''}${sharing.length > 0 ? ` · Shift Groups shared with ${escapeHTML(sharing.map(titleGroupName).join(', '))}` : ''}</span>
+                            <span class="ag-caption">${people} ${people === 1 ? 'person' : 'people'}${section.title !== '' && groups.length === 0 ? ` · shares the Shift Groups for ${escapeHTML(titleGroupName(main))}` : ''}${sharing.length > 0 ? ` · Shift Groups shared with ${escapeHTML(sharing.map(titleGroupName).join(', '))}` : ''}</span>
                             ${groups.length > 1 ? `<button class="ag-link" title="Share the people who use these Shift Groups out evenly over them" onclick="spreadRotationGroup(${arg})">Spread people evenly</button>` : ''}
                             <button class="ag-link" onclick="openAddGroup('shift', ${arg})">+ Add Shift Group</button>
-                            ${section.title === '' ? '' : `<button class="ag-link rg-remove" title="Remove this Schedule Group; its people move to Everyone" aria-label="Remove ${escapeHTML(section.title)}" onclick="removeScheduleGroup(${arg})">Remove</button>`}
+                            ${section.title === '' ? '' : `<button class="ag-link rg-remove" ${canRemoveScheduleGroup(section.title) ? `title="Remove this Schedule Group; its people move to ${escapeHTML(titleGroupName(titleAfterRemoving(section.title)))}"` : 'disabled title="There must always be a Schedule Group with a Shift Group"'} aria-label="Remove ${escapeHTML(section.title)}" onclick="removeScheduleGroup(${arg})">Remove</button>`}
                         </div>
                         ${groups.length === 0 ? '' : `
                             <table class="settings-table rg-table">
@@ -9229,7 +9240,7 @@
             const sharing = shift && title !== '' && !rotationGroups.some(g => g.title === title);
             const count = employees.filter(e => titleOf(e) === title).length;
             document.getElementById('arg-note').textContent = !shift ? 'It starts empty, with one Shift Group of its own. Add people to it on their employee cards.'
-                : (sharing ? `${titleGroupName(title)} shares the Shift Groups for Everyone now. With its own, ${count === 1 ? 'its 1 person moves' : `its ${count} people move`} into this one.`
+                : (sharing ? `${titleGroupName(title)} shares the Shift Groups for ${titleGroupName(mainTitle())} now. With its own, ${count === 1 ? 'its 1 person moves' : `its ${count} people move`} into this one.`
                     : 'It starts as a copy of the last one\'s hours and assignments, with every daily number at 0. Choose who is in it on their employee cards.');
             document.getElementById('arg-name').placeholder = shift ? 'e.g. Group D' : 'e.g. Night Crew';
             document.getElementById('arg-short').placeholder = shift ? 'e.g. D' : 'e.g. Nights';
@@ -9293,12 +9304,23 @@
             afterRotationGroupChange();
         }
 
+        // Where a Schedule Group's people go when it is removed: Everyone, or the first one left that has Shift Groups
+        function titleAfterRemoving(title) {
+            return mainTitle(rotationGroups.filter(g => g.title !== title));
+        }
+
+        function canRemoveScheduleGroup(title) {
+            return rotationGroups.some(g => g.title !== title);
+        }
+
         function removeScheduleGroup(title) {
+            if (!canRemoveScheduleGroup(title)) return;
+            const to = titleAfterRemoving(title);
             const own = rotationGroups.filter(g => g.title === title);
             const count = employees.filter(e => titleOf(e) === title).length;
-            if (!confirm(`Remove the Schedule Group "${titleGroupName(title)}"?${count > 0 ? ` Its ${count} ${count === 1 ? 'person moves' : 'people move'} to Everyone.` : ''}${own.length > 0 ? ` Its Shift Groups (${own.map(g => g.name).join(', ')}) are removed too, with their quotas and swaps.` : ''}`)) return;
+            if (!confirm(`Remove the Schedule Group "${titleGroupName(title)}"?${count > 0 ? ` Its ${count} ${count === 1 ? 'person moves' : 'people move'} to ${titleGroupName(to)}.` : ''}${own.length > 0 ? ` Its Shift Groups (${own.map(g => g.name).join(', ')}) are removed too, with their quotas and swaps.` : ''}`)) return;
             changeGroupList(() => {
-                employees.concat(inactiveEmployees).forEach(e => { if (titleOf(e) === title) e.title = ''; });
+                employees.concat(inactiveEmployees).forEach(e => { if (titleOf(e) === title) e.title = to; });
                 own.forEach(g => dropRotationGroup(g.id));
                 scheduleGroups = scheduleGroups.filter(s => s.name !== title);
             });
@@ -9424,7 +9446,7 @@
             }).join('') + `
                 <div class="rg-add-shift">
                     <button type="button" onclick="addGroupShift('${g.id}')">+ Add Rotation Group</button>
-                    <button type="button" class="ag-link rg-remove rg-remove-group" ${canRemoveShiftGroup(g) ? '' : 'disabled title="Everyone must always have at least one Shift Group"'} onclick="removeRotationGroup('${g.id}')">Remove Shift Group</button>
+                    <button type="button" class="ag-link rg-remove rg-remove-group" ${canRemoveShiftGroup(g) ? '' : 'disabled title="There must always be at least one Shift Group"'} onclick="removeRotationGroup('${g.id}')">Remove Shift Group</button>
                     ${several ? '<span class="ag-caption">People take these Rotation Groups in turn, split as evenly as possible. To move one person, use their employee card.</span>' : ''}
                 </div>
                 <div class="group-break-toggles" title="Unselect a time to leave it off the schedules, prints and exports for this group's people">
@@ -9661,8 +9683,8 @@
 
         function addRotationGroup(title, name, short) {
             const own = rotationGroups.filter(g => g.title === title);
-            // A Schedule Group's first Shift Group copies the times of the first one for Everyone
-            const model = own[own.length - 1] || rotationGroups.find(g => g.title === '') || defaultRotationGroups()[0];
+            // A Schedule Group's first Shift Group copies the times of the first shared one
+            const model = own[own.length - 1] || groupsForTitle('')[0] || defaultRotationGroups()[0];
             changeGroupList(() => rotationGroups.push({
                 ...model,
                 overrides: [],
@@ -9677,20 +9699,20 @@
             afterRotationGroupChange();
         }
 
-        // Everyone keeps at least one, for people with no Schedule Group and for the ones that share it
+        // There is always one left to share. Everyone, where there is one, keeps at least one of its own.
         function canRemoveShiftGroup(g) {
-            return g.title !== '' || rotationGroups.filter(x => x.title === '').length > 1;
+            return g.title !== '' ? rotationGroups.length > 1 : rotationGroups.filter(x => x.title === '').length > 1;
         }
 
         function removeRotationGroup(id) {
             const group = rotationGroups.find(g => g.id === id);
             if (!group) return;
             if (!canRemoveShiftGroup(group)) {
-                alert('Everyone must always have at least one Shift Group.');
+                alert('There must always be at least one Shift Group.');
                 return;
             }
             const members = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === id).length;
-            if (!confirm(`Remove "${group.name}"? ${members > 0 ? `Its ${members} ${members === 1 ? 'person moves' : 'people move'} to another Shift Group. ` : ''}${group.title !== '' && rotationGroups.filter(g => g.title === group.title).length === 1 ? `${titleGroupName(group.title)} goes back to sharing the Shift Groups for Everyone. ` : ''}Its assignment quotas and swaps are removed with it.`)) return;
+            if (!confirm(`Remove "${group.name}"? ${members > 0 ? `Its ${members} ${members === 1 ? 'person moves' : 'people move'} to another Shift Group. ` : ''}${group.title !== '' && rotationGroups.filter(g => g.title === group.title).length === 1 ? `${titleGroupName(group.title)} goes back to sharing the Shift Groups for ${titleGroupName(mainTitle(rotationGroups.filter(g => g.id !== id)))}. ` : ''}Its assignment quotas and swaps are removed with it.`)) return;
             changeGroupList(() => dropRotationGroup(id));
             afterRotationGroupChange();
         }
@@ -9861,7 +9883,6 @@
             if (showing('hourly-view')) renderHourlyView();
             if (showing('calendar-view')) renderOfficeCalendar();
             if (showing('home-view')) renderHome();
-            if (showing('coverage-view')) renderCoverage();
             if (showing('history-view')) renderWorkHistory();
         }
 
@@ -9912,8 +9933,7 @@
 
         const NAV_CATEGORIES = {
             home: { tabs: [
-                { key: 'overview', label: 'Today', open: () => openHome() },
-                { key: 'coverage', label: 'Hour-by-Hour Coverage', open: () => openCoverage() }
+                { key: 'overview', label: 'Today', open: () => openHome() }
             ] },
             schedules: { tabs: [
                 { key: 'fourweek', label: '4-Week View', open: clickOpener('btn-fourweek-view') },
@@ -9944,7 +9964,7 @@
         function currentNavPlace() {
             const open = [...document.querySelectorAll('.full-view')].find(v => !v.hidden);
             const byView = {
-                'home-view': ['home', 'overview'], 'coverage-view': ['home', 'coverage'],
+                'home-view': ['home', 'overview'],
                 'fourweek-view': ['schedules', 'fourweek'], 'employee-view': ['schedules', 'employeeview'], 'hourly-view': ['analytics', 'hourly'],
                 'calendar-view': ['rosters', 'calendar'],
                 'counters-view': ['analytics', 'counters'], 'appointments-view': ['analytics', 'appointments'], 'history-view': ['analytics', 'history'],
@@ -9992,7 +10012,7 @@
             renderGroupTab();
             document.querySelector('#settings-view .ev-subtitle').textContent = settingsScope === 'admin'
                 ? 'Defaults and rules set by an admin for every office. Changes apply immediately and are saved with the schedule.'
-                : 'Your office\'s assignments, hours and swaps. Changes apply immediately and are saved with the schedule.';
+                : 'Your office\'s assignments, hours and swaps';
         }
 
         // The tabs follow whatever is on screen, however it was opened
@@ -10036,42 +10056,21 @@
 
         // ---- Hour-by-hour coverage ----
         // The same figures as the Hourly Assignments counts (staff minutes in each 30 minutes, as people),
-        // drawn as one line per assignment plus the total, for one day of the schedule's week.
-        let coverageDay = 0;
+        // drawn above them as one line per assignment plus the total, for the day that page is on.
         const coverageHidden = new Set();
         const COVERAGE_COLORS = ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#b45309', '#475569'];
 
-        function openCoverage() {
-            generateSchedule();
-            closeFullViews();
-            document.body.classList.add('full-view-open');
-            document.getElementById('coverage-view').hidden = false;
-            coverageDay = Math.max(0, DAYS_MAP.findIndex(d => d.key === document.getElementById('schedule-day').value));
-            renderCoverage();
-        }
-
-        function pickCoverageDay(index) {
-            coverageDay = index;
-            renderCoverage();
-        }
-
         function toggleCoverageLine(key) {
             if (coverageHidden.has(key)) coverageHidden.delete(key); else coverageHidden.add(key);
-            renderCoverage();
+            renderHourlyView();
         }
 
-        function renderCoverage() {
-            const day = buildHourlyDay(0, coverageDay);
-            document.getElementById('cv-sub').textContent = `${document.getElementById('office-select').value} · ${formatLongDate(day.iso)}. Staff on each assignment, 30 minutes at a time, after breaks, lunches and time off.`;
-            document.getElementById('cv-days').innerHTML = DAYS_MAP.map((d, i) =>
-                `<button class="ev-day${i === coverageDay ? ' active' : ''}" onclick="pickCoverageDay(${i})">${formatShortDate(addDaysISO(currentWeekStart, i))}</button>`).join('');
+        function renderCoverage(day) {
             const legend = document.getElementById('cv-legend');
             const chart = document.getElementById('cv-chart');
-            if (day.closed || day.missing || day.hours.length === 0) {
-                legend.innerHTML = '';
-                chart.innerHTML = `<div class="oc-none">${day.closed ? 'The office is closed on this day.' : 'There is no schedule for this day.'}</div>`;
-                return;
-            }
+            // A closed day, or one past the forecast, has its message in the table below
+            document.getElementById('cv-box').hidden = day.closed || day.missing || day.hours.length === 0;
+            if (document.getElementById('cv-box').hidden) return;
 
             const people = minutes => (minutes || 0) / SLOT_MINUTES;
             const rows = day.counts.filter(row => row.kind === 'duty' || row.kind === 'typing');
@@ -11804,6 +11803,8 @@
             filter.innerHTML = '<option value="">Every assignment</option>' + appointmentPositionChoices().map(c => `<option value="${c.id}">${escapeHTML(c.label)} only</option>`).join('')
                 + secondaryRoles().map(r => `<option value="sec:${escapeHTML(r.name)}">On ${escapeHTML(r.label)} (secondary)</option>`).join('');
             filter.value = [...filter.options].some(o => o.value === chosen) ? chosen : '';
+
+            renderCoverage(day);
 
             const message = day.closed ? 'The office is closed on this day.' : (day.missing ? 'This day is past the end of the forecast.' : '');
             if (message) {
@@ -14950,12 +14951,59 @@
         let setupDraft = null;
         let setupError = '';
 
-        // Everyone added in setup starts as an LPS II; each person's title can be changed on the Employees step
-        const SETUP_DEFAULT_TITLE = 'LPS II';
+        // People added in setup start in the first Schedule Group (filled in on the Employees step, once it has a name)
+        function setupDefaultTitle() {
+            return (setupDraft.sections[0] || {}).name || '';
+        }
+
+        // The Shift Groups the wizard starts with. A new office gets one, All LPS, as a starting point to change later;
+        // an office that already set up its own keeps them. officeHours: its start and end follow the Hours step until
+        // someone changes them.
+        function setupStartingGroups(sections) {
+            const own = rotationGroups.filter(g => g.title === '');
+            const unnamed = (sections.find(s => !s.name) || {}).id;
+            const others = testModeActive ? [] : rotationGroups.filter(g => g.title !== '').map(g => ({ ...g, section: sections.find(s => s.name === g.title).id }));
+            if (!unnamed) return JSON.parse(JSON.stringify(others));
+            const plain = list => JSON.stringify(list.map(g => [g.name, g.short || '', g.rotating, g.start || '', g.am, g.lunch, g.pm, g.end || '', (g.moreShifts || []).length, (g.overrides || []).length]));
+            const first = !testModeActive && plain(own) !== plain(defaultRotationGroups()) ? own.map(g => ({ ...g, section: unnamed }))
+                : [{ ...defaultRotationGroups()[0], section: unnamed, name: 'All LPS', short: 'Employees', officeHours: true }];
+            return JSON.parse(JSON.stringify(first.concat(others)));
+        }
+
+        // The Schedule Groups on the Shift Groups step: [{ id, name, short }]. Each Shift Group's section is the id of
+        // the one it is in until setup finishes. A new office starts with one that has no name yet, and it must be given
+        // one to go on; so does an office whose Shift Groups are still under Everyone.
+        function setupStartingSections() {
+            const unnamed = { id: setupNewGroupId(), name: '', short: '' };
+            if (testModeActive) return [unnamed];
+            const names = new Set(rotationGroups.map(g => g.title).filter(Boolean).concat(scheduleGroups.map(s => s.name)));
+            return (mainTitle() === '' ? [unnamed] : [])
+                .concat([...names].map(name => ({ id: setupNewGroupId(), name: name, short: (scheduleGroups.find(s => s.name === name) || {}).short || '' })));
+        }
+
+        // The first Schedule Group with Shift Groups: any without their own use its ones
+        function setupMainSection() {
+            return setupDraft.sections.find(s => setupDraft.groups.some(g => g.section === s.id));
+        }
+
+        // The Shift Groups a person can be in: their Schedule Group's own, or else the shared ones
+        function setupGroupsFor(title) {
+            const section = title ? setupDraft.sections.find(s => s.name === title) : null;
+            const own = section ? setupDraft.groups.filter(g => g.section === section.id) : [];
+            const main = setupMainSection();
+            return own.length ? own : setupDraft.groups.filter(g => main && g.section === main.id);
+        }
+
+        // Fills in the start and end that follow the office hours: those of the first day the office is open
+        function fitSetupShiftHours() {
+            const open = DAYS_MAP.map(day => setupDraft.hours[day.key]).find(h => h && h.start && h.end);
+            if (open) setupDraft.groups.filter(g => g.officeHours).forEach(g => { g.start = open.start; g.end = open.end; });
+        }
 
         // Secondary roles are left out: a new office has none until it makes one in Settings
         function newSetupDraft() {
             const current = (testModeActive && testModeSavedRoles ? JSON.parse(testModeSavedRoles) : roles).filter(r => !r.secondary);
+            const sections = setupStartingSections();
             // hasInfo, infoNumbered and infoFirst start unanswered (null)
             return {
                 office: document.getElementById('office-select').value, count: 10, people: [], roles: JSON.parse(JSON.stringify(current)),
@@ -14966,7 +15014,8 @@
                 hours: setupHoursFrom(appointmentHours, true),
                 roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupBlocksFrom(roadTestHours),
                 cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupBlocksFrom(cdlTestHours),
-                groups: JSON.parse(JSON.stringify(rotationGroups.filter(g => g.title === ''))).map(g => testModeActive ? { ...g, assignments: undefined } : g),
+                // fromSample: started from the sample office, so the real office's own Schedule Groups are not shown
+                sections: sections, groups: setupStartingGroups(sections), fromSample: testModeActive,
                 roleOrder: current.map(r => r.id)
             };
         }
@@ -14974,7 +15023,7 @@
         // The people and counter lists always match the numbers chosen, keeping whatever was typed
         function fitSetupLists() {
             const d = setupDraft;
-            while (d.people.length < d.count) d.people.push({ last: '', first: '', title: SETUP_DEFAULT_TITLE, perms: { typing: true } });
+            while (d.people.length < d.count) d.people.push({ last: '', first: '', title: setupDefaultTitle(), perms: { typing: true } });
             d.people.length = d.count;
 
             // Info desks that come first at #1 push the other counters along, unless a start was typed in
@@ -14985,7 +15034,7 @@
             const counters = [];
             const infoProp = setupInfoProp();
             setupInfoDesks().forEach(desk => counters.push(existing(desk.key) || { ...desk, allowed: infoProp ? { [infoProp]: true } : {} }));
-            for (let i = 0; i < d.counterCount; i++) {
+            for (let i = 0; i < setupOtherCounters(); i++) {
                 const number = d.counterStart + i;
                 counters.push(existing('n' + number) || { key: 'n' + number, number: number, label: '', allowed: { counter: true } });
             }
@@ -15011,6 +15060,11 @@
                 const number = (d.infoFirst ? 1 : d.infoStart) + i;
                 return { key: 'n' + number, number: number, label: '' };
             });
+        }
+
+        // The number of counters entered includes any numbered info desks, so this is what is left without them
+        function setupOtherCounters() {
+            return Math.max(0, setupDraft.counterCount - setupInfoDesks().filter(desk => !desk.label).length);
         }
 
         function setupStationName(c) {
@@ -15171,7 +15225,7 @@
             return `
                 <div class="setup-emoji">🏢</div>
                 <h1 id="setup-title">Select your office</h1>
-                <p class="setup-lead">Pick your region, then your office. Its name goes on every schedule and export.</p>
+                <p class="setup-lead">Pick your region, then your office.</p>
                 <div class="setup-field">
                     <label for="setup-region">Region</label>
                     <select id="setup-region" onchange="setupPickRegion(this.value)">${regionOptionsHTML(region)}</select>
@@ -15317,7 +15371,7 @@
             return `
                 <div class="setup-emoji">🕗</div>
                 <h1 id="setup-title">Office hours</h1>
-                <p class="setup-lead">When your office is open each day, and when it gives road tests.</p>
+                <p class="setup-lead">Set your office's hours, road test hours and CDL hours.</p>
                 <div class="setup-question">
                     <div class="setup-q">When is your office open?</div>
                     ${setupHoursTableHTML('hours')}
@@ -15348,52 +15402,117 @@
             else if (field === 'rotating') g.rotating = value === 'yes';
             else if (field === 'name') g.name = value.trim();
             else if (field === 'short') g.short = value.trim().slice(0, GROUP_SHORT_MAX) || undefined;
-            else g[field] = value;
+            else {
+                g[field] = value;
+                delete g.officeHours;
+            }
             setupError = '';
         }
 
-        function setupAddShift(rotating) {
+        // Adds a Shift Group to a Schedule Group, with the times of the last one there or of the first shared one
+        function setupAddShift(section, rotating) {
             const groups = setupDraft.groups;
-            const model = groups[groups.length - 1] || defaultRotationGroups()[0];
+            const own = groups.filter(g => g.section === section);
+            const main = setupMainSection();
+            const model = own[own.length - 1] || groups.find(g => main && g.section === main.id) || { ...defaultRotationGroups()[0], officeHours: true };
             let name;
             if (rotating) {
-                const letter = String.fromCharCode(65 + groups.filter(g => g.rotating).length);
-                name = `Group ${letter}`;
+                // The first letter not used yet
+                let n = 0;
+                while (own.some(g => g.name.toLowerCase() === `group ${String.fromCharCode(97 + n)}`)) n++;
+                name = `Group ${String.fromCharCode(65 + n)}`;
             } else {
-                name = `Static group ${groups.filter(g => !g.rotating).length + 1}`;
+                name = `Static group ${own.filter(g => !g.rotating).length + 1}`;
             }
-            groups.push({ ...model, overrides: [], moreShifts: undefined, shiftId: undefined, shiftName: undefined, id: setupNewGroupId(), title: '', name: name, short: undefined, rotating: rotating });
+            groups.push({ ...model, overrides: [], moreShifts: undefined, shiftId: undefined, shiftName: undefined, id: setupNewGroupId(), section: section, name: name, short: undefined, rotating: rotating });
             setupError = '';
             renderSetup();
+        }
+
+        function setupCanRemoveShift() {
+            return setupDraft.groups.length > 1;
         }
 
         function setupRemoveShift(i) {
             const g = setupDraft.groups[i];
-            if (!g || setupDraft.groups.length === 1) return;
+            if (!g || !setupCanRemoveShift()) return;
             setupDraft.groups.splice(i, 1);
             setupDraft.people.forEach(p => { if (p.group === g.id) p.group = ''; });
+            setupError = '';
+            renderSetup();
+        }
+
+        // A new Schedule Group: a name to fill in, and one Shift Group to start with
+        function setupAddSection() {
+            const section = { id: setupNewGroupId(), name: '', short: '' };
+            setupDraft.sections.push(section);
+            setupAddShift(section.id, true);
+            const box = document.getElementById('setup-section-name-' + section.id);
+            box.closest('.setup-section').scrollIntoView({ block: 'center' });
+            box.focus();
+        }
+
+        // People already put in it follow its new name
+        function setupSectionField(id, field, value) {
+            const section = setupDraft.sections.find(s => s.id === id);
+            if (!section) return;
+            if (field === 'short') section.short = value.trim().slice(0, GROUP_SHORT_MAX);
+            else {
+                const name = cleanTitle(value);
+                const shared = setupDraft.sections.some(s => s !== section && s.name === section.name);
+                if (section.name && name && !shared) setupDraft.people.forEach(p => { if (p.title === section.name) p.title = name; });
+                section.name = name;
+            }
+            setupError = '';
+            renderSetup();
+        }
+
+        function setupRemoveSection(id) {
+            const section = setupDraft.sections.find(s => s.id === id);
+            if (!section) return;
+            const own = setupDraft.groups.filter(g => g.section === id);
+            const people = section.name ? setupDraft.people.filter(p => p.title === section.name) : [];
+            const to = (setupDraft.sections.find(s => s.id !== id && s.name) || {}).name || '';
+            if ((people.length || own.length > 1) && !confirm(`Remove the Schedule Group "${section.name}"?${people.length ? ` Its ${people.length} ${people.length === 1 ? 'person moves' : 'people move'} to ${to || 'the next one you add'}.` : ''}${own.length ? ' Its Shift Groups are removed too.' : ''}`)) return;
+            people.forEach(p => { p.title = to; });
+            setupDraft.people.forEach(p => { if (own.some(g => g.id === p.group)) p.group = ''; });
+            setupDraft.groups = setupDraft.groups.filter(g => g.section !== id);
+            setupDraft.sections = setupDraft.sections.filter(s => s.id !== id);
+            setupError = '';
             renderSetup();
         }
 
         function setupShiftsError() {
-            const groups = setupDraft.groups;
+            const { sections, groups } = setupDraft;
+            if (sections.length === 0) return 'Add a Schedule Group and give it a name.';
+            const taken = new Set();
+            for (const s of sections) {
+                if (!s.name) return sections.length === 1 ? 'Give your Schedule Group a name.' : 'Give every Schedule Group a name, or remove it.';
+                if (s.name.toLowerCase() === 'everyone') return 'A Schedule Group cannot be called Everyone. Give it another name.';
+                if (taken.has(s.name.toLowerCase())) return `There are two Schedule Groups called "${s.name}". Give each one its own name.`;
+                taken.add(s.name.toLowerCase());
+            }
             if (groups.length === 0) return 'Add at least one Shift Group.';
-            const names = new Set();
-            for (const g of groups) {
-                if (!g.name) return 'Give every Shift Group a name.';
-                if (names.has(g.name.toLowerCase())) return `There are two Shift Groups called "${g.name}". Give each one its own name.`;
-                names.add(g.name.toLowerCase());
-                if (!g.am || !g.lunch || !g.pm) return `Set the morning break, lunch and afternoon break for ${g.name}.`;
-                if (!!g.start !== !!g.end) return `${g.name}: give both a start and an end, or leave both blank for the office hours.`;
-                if (g.start && g.start >= g.end) return `${g.name} must end later than it starts.`;
+            for (const section of sections) {
+                const names = new Set();
+                const where = sections.length > 1 ? ` in ${section.name}` : '';
+                for (const g of groups.filter(x => x.section === section.id)) {
+                    if (!g.name) return `Give every Shift Group${where} a name.`;
+                    if (names.has(g.name.toLowerCase())) return `There are two Shift Groups called "${g.name}"${where}. Give each one its own name.`;
+                    names.add(g.name.toLowerCase());
+                    if (!g.am || !g.lunch || !g.pm) return `Set the morning break, lunch and afternoon break for ${g.name}${where}.`;
+                    if (!!g.start !== !!g.end) return `${g.name}${where}: give both a start and an end, or leave both blank for the office hours.`;
+                    if (g.start && g.start >= g.end) return `${g.name}${where} must end later than it starts.`;
+                }
             }
             return '';
         }
 
         function setupShiftsHTML() {
+            fitSetupShiftHours();
             const groups = setupDraft.groups;
             const time = (i, g, field) => `<td><input type="time" value="${['am', 'lunch', 'pm'].includes(field) ? clockTo24(g[field]) : (g[field] || '')}" aria-label="${escapeHTML(g.name)} ${field}" onchange="setupShiftField(${i}, '${field}', this.value)"></td>`;
-            const rows = groups.map((g, i) => `
+            const row = (g, i) => `
                 <tr>
                     <td><input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Shift Group name" onchange="setupShiftField(${i}, 'name', this.value)"></td>
                     <td><input type="text" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(g.short || '')}" placeholder="${escapeHTML(g.name)}" title="The name used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(g.name)}" onchange="setupShiftField(${i}, 'short', this.value)"></td>
@@ -15404,23 +15523,37 @@
                         </select>
                     </td>
                     ${time(i, g, 'start')}${time(i, g, 'am')}${time(i, g, 'lunch')}${time(i, g, 'pm')}${time(i, g, 'end')}
-                    <td><button type="button" class="ag-icon ag-remove" title="Remove this Shift Group" ${groups.length === 1 ? 'disabled' : ''} onclick="setupRemoveShift(${i})">✕</button></td>
-                </tr>`).join('');
+                    <td><button type="button" class="ag-icon ag-remove" title="Remove this Shift Group" ${setupCanRemoveShift() ? '' : 'disabled'} onclick="setupRemoveShift(${i})">✕</button></td>
+                </tr>`;
+            const sectionHTML = (section, head) => {
+                const rows = groups.map((g, i) => g.section === section.id ? row(g, i) : '').join('');
+                return `
+                <div class="setup-table-wrap setup-section" id="setup-section-${section.id}">
+                    <div class="setup-section-head">${head}</div>
+                    ${rows ? `<table class="setup-table setup-shifts">
+                        <thead><tr><th>Name</th><th>Short name</th><th>Type</th><th>Starts</th><th>Morning break</th><th>Lunch</th><th>Afternoon break</th><th>Ends</th><th></th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>` : `<p class="setup-section-empty">${setupMainSection() ? `No Shift Groups of its own: its people use the ones under ${escapeHTML(setupMainSection().name || 'the first Schedule Group')}.` : 'No Shift Groups yet.'}</p>`}
+                    <div class="setup-section-foot">
+                        <button type="button" class="setup-secondary" onclick="setupAddShift('${section.id}', true)">＋ Add rotating Shift Group</button>
+                        <button type="button" class="setup-secondary" onclick="setupAddShift('${section.id}', false)">＋ Add static Shift Group</button>
+                    </div>
+                </div>`;
+            };
+            const sections = setupDraft.sections.map(s => sectionHTML(s, `
+                    <input type="text" id="setup-section-name-${s.id}" maxlength="${TITLE_MAX}" value="${escapeHTML(s.name)}" placeholder="Schedule Group name, e.g. LPS" aria-label="Schedule Group name" onchange="setupSectionField('${s.id}', 'name', this.value)">
+                    <input type="text" class="setup-section-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(s.short)}" placeholder="Short name" title="The heading used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(s.name || 'this Schedule Group')}" onchange="setupSectionField('${s.id}', 'short', this.value)">
+                    <span class="ag-caption">Schedule Group</span>
+                    <button type="button" class="ag-link rg-remove" aria-label="Remove ${escapeHTML(s.name || 'this Schedule Group')}" onclick="setupRemoveSection('${s.id}')">Remove</button>`)).join('');
             return `
                 <div class="setup-emoji">🔁</div>
                 <h1 id="setup-title">Shift Groups</h1>
-                <p class="setup-lead">Add a Shift Group for each set of break and lunch times your office uses. <strong>Rotating</strong> Shift Groups take turns: their people move to the next rotating one each week. A <strong>static</strong> Shift Group keeps the same people on the same times every week; you pick who is in it on the Employees step.</p>
-                <div class="setup-table-wrap">
-                    <table class="setup-table setup-shifts">
-                        <thead><tr><th>Name</th><th>Short name</th><th>Type</th><th>Starts</th><th>Morning break</th><th>Lunch</th><th>Afternoon break</th><th>Ends</th><th></th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
-                    <button type="button" class="setup-secondary" onclick="setupAddShift(true)">＋ Add rotating Shift Group</button>
-                    <button type="button" class="setup-secondary" onclick="setupAddShift(false)">＋ Add static Shift Group</button>
-                </div>
-                <span class="ag-caption">Leave Starts and Ends blank for a Shift Group that works the office hours.</span>`;
+                <p class="setup-lead">Add a schedule group to group employees into shift rotations.<br>Schedule groups are used to group employee shifts together so employees can rotate fairly each week through each shift.<br>Add the shifts under each schedule group the employees will rotate through.</p>
+                <p class="setup-lead"><strong>Examples of schedule groups:</strong> LPS, Lead, Supervisor, etc.<br><strong>Examples of shift groups:</strong> Morning, Mid, Late, etc.</p>
+                ${sections}
+                <div style="display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin: 14px 0 8px;">
+                    <button type="button" onclick="setupAddSection()">＋ Add Schedule Group</button>
+                </div>`;
         }
 
         function setupPickRegion(region) {
@@ -15445,30 +15578,54 @@
                 <div class="setup-field">
                     <label for="setup-count">Number of employees</label>
                     ${stepperHTML('setup-count', setupDraft.count, 'count', 1, 500)}
-                </div>
-                <div class="setup-hint">Unsure of the exact number? Start with an estimate, you can update your team anytime in <strong>Schedule Management → Employee Cards</strong>.</div>`;
+                </div>`;
+        }
+
+        // The Schedule Group box empties while it is being used, so its list offers every group and not only the ones
+        // that match what is in it. Left empty, it keeps what it had.
+        function setupTitleFocus(box) {
+            box.placeholder = box.value || 'Schedule Group';
+            box.value = '';
+        }
+
+        function setupTitleBlur(box, i) {
+            box.placeholder = 'Schedule Group';
+            box.value = setupDraft.people[i].title;
+        }
+
+        function setupSetTitle(box, i) {
+            const text = box.value.trim();
+            if (!text || text.toLowerCase() === 'everyone') return;
+            const person = setupDraft.people[i];
+            person.title = cleanTitle(text, setupDraft.people.map(p => p.title).concat(setupDraft.sections.map(s => s.name)));
+            if (person.group && !setupGroupsFor(person.title).some(g => g.id === person.group)) person.group = '';
+            // The Shift Groups offered beside it depend on the Schedule Group
+            if (setupDraft.groups.some(g => !g.rotating)) renderSetup();
+            box.value = person.title;
         }
 
         function setupNamesHTML() {
-            refreshTitleSuggestions(setupDraft.people.map(p => p.title));
+            setupDraft.people.forEach(p => { if (!p.title) p.title = setupDefaultTitle(); });
+            refreshTitleSuggestions(setupDraft.people.map(p => p.title), setupDraft.sections.map(s => s.name));
             const statics = setupDraft.groups.filter(g => !g.rotating);
+            // The static Shift Groups offered are the ones of the person's own Schedule Group
             const groupCell = (p, i) => !statics.length ? '' : `
                                     <td>
                                         <select aria-label="Shift Group" onchange="setupDraft.people[${i}].group = this.value">
-                                            <option value="">Rotates</option>
-                                            ${statics.map(g => `<option value="${g.id}" ${p.group === g.id ? 'selected' : ''}>${escapeHTML(g.name)}</option>`).join('')}
+                                            <option value="">${setupGroupsFor(p.title).some(g => g.rotating) ? 'Rotates' : 'Choose for me'}</option>
+                                            ${setupGroupsFor(p.title).filter(g => !g.rotating).map(g => `<option value="${g.id}" ${p.group === g.id ? 'selected' : ''}>${escapeHTML(g.name)}</option>`).join('')}
                                         </select>
                                     </td>`;
             return `
                 <div class="setup-emoji">✍️</div>
-                <h1 id="setup-title">List your team</h1>
-                <p class="setup-lead">Enter each team member's last and first name and their <strong>Schedule Group</strong>: the people listed together on the schedule, such as LPS II or Supervisor. Typing a new one creates it. Switch on <strong>Supervisory</strong> for anyone who should appear on the schedule only for their breaks and lunch, and never be given an assignment.</p>
+                <h1 id="setup-title">Employee List</h1>
+                <p class="setup-lead">Add each employee's last name, first name, and their schedule group.</p>
                 <details style="margin-bottom: 12px;">
                     <summary style="cursor: pointer; font-weight: 600;">📋 Have a list already? Paste it here</summary>
                     <div style="margin-top: 8px;">
                         <textarea id="setup-paste" rows="5" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie, LPS I" style="width: 100%;"></textarea>
                         <button type="button" style="margin-top: 6px;" onclick="setupPasteNames()">Submit</button>
-                        <span class="ag-caption">One person per line, written Last, First, Role. The role is their Schedule Group and can be anything, such as LPS II or Supervisor; leave it off to use LPS II. Add <strong>, Supervisory</strong> at the end to switch on Supervisory, for example <em>Jones, Bob, Supervisor, Supervisory</em>. The number of people is updated to match.</span>
+                        <span class="ag-caption">One person per line, written Last, First, Role. The role is their Schedule Group and can be anything, such as LPS II or Supervisor; leave it off to use ${escapeHTML(setupDefaultTitle())}. Add <strong>, Supervisory</strong> at the end to switch on Supervisory, for example <em>Jones, Bob, Supervisor, Supervisory</em>. The number of people is updated to match.</span>
                     </div>
                 </details>
                 <div class="setup-table-wrap">
@@ -15480,7 +15637,7 @@
                                     <td>${i + 1}</td>
                                     <td><input type="text" value="${escapeHTML(p.last)}" placeholder="Last name" onchange="setupDraft.people[${i}].last = this.value.trim()"></td>
                                     <td><input type="text" value="${escapeHTML(p.first)}" placeholder="First name" onchange="setupDraft.people[${i}].first = this.value.trim()"></td>
-                                    <td><input type="text" maxlength="30" list="title-suggestions" value="${escapeHTML(p.title || '')}" placeholder="Everyone" aria-label="Schedule Group" onchange="setupDraft.people[${i}].title = cleanTitle(this.value, setupDraft.people.map(p => p.title)); this.value = setupDraft.people[${i}].title"></td>
+                                    <td><input type="text" maxlength="30" list="title-suggestions" value="${escapeHTML(p.title || '')}" placeholder="Schedule Group" aria-label="Schedule Group" onfocus="setupTitleFocus(this)" onblur="setupTitleBlur(this, ${i})" onchange="setupSetTitle(this, ${i})"></td>
                                     <td>
                                         <label class="switch" title="Supervisory: on the schedule only for breaks and lunch, given no assignment">
                                             <input type="checkbox" ${p.supervisory ? 'checked' : ''} aria-label="${escapeHTML(p.first || p.last || 'Person ' + (i + 1))} is supervisory" onchange="setupDraft.people[${i}].supervisory = this.checked; this.closest('label').querySelector('.switch-text').textContent = this.checked ? 'Yes' : 'No'">
@@ -15499,7 +15656,7 @@
             return `
                 <div class="setup-emoji">✅</div>
                 <h1 id="setup-title">Employee Assignments</h1>
-                <p class="setup-lead">Select the assignments each employee is qualified to perform. Supervisory staff are never given an assignment, so they can be left with nothing selected.</p>
+                <p class="setup-lead">Select the assignments each employee is qualified to perform.<br>Supervisory staff are never given an assignment, so they can be left with nothing selected.</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table">
                         <thead><tr><th>Employee</th>${cols.map(c => `
@@ -15523,8 +15680,8 @@
             const list = setupPrimaryRoles();
             return `
                 <div class="setup-emoji">🎯</div>
-                <h1 id="setup-title">What assignments does your office have?</h1>
-                <p class="setup-lead">Add each assignment your staff can be given, besides Typing.</p>
+                <h1 id="setup-title">Office Assignments</h1>
+                <p class="setup-lead">Add all assignments for your staff. (Typing is a default assignment)</p>
                 <div class="setup-table-wrap">
                     <table class="setup-table setup-roles">
                         <thead><tr><th></th><th>Assignment</th><th title="Typing station: also gets a typing station. No station: non-typing, only the assignment. Info desk: works the information desks.">Station</th><th></th></tr></thead>
@@ -15539,7 +15696,7 @@
                             <tr class="setup-typing-row">
                                 <td></td>
                                 <td><strong>Typing</strong> <span class="ag-caption">everyone not on an assignment</span></td>
-                                <td colspan="2" class="ag-caption">Always included</td>
+                                <td colspan="2" class="ag-caption">Default</td>
                             </tr>
                         </tbody>
                     </table>
@@ -15548,8 +15705,7 @@
                     <input type="text" id="setup-new-role" placeholder="New assignment, for example Info Desk or Class C/M" maxlength="40" onkeydown="if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); setupAddRole(); }">
                     <button type="button" onclick="setupAddRole()">＋ Add assignment</button>
                 </div>
-                ${list.length === 0 ? '<div class="setup-hint" style="margin-top: 12px;">No assignments yet. You can carry on with Typing only and add assignments later in Settings.</div>' : ''}
-                <div class="setup-hint" style="margin-top: 12px;"><strong>Station</strong>: a <em>typing station</em> assignment also gets a typing station, a <em>no station</em> (non-typing) assignment gets only the assignment, and <em>info desk</em> is for the assignment that staffs your information desks. In the last step you can select a counter for an assignment, and whoever is on it will always sit there. How many people each assignment needs a day, and how long someone stays on it, are set in <strong>Settings → Office Settings</strong>.</div>`;
+                ${list.length === 0 ? '<div class="setup-hint" style="margin-top: 12px;">No assignments yet. You can carry on with Typing only and add assignments later in Settings.</div>' : ''}`;
         }
 
         // Same rules as naming an assignment in Settings, checked against the draft's own list
@@ -15642,7 +15798,8 @@
             // With no info desk assignment there are no info desks to ask about
             if (!setupInfoProp()) d.hasInfo = false;
             const desks = setupInfoDesks();
-            const otherLast = d.counterStart + d.counterCount - 1;
+            const others = setupOtherCounters();
+            const otherLast = d.counterStart + others - 1;
             const questions = !setupInfoProp() ? [] : [`
                 <div class="setup-question">
                     <div class="setup-q">1. Does your office have an information desk?</div>
@@ -15672,18 +15829,18 @@
             const answered = d.hasInfo === false || (d.hasInfo && d.infoNumbered === false) || (d.hasInfo && d.infoNumbered && d.infoFirst !== null);
             if (answered) questions.push(`
                 <div class="setup-question">
-                    <div class="setup-q">${d.hasInfo ? 'And how many other' : 'How many'} counters do you have?</div>
-                    <div class="ag-caption" style="margin-bottom: 6px;">Count all numbered seated stations, including counters that are currently inactive.</div>
+                    <div class="setup-q">${d.hasInfo && !d.infoNumbered ? 'And how many other' : 'How many'} counters do you have?</div>
+                    <div class="ag-caption" style="margin-bottom: 6px;">Count all stations, including the information desk, that are numbered.<br>Include counters that are currently inactive.</div>
                     ${stepperHTML('setup-counter-count', d.counterCount, 'counterCount', 1, 500)}
                     <div class="setup-field" style="margin-top: 10px;">
-                        <label for="setup-counter-start">What is your first numbered counter on the floor?</label>
+                        <label for="setup-counter-start">Not including information, what is your first numbered counter on the floor?</label>
                         <input type="number" id="setup-counter-start" min="1" value="${d.counterStart}" onchange="setupDraft.counterStartSet = true; setupSetNumber('counterStart', this.value, 1, 9999)" style="max-width: 140px;">
                     </div>
                 </div>
                 <div class="setup-hint">
                     <strong>Your stations:</strong>
                     ${desks.length > 0 ? `${desks[0].label ? `${desks.length} unnumbered info desk${desks.length > 1 ? 's' : ''} (${desks.map(x => x.label).join(', ')})` : `info desk${desks.length > 1 ? 's' : ''} #${desks[0].number}${desks.length > 1 ? `–#${desks[desks.length - 1].number}` : ''}`}, plus ` : ''}
-                    counters #${d.counterStart}${d.counterCount > 1 ? `–#${otherLast}` : ''}.
+                    ${others > 0 ? `counters #${d.counterStart}${others > 1 ? `–#${otherLast}` : ''}` : 'no other counters yet'}.
                 </div>`);
 
             return `
@@ -15702,11 +15859,11 @@
         function setupCountersHTML() {
             const cols = setupSeatColumns();
             const options = cols.map(c => `<option value="${c.prop}">${escapeHTML(c.label)}</option>`).join('');
-            const first = setupDraft.counterStart, last = setupDraft.counterStart + setupDraft.counterCount - 1;
+            const first = setupDraft.counterStart, last = setupDraft.counterStart + setupOtherCounters() - 1;
             return `
                 <div class="setup-emoji">🧭</div>
                 <h1 id="setup-title">Counter Assignment</h1>
-                <p class="setup-lead"><strong>Typing and Info Desk:</strong> Select which counters can be used for general typing or info desk coverage.<br><strong>Other assignment columns:</strong> Assign a designated counter for specific assignments. Staff working that assignment sit there when it's open or at any available typing counter otherwise.<br>None of these selections limit which appointment types a counter can serve.</p>
+                <p class="setup-lead">Select which assignments each counter can serve.</p>
                 <div class="setup-hint" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
                     ⚡ Quick fill:
                     <select id="setup-fill-prop" data-keep style="width: auto;">${options}</select>
@@ -15746,8 +15903,7 @@
                     <div><strong>${setupPrimaryRoles().length}</strong>${setupPrimaryRoles().length === 1 ? 'assignment' : 'assignments'} besides Typing</div>
                     <div><strong>${d.counters.length}</strong>counters</div>
                 </div>
-                ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster, counters, office hours, road test hours and Shift Groups you have now. Your appointment settings stay as they are.</div>` : ''}
-                <div class="setup-hint" style="margin-top: 10px;">Next, use the <strong>Home</strong> button to see an overview and use the exciting new tools available to your office!</div>`;
+                ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster, counters, office hours, road test hours, Schedule Groups and Shift Groups you have now. Your appointment settings stay as they are.</div>` : ''}`;
         }
 
         // ---- Changes made on the steps ----
@@ -15783,7 +15939,7 @@
         function setupPasteNames() {
             const lines = document.getElementById('setup-paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const unknown = [];
-            const seenTitles = [];   // so "clerk" on a later line joins "Clerk" from an earlier one
+            const seenTitles = setupDraft.sections.map(s => s.name);   // so "clerk" on a later line joins "Clerk" from an earlier one
             const people = lines.map(line => {
                 const person = parseRosterLine(line, setupPrimaryRoles());
                 if (person && person.title) {
@@ -15793,12 +15949,12 @@
                 if (!person) {
                     // No comma: the whole line is the last name, and the first name is filled in below
                     const [last, first] = line.split(',').map(part => (part || '').trim());
-                    return { last: last || '', first: first || '', title: SETUP_DEFAULT_TITLE, perms: { typing: true } };
+                    return { last: last || '', first: first || '', title: setupDefaultTitle(), perms: { typing: true } };
                 }
                 if (person.unknown.length > 0) unknown.push(`${person.last}, ${person.first}: ${person.unknown.join(', ')}`);
                 const perms = { typing: true };
                 person.props.forEach(prop => perms[prop] = true);
-                return { last: person.last, first: person.first, title: person.title || SETUP_DEFAULT_TITLE, supervisory: person.supervisory, perms: perms };
+                return { last: person.last, first: person.first, title: person.title || setupDefaultTitle(), supervisory: person.supervisory, perms: perms };
             });
             if (people.length === 0) return;
             setupDraft.people = people;
@@ -15856,6 +16012,7 @@
                 if (setupInfoProp() && d.hasInfo === null) return 'Let us know whether your office has an information desk.';
                 if (d.hasInfo && d.infoNumbered === null) return 'Let us know whether the info desks have counter numbers.';
                 if (d.hasInfo && d.infoNumbered && d.infoFirst === null) return 'Let us know whether the info desk starts at #1.';
+                if (setupOtherCounters() === 0) return 'The number of counters includes the information desk, so it has to be higher than the number of information desk stations.';
                 fitSetupLists();
                 const numbers = d.counters.filter(c => !c.label).map(c => c.number);
                 const clash = numbers.filter((n, i) => numbers.indexOf(n) !== i);
@@ -15959,8 +16116,12 @@
             applyBlocks(roadTestHours, d.roadCHours, d.roadC);
             applyBlocks(cdlTestHours, d.cdlHours, d.cdl);
 
-            // Shifts: the groups for everyone; groups of a title of their own stay as they are
-            rotationGroups = JSON.parse(JSON.stringify(d.groups)).concat(rotationGroups.filter(g => g.title !== ''));
+            // The Schedule Groups and Shift Groups from the Shift Groups step. A setup started from the
+            // sample office never showed the real office's own ones, so those stay.
+            const kept = title => d.fromSample && title && !d.sections.some(s => s.name === title);
+            const inOrder = d.sections.flatMap(s => d.groups.filter(g => g.section === s.id).map(g => ({ ...g, title: s.name, section: undefined, officeHours: undefined })));
+            rotationGroups = JSON.parse(JSON.stringify(inOrder)).concat(rotationGroups.filter(g => kept(g.title)));
+            scheduleGroups = d.sections.map(s => ({ name: s.name, short: s.short })).concat(scheduleGroups.filter(s => kept(s.name)));
             syncRotationGroups();
 
             // The office's assignments are the ones from the Office Assignments step
@@ -15989,7 +16150,7 @@
                 const emp = employees[employees.length - 1];
                 emp.title = p.title;
                 emp.supervisory = !!p.supervisory;
-                if (p.group && rotationGroups.some(g => g.id === p.group && !g.rotating)) emp.breakGroup = p.group;
+                if (p.group && groupsOf(emp).some(g => g.id === p.group && !g.rotating)) emp.breakGroup = p.group;
                 emp.typing = !!p.perms.typing;
                 roles.forEach(r => emp[r.prop] = !!p.perms[r.prop]);
             });

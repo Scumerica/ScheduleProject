@@ -68,7 +68,7 @@ The app and the saved file use different words for the three levels:
 
 | In the app | In the file |
 |---|---|
-| Schedule Group | `title` on a person or group (blank is Everyone); short names in `config.scheduleGroups` |
+| Schedule Group | `title` on a person or group (blank is Everyone, only in offices set up before the setup wizard asked for a Schedule Group); short names in `config.scheduleGroups` |
 | Shift Group | `config.rotationGroups`; a person's `breakGroup` |
 | Rotation Group | The shifts inside a Shift Group (`moreShifts`); a person's `shiftSeat` |
 
