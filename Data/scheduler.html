@@ -6390,6 +6390,10 @@
                     emp.shiftsSinceLastAux[newName] = emp.shiftsSinceLastAux[oldName];
                     delete emp.shiftsSinceLastAux[oldName];
                 }
+                if (emp.roleTurns && emp.roleTurns[oldName] !== undefined) {
+                    emp.roleTurns[newName] = emp.roleTurns[oldName];
+                    delete emp.roleTurns[oldName];
+                }
                 Object.keys(emp.dayOverrides || {}).forEach(date => {
                     if (emp.dayOverrides[date] === oldName) emp.dayOverrides[date] = newName;
                 });
@@ -6449,6 +6453,7 @@
                 delete emp[role.prop];
                 if (emp.history) delete emp.history[role.name];
                 if (emp.shiftsSinceLastAux) delete emp.shiftsSinceLastAux[role.name];
+                if (emp.roleTurns) delete emp.roleTurns[role.name];
                 if (emp.weekRole === role.name) releaseWeekRole(emp);
                 if (emp.owedRole === role.name) emp.owedRole = '';
                 Object.keys(emp.dayOverrides || {}).forEach(date => {
@@ -6751,6 +6756,97 @@
             emp.weekDaysOut = 0;
         }
 
+        // Turns are counted in days: auxTotal on any assignment, roleTurns on each one, typingTurns on typing.
+        // Whoever has the fewest is picked first.
+        const turnsOn = (emp, role) => (emp.roleTurns || {})[role] || 0;
+
+        // The people someone's turns are compared with: their Shift Group, with those who cannot type apart
+        const turnsKeyOf = emp => `${emp.breakGroup}${emp.typing === false ? '|no typing' : ''}`;
+        const TURN_AWAY_WEEKS = 3;
+
+        // Who gets a typing station first: most often left Unassigned, then fewest days typing
+        const byTypingTurn = (a, b) => ((b.unassignedCount || 0) - (a.unassignedCount || 0)) || ((a.typingTurns || 0) - (b.typingTurns || 0));
+
+        // Counting starts level. A new hire, someone moved to another group and someone back after three or more weeks
+        // away join at their group's average: from zero they would be given every turn until they caught up.
+        function levelTurns(weekNum) {
+            const inRotation = e => !isSupervisory(e) && !e.frozen && e.weekDuty !== 'none' && DAYS_MAP.some(d => !(e.outDays && e.outDays[d.key]));
+            const people = employees.filter(inRotation);
+            const firstTime = !employees.some(e => e.turnsKey);
+            if (firstTime) seedTurnsFromLog();
+            const isSettled = e => e.turnsKey === turnsKeyOf(e) && weekNum - (e.turnsWeek || 0) <= TURN_AWAY_WEEKS;
+            const settled = people.filter(e => firstTime || isSettled(e));
+            const joining = people.filter(e => firstTime || !isSettled(e));
+            const levels = joining.map(emp => {
+                const peers = settled.filter(e => turnsKeyOf(e) === turnsKeyOf(emp));
+                const average = (value, list = peers) => list.length ? Math.round(list.reduce((sum, e) => sum + (value(e) || 0), 0) / list.length) : 0;
+                if (peers.length === 0) return null;
+                // Counts from before turns were kept can be far apart, so they are brought within two weeks of each other
+                const near = (own, avg) => Math.min(avg + 5, Math.max(avg - 5, own || 0));
+                const back = emp.turnsKey === turnsKeyOf(emp);
+                const level = (own, avg) => firstTime ? near(own, avg) : (back ? Math.max(own || 0, avg) : avg);
+                return {
+                    auxTotal: level(emp.auxTotal, average(e => e.auxTotal)),
+                    unassignedCount: level(emp.unassignedCount, average(e => e.unassignedCount)),
+                    typingTurns: level(emp.typingTurns, average(e => e.typingTurns)),
+                    roleTurns: Object.fromEntries(primaryRoles().map(r => [r.name, level(turnsOn(emp, r.name), average(e => turnsOn(e, r.name), peers.filter(e => e[r.prop])))])),
+                    secondaryTotal: Object.fromEntries(secondaryRoles().map(r => [r.name, level((emp.secondaryTotal || {})[r.name], average(e => (e.secondaryTotal || {})[r.name]))]))
+                };
+            });
+            joining.forEach((emp, i) => {
+                Object.assign(emp, levels[i] || {});
+                emp.turnsKey = turnsKeyOf(emp);
+                emp.turnsWeek = weekNum;
+            });
+        }
+
+        // A schedule from before turns were kept for each assignment starts from its own work history
+        function seedTurnsFromLog() {
+            const nameOf = Object.fromEntries(primaryRoles().map(r => [r.id, r.name]));
+            employees.forEach(emp => {
+                emp.roleTurns = {};
+                emp.typingTurns = 0;
+                Object.values(dutyLog || {}).forEach(day => {
+                    const worked = day && day[emp.id];
+                    if (worked === 'T') emp.typingTurns++;
+                    else if (nameOf[worked]) emp.roleTurns[nameOf[worked]] = turnsOn(emp, nameOf[worked]) + 1;
+                });
+            });
+        }
+
+        // Pairs each row with a column of its own at the lowest total cost (no more rows than columns).
+        // Returns the column of each row.
+        function cheapestPairs(cost) {
+            const n = cost.length;
+            if (n === 0) return [];
+            const m = cost[0].length;
+            const u = Array(n + 1).fill(0), v = Array(m + 1).fill(0), rowOf = Array(m + 1).fill(0), way = Array(m + 1).fill(0);
+            for (let i = 1; i <= n; i++) {
+                rowOf[0] = i;
+                let col = 0;
+                const least = Array(m + 1).fill(Infinity), used = Array(m + 1).fill(false);
+                do {
+                    used[col] = true;
+                    const row = rowOf[col];
+                    let delta = Infinity, next = 0;
+                    for (let j = 1; j <= m; j++) {
+                        if (used[j]) continue;
+                        const c = cost[row - 1][j - 1] - u[row] - v[j];
+                        if (c < least[j]) { least[j] = c; way[j] = col; }
+                        if (least[j] < delta) { delta = least[j]; next = j; }
+                    }
+                    for (let j = 0; j <= m; j++) {
+                        if (used[j]) { u[rowOf[j]] += delta; v[j] -= delta; } else least[j] -= delta;
+                    }
+                    col = next;
+                } while (rowOf[col] !== 0);
+                do { rowOf[col] = rowOf[way[col]]; col = way[col]; } while (col);
+            }
+            const out = [];
+            for (let j = 1; j <= m; j++) if (rowOf[j]) out[rowOf[j] - 1] = j - 1;
+            return out;
+        }
+
         // Positions and stations are held for the whole week. This fills any vacant weekly position
         // and gives everyone a station for the week; anything already settled is left alone.
         let planNotices = [];
@@ -6759,6 +6855,7 @@
             const daysOutCount = emp => isSupervisory(emp) ? 5 : DAYS_MAP.filter(d => emp.outDays && emp.outDays[d.key]).length;
             const stationByNumber = num => stationsInService().find(c => c.number === num);
             const QUOTA_ROLES = getRoleNames();
+            levelTurns(weekNum);
 
             // Vacancies are listed in hierarchy order
             let vacancies = [];
@@ -6828,24 +6925,20 @@
             // Free for the scheduler to place: anyone with a duty assigned for the week (or "No special duty") is not
             const isFree = e => !e.weekRole && !e.frozen && daysOutCount(e) < 5 && !e.weekDuty;
             const restLeft = (e, v) => getRestRemaining(e, v.role, v.rules, v.restThreshold);
-            const isReady = (e, v) => isFree(e) && e[v.rules.toggleProp] && daysOutCount(e) <= 2 && restLeft(e, v) <= 0 && isUnderDutyLimit(e) && shiftCoversBlock(e, weekNum, v.block);
-
-            // People who cannot type have nothing else to do if they miss out, so they come first for any
-            // assignment they are selected for. Among the rest, fairness order: longest since holding a weekly
-            // position, then fewest duty days overall, then longest since this role.
+            // People who cannot type have nothing else to do if they miss out, so they come first for any assignment
+            // they are selected for, and neither the limiter nor a rest period holds them back.
             const cannotType = e => e.typing === false;
-            const byFairness = role => (a, b) => {
-                if (cannotType(a) !== cannotType(b)) return cannotType(a) ? -1 : 1;
-                const heldA = a.shiftsSinceHeld || 0;
-                const heldB = b.shiftsSinceHeld || 0;
-                if (heldA !== heldB) return heldB - heldA;
-                const totalA = a.auxTotal || 0;
-                const totalB = b.auxTotal || 0;
-                if (totalA !== totalB) return totalA - totalB;
-                const idleA = (a.shiftsSinceLastAux && a.shiftsSinceLastAux[role]) || 0;
-                const idleB = (b.shiftsSinceLastAux && b.shiftsSinceLastAux[role]) || 0;
-                return idleB - idleA;
-            };
+            const isReady = (e, v) => isFree(e) && e[v.rules.toggleProp] && daysOutCount(e) <= 2 && shiftCoversBlock(e, weekNum, v.block)
+                && (cannotType(e) || (restLeft(e, v) <= 0 && isUnderDutyLimit(e)));
+
+            // Fairness order: fewest turns on assignments, then fewest on this one, then longest since holding one,
+            // then longest since this one
+            const idleOf = (e, role) => (e.shiftsSinceLastAux && e.shiftsSinceLastAux[role]) || 0;
+            const byFairness = role => (a, b) => (cannotType(b) - cannotType(a))
+                || ((a.auxTotal || 0) - (b.auxTotal || 0))
+                || (role ? turnsOn(a, role) - turnsOn(b, role) : 0)
+                || ((b.shiftsSinceHeld || 0) - (a.shiftsSinceHeld || 0))
+                || (role ? idleOf(b, role) - idleOf(a, role) : 0);
 
             const appoint = (emp, vacancy, waiver = '') => {
                 emp.weekRole = vacancy.role;
@@ -6880,15 +6973,6 @@
                 if (vacancy && emp[vacancy.rules.toggleProp]) appoint(emp, vacancy);
             });
 
-            // Fixed-station staff take a position their station allows
-            employees.forEach(emp => {
-                if (!emp.fixedCounter || !isFree(emp)) return;
-                const station = stationByNumber(emp.fixedCounter);
-                if (!station) return;
-                const vacancy = vacancies.find(v => !v.filled && station.allowed[v.rules.toggleProp] && isReady(emp, v));
-                if (vacancy) appoint(emp, vacancy);
-            });
-
             // Match ready staff to vacancies in hierarchy order. Each vacancy takes its fairest candidate;
             // a higher role only gives someone up to a lower role if it has another candidate to take
             // instead, so when staff are short it is the lower roles that go without. Roles of equal
@@ -6912,9 +6996,55 @@
                 return false;
             }
             openVacancies.forEach((v, index) => matchVacancy(index, new Set()));
-            openVacancies.forEach(v => {
-                if (v.emp) appoint(v.emp, v);
+
+            // That settles which places can be filled. Who fills them: people are taken in fairness order, each kept as
+            // long as everyone kept so far can still be placed, so the fewest turns always win.
+            const places = openVacancies.filter(v => v.emp);
+            const inLine = employees.filter(e => places.some(v => v.candidates.includes(e))).sort(byFairness(''));
+            const holderOf = new Map();
+            const seatPerson = (emp, tried) => places.some((v, i) => {
+                if (tried.has(i) || !v.candidates.includes(emp)) return false;
+                tried.add(i);
+                if (holderOf.has(i) && !seatPerson(holderOf.get(i), tried)) return false;
+                holderOf.set(i, emp);
+                return true;
             });
+            inLine.forEach(emp => { if (holderOf.size < places.length) seatPerson(emp, new Set()); });
+
+            // Then who takes which: the one each has done least, and not the one they have just had. Someone at a fixed
+            // station takes one worked there when there is one.
+            const chosen = [...holderOf.values()];
+            const pairs = cheapestPairs(chosen.map(e => {
+                const fixed = e.fixedCounter ? stationByNumber(e.fixedCounter) : null;
+                return places.map(v => !v.candidates.includes(e) ? 1e9
+                    : turnsOn(e, v.role) + 25 / (5 + idleOf(e, v.role)) + 1e5 * Math.max(0, restLeft(e, v)) - (fixed && fixed.allowed[v.rules.toggleProp] ? 1e4 : 0));
+            }));
+            const placeCost = (e, v) => !v.candidates.includes(e) ? 1e9 : turnsOn(e, v.role) + 1e5 * Math.max(0, restLeft(e, v));
+
+            // Two or more on one assignment should not all be at lunch together when their shifts differ from others'.
+            // People trade places to avoid it, as long as it puts neither more than a week behind on fairness.
+            const lunchOf = e => personShiftOf(e, weekNum).shift.lunch;
+            const sameLunch = role => {
+                const on = employees.filter(e => e.weekRole === role).concat(chosen.filter((e, i) => places[pairs[i]].role === role));
+                return on.length > 1 && on.every(e => lunchOf(e) === lunchOf(on[0])) ? 1 : 0;
+            };
+            chosen.forEach((e, i) => {
+                const role = places[pairs[i]].role;
+                if (!sameLunch(role)) return;
+                let best = null;
+                chosen.forEach((other, j) => {
+                    const a = places[pairs[i]], b = places[pairs[j]];
+                    if (a.role === b.role || lunchOf(other) === lunchOf(e)) return;
+                    const extra = placeCost(e, b) + placeCost(other, a) - placeCost(e, a) - placeCost(other, b);
+                    if (extra > 5 || (best && best.extra <= extra)) return;
+                    const before = sameLunch(a.role) + sameLunch(b.role);
+                    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+                    if (sameLunch(a.role) + sameLunch(b.role) < before) best = { j: j, extra: extra };
+                    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+                });
+                if (best) [pairs[i], pairs[best.j]] = [pairs[best.j], pairs[i]];
+            });
+            chosen.forEach((e, i) => appoint(e, places[pairs[i]]));
 
             // Before leaving a position vacant, waive the rest period (closest to finishing first),
             // then the duty limit. Higher roles get first call here too.
@@ -6939,13 +7069,14 @@
             // Anyone who cannot type and still has no assignment takes one they are selected for from someone who can
             // type, so nobody is left with nothing to do. Only holders the scheduler picked give way, never one a
             // supervisor assigned or froze, and the rest period is set aside, as Unassigned all week is worse.
-            employees.filter(e => cannotType(e) && isFree(e)).forEach(emp => {
-                const holder = employees.find(h => {
+            // It is the one they have done least, from whoever has had the most turns.
+            employees.filter(e => cannotType(e) && isFree(e)).sort(byFairness('')).forEach(emp => {
+                const holder = employees.filter(h => {
                     if (!h.weekRole || h.weekDuty || h.frozen || cannotType(h) || isSupervisory(h)) return false;
                     const rules = getRoleRules(h.weekRole);
                     if (!rules || !emp[rules.toggleProp]) return false;
                     return !h.weekBlock || shiftCoversBlock(emp, weekNum, { group: h.weekBlock.group });
-                });
+                }).sort((a, b) => (turnsOn(emp, a.weekRole) - turnsOn(emp, b.weekRole)) || ((b.auxTotal || 0) - (a.auxTotal || 0)))[0];
                 if (!holder) return;
                 const role = holder.weekRole;
                 const block = holder.weekBlock;
@@ -7022,7 +7153,7 @@
             });
 
             const waiting = stationStaff.filter(e => !settled.has(e.id));
-            const typingQueue = waiting.filter(e => !e.weekRole).sort((a, b) => (b.unassignedCount || 0) - (a.unassignedCount || 0));
+            const typingQueue = waiting.filter(e => !e.weekRole).sort(byTypingTurn);
             const seatFirst = waiting.filter(e => e.weekRole && !seatsLast(e));
             const seatAfter = waiting.filter(seatsLast);
             [...seatFirst, ...typingQueue].forEach(e => {
@@ -7110,17 +7241,18 @@
                 return breakOk && rotOk && isUnderDutyLimit(emp);
             }
 
-            // Cover order: longest since any specialty duty, then fewest duty days overall, then longest since this role
+            // Cover order: fewest turns on assignments, then fewest on this one, then longest since any, then longest since this one
             // People who cannot type come first: without an assignment they would be Unassigned for the day
             function getPrioritizedCandidates(role) {
                 return [...availableEmps].sort((a, b) => {
                     if ((a.typing === false) !== (b.typing === false)) return a.typing === false ? -1 : 1;
-                    const sinceA = a.shiftsSinceAnyAux || 0;
-                    const sinceB = b.shiftsSinceAnyAux || 0;
-                    if (sinceA !== sinceB) return sinceB - sinceA;
                     const totalA = a.auxTotal || 0;
                     const totalB = b.auxTotal || 0;
                     if (totalA !== totalB) return totalA - totalB;
+                    if (turnsOn(a, role) !== turnsOn(b, role)) return turnsOn(a, role) - turnsOn(b, role);
+                    const sinceA = a.shiftsSinceAnyAux || 0;
+                    const sinceB = b.shiftsSinceAnyAux || 0;
+                    if (sinceA !== sinceB) return sinceB - sinceA;
                     const idleA = (a.shiftsSinceLastAux && a.shiftsSinceLastAux[role]) || 0;
                     const idleB = (b.shiftsSinceLastAux && b.shiftsSinceLastAux[role]) || 0;
                     return idleB - idleA;
@@ -7409,7 +7541,7 @@
             // Anyone without a station takes one that is free today, most-often-Unassigned first
             leftoverEmps
                 .filter(emp => !assignments[emp.id])
-                .sort((a, b) => (b.unassignedCount || 0) - (a.unassignedCount || 0))
+                .sort(byTypingTurn)
                 .forEach(emp => {
                     if (emp.typing === false) {
                         assignments[emp.id] = "Unassigned";
@@ -9067,9 +9199,9 @@
                     const total = emp => (emp.secondaryTotal || {})[role.name] || 0;
                     const candidates = people.filter(emp => canCarry(emp) && !holds(emp) && daysOutCount(emp) <= 2);
 
-                    // Whoever has gone longest without it, then fewest days on it; if too few are rested,
+                    // Fewest days on it, then whoever has gone longest without it; if too few are rested,
                     // those closest to finishing their rest
-                    const rested = candidates.filter(emp => restLeft(emp) <= 0).sort((a, b) => (since(b) - since(a)) || (total(a) - total(b)));
+                    const rested = candidates.filter(emp => restLeft(emp) <= 0).sort((a, b) => (total(a) - total(b)) || (since(b) - since(a)));
                     const resting = candidates.filter(emp => restLeft(emp) > 0).sort((a, b) => (restLeft(a) - restLeft(b)) || (since(b) - since(a)));
                     rested.concat(resting).slice(0, open).forEach(emp => emp.secondaryRoles.push(role.name));
                 });
@@ -14303,6 +14435,10 @@
                 emp.recentAux = [...(emp.recentAux || []), didAux ? 1 : 0].slice(-(DUTY_WINDOW_DAYS - 1));
                 emp.shiftsSinceHeld = workedWeekRole ? 0 : (emp.shiftsSinceHeld || 0) + 1;
                 emp.auxTotal = (emp.auxTotal || 0) + (didAux ? 1 : 0);
+                if (didAux) emp.roleTurns = { ...(emp.roleTurns || {}), [assignedRole]: turnsOn(emp, assignedRole) + 1 };
+                if (assigned.startsWith('Counter')) emp.typingTurns = (emp.typingTurns || 0) + 1;
+                // Kept on typing by a supervisor is out of the rotation, as being away is
+                if (emp.weekDuty !== 'none') emp.turnsWeek = weekNum;
                 emp.shiftsSinceAnyAux = didAux ? 0 : (emp.shiftsSinceAnyAux || 0) + 1;
                 if (assigned.startsWith('Unassigned')) {
                     emp.unassignedCount = (emp.unassignedCount || 0) + 1;

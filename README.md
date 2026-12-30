@@ -19,7 +19,7 @@ Double-click `Launch_Scheduler.bat`. It opens `Data/scheduler.html` in Microsoft
 - Each role has a Required count per day, a Max Rot (most days in a row) and a Break Rot (rest days afterwards). All are in days.
 - Positions are handed out at the start of the week and held all week. Each day only adjusts for who is out, with a one-day stand-in.
 - Roles are filled in hierarchy order. Roles marked equal share any shortage.
-- Picks go to whoever has gone longest without a weekly position.
+- Picks go to whoever has had the fewest turns, then whoever has waited longest. People who cannot type are picked first, as they have nothing else to do.
 - A holder who is out three or more days of their week is put back on the same role the next week.
 
 ## Appointments to publish
