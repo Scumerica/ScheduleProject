@@ -3209,7 +3209,9 @@
                     <div class="menu-divider"></div>
                     <button id="btn-run-setup" title="Go through the setup steps again">🧙 Run Setup Wizard</button>
                     <button id="btn-theme-toggle" title="Switch between the light and dark themes">🌙 Dark Theme</button>
-                    <button id="btn-test-mode" title="Load or remove the sample office" hidden>🧪 Test Mode</button>
+                    <button id="btn-test-medium" class="admin-only" title="Open the medium test office" onclick="openTestOffice('medium')">🧪 Test: Medium Office</button>
+                    <button id="btn-test-mega" class="admin-only" title="Open the large test office" onclick="openTestOffice('mega')">🧪 Test: Mega Office</button>
+                    <button id="btn-test-mode" title="Close the test office" hidden>🧪 Exit Test Mode</button>
                     <div class="menu-divider admin-only"></div>
                     <button id="btn-clear-data" class="admin-only" title="Erase the schedule and every record from this computer's copy of SWIFT Sync">🗑️ Clear All Data</button>
                 </div>
@@ -4045,7 +4047,15 @@
         }
 
         // Shows an office in the top bar, switching the region to match. A name not on the list (from an older file) gives the default office.
+        // The medium test office's name is known here but is never one of the choices.
+        const TEST_OFFICE_NAME = 'Test Medium';
         function selectOffice(office) {
+            if (office === TEST_OFFICE_NAME && testModeActive) {
+                document.getElementById('region-select').innerHTML = '';
+                document.getElementById('office-select').innerHTML = `<option>${TEST_OFFICE_NAME}</option>`;
+                showOfficeName();
+                return;
+            }
             if (!regionOfOffice(office)) office = DEFAULT_OFFICE.office;
             const region = regionOfOffice(office);
             document.getElementById('region-select').innerHTML = regionOptionsHTML(region);
@@ -10227,10 +10237,10 @@
             return H.map(v => v.toString(16).padStart(8, '0')).join('');
         }
 
-        // Test Mode is offered only in admin mode; leaving admin mode switches it off
+        // The test offices are offered only in admin mode; leaving admin mode closes the one that is open
         function refreshTestModeButton() {
             const button = document.getElementById('btn-test-mode');
-            if (button) button.hidden = !adminMode;
+            if (button) button.hidden = !adminMode || !testModeActive;
         }
 
         function applyAdminMode() {
@@ -10368,7 +10378,7 @@
                         <li>Work history, assignment counts and the change log</li>
                     </ul>
                     <div>Schedule files you have already saved are not deleted. <strong>This cannot be undone.</strong></div>
-                    ${testModeActive ? '<div>The sample office will close too.</div>' : ''}
+                    ${testModeActive ? '<div>The test office will close too.</div>' : ''}
                     ${open ? '<button type="button" class="setup-secondary" data-save>💾 Save a copy first</button>' : ''}
                     <label for="clear-word">Type CLEAR to confirm</label>
                     <input type="text" id="clear-word" spellcheck="false" autocomplete="off">
@@ -14640,14 +14650,122 @@
         let testModeSavedLog = null;
         let testModeSavedTimes = null;
         let testModeSavedInactive = null;
+        let testModeSavedOffice = '';
+        // Which test office opens: 'mega' (64 people) or 'medium' (28)
+        let testOfficeKind = 'mega';
+        let switchingTestOffice = false;
+
+        function openTestOffice(kind) {
+            if (!adminMode) return;
+            const button = document.getElementById('btn-test-mode');
+            if (testModeActive && testOfficeKind !== kind) {
+                switchingTestOffice = true;
+                button.click();
+                switchingTestOffice = false;
+            }
+            testOfficeKind = kind;
+            if (!testModeActive) button.click();
+            resetPageChoices();
+            openHome();
+        }
+
+        // The open office's name; behind a test office, the real one's
+        function realOfficeName() {
+            return testModeActive ? testModeSavedOffice : document.getElementById('office-select').value;
+        }
+
+        // Keeps everything of the real office that a test office replaces, put back when Test Mode is switched off
+        function setRealOfficeAside() {
+            testModeSavedOffice = document.getElementById('office-select').value;
+            testModeSavedRoles = JSON.stringify(roles);
+            testModeSavedTimes = JSON.stringify({
+                roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours,
+                transactionTimes: transactionTimes, appointmentGroups: appointmentGroups, shiftHours: shiftHours,
+                appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
+                lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups, scheduleGroups: scheduleGroups,
+                maxAuxPerWeek: document.getElementById('cfg-max-aux-week').value
+            });
+            testModeSavedInactive = inactiveEmployees;
+            inactiveEmployees = [];
+            testModeSavedCalendar = calendarEvents;
+            calendarEvents = {};
+            testModeSavedLog = dutyLog;
+            dutyLog = {};
+        }
+
+        // The medium test office, Test Medium: 24 LPS, 2 leads and 2 supervisors at 18 counters, with
+        // Info x2 > Kiosk x1 = Forms x1 > Road Test x2 > Banker x1. Hours and breaks are the Setup Wizard's own.
+        function loadMediumOffice() {
+            selectOffice(TEST_OFFICE_NAME);
+            const needs = { info: 2, test_kiosk: 1, test_forms: 1, classcm: 2, banker: 1 };
+            roles = [
+                { id: 'info', prop: 'info', name: 'Info', infoDesk: true },
+                { id: 'test_kiosk', prop: 'test_kiosk', name: 'Kiosk', noStation: true },
+                { id: 'test_forms', prop: 'test_forms', name: 'Forms', noStation: true, tieWithPrev: true },
+                { id: 'classcm', prop: 'classCM', name: 'Road Test', seatsLast: true },
+                { id: 'banker', prop: 'banker', name: 'Banker', seatsLast: true }
+            ].map(r => ({ ...r, label: r.name, req: needs[r.id], rot: 5, brk: 5, groupRules: { test_lps: { req: needs[r.id], rot: 5, brk: 5 } } }));
+            document.getElementById('cfg-max-aux-week').value = 5;
+            lunchSwapRules = [];
+
+            scheduleGroups = [{ name: 'Supervisor', short: 'Supervisors' }, { name: 'Lead', short: 'Leads' }, { name: 'LPS', short: 'LPS' }];
+            const times = { start: '08:00', am: '9:10 AM', lunch: '11:00 AM', pm: '3:10 PM', end: '17:00' };
+            rotationGroups = cleanRotationGroups([
+                { id: 'test_lps', title: 'LPS', name: 'All LPS', short: 'LPS', rotating: true, ...times,
+                    assignments: roles.map(r => ({ id: r.id, tie: !!r.tieWithPrev })) },
+                { id: 'test_lead', title: 'Lead', name: 'Leads', short: 'Lead', rotating: false, assignments: [], ...times },
+                { id: 'test_sup', title: 'Supervisor', name: 'Supervisors', short: 'Sup', rotating: false, assignments: [], ...times }
+            ]);
+            syncRotationGroups();
+
+            DAYS_MAP.forEach(d => {
+                appointmentHours[d.key] = { start: '08:00', end: '17:00' };
+                roadTestHours[d.key] = { start: '09:00', end: '15:00' };
+                cdlTestHours[d.key] = { start: '', end: '' };
+            });
+            transactionTimes = { short: 20, long: 20, roadTestC: 30, roadTestCDL: '' };
+            appointmentTaper = { [TAPER_EVERYTHING]: blankTaperSet({}) };
+            appointmentPresets = [];
+            appointmentSplit = 'count';
+            // Road tests are all Class C/M here
+            appointmentGroups = defaultAppointmentGroups();
+            appointmentGroups[1].children = [{ ...appointmentGroups[1].children[0], name: 'Road tests', weight: 100 }];
+
+            const names = ['Marisol Vega', 'Theodore Banks', 'Priya Shah', 'Colin Drake',
+                'Alana Brooks', 'Andre Castillo', 'Beatrice Lowe', 'Calvin Pruitt', 'Dana Whitlock', 'Derek Molina', 'Elena Fuentes', 'Felix Grant',
+                'Gloria Tran', 'Harold Quinn', 'Imani Joseph', 'Jared Stokes', 'Kendra Hale', 'Leo Barrera', 'Monica Hurst', 'Nina Petrov',
+                'Oscar Delgado', 'Paige Lindsey', 'Quentin Ross', 'Rosa Medina', 'Shawn Keller', 'Tessa Boyd', 'Victor Amaya', 'Wendy Cho'];
+            const noTyping = [11, 19], noBanking = [25];
+            employees = names.map((name, i) => ({
+                id: 'test_emp_' + i, name: name,
+                title: i < 2 ? 'Supervisor' : (i < 4 ? 'Lead' : 'LPS'),
+                supervisory: i < 4,
+                breakGroup: i < 2 ? 'test_sup' : (i < 4 ? 'test_lead' : 'test_lps'),
+                typing: !noTyping.includes(i), banker: !noBanking.includes(i),
+                info: true, test_kiosk: true, test_forms: true, classCM: true,
+                outDays: blankOutDays(), plannedWeeks: {}, partialOut: {}, frozen: false, frozenPosition: '', fixedCounter: '',
+                publicNotes: '', privateNotes: '', history: {}, shiftsSinceLastAux: {}
+            }));
+
+            // 1 and 2 are only for Info; 15 is the banker's first choice, and a typing counter otherwise
+            counterStations = Array.from({ length: 18 }, (_, i) => ({
+                id: 'test_cntr_' + (i + 1), number: i + 1,
+                allowed: { counter: i >= 2, info: i < 2, banker: i === 14, classCM: false }
+            }));
+            ensureShiftSeats();
+            renderRoleConfig();
+            alert('Medium Office loaded:\n- Office name: Test Medium\n- 28 employees: 24 LPS, 2 leads and 2 supervisors\n- 18 counters: 1 and 2 for Info only, 15 for the banker first\n- Info x2 > Kiosk x1 = Forms x1 > Road Test x2 > Banker x1\n- 2 employees cannot do typing, and 1 other cannot do banking');
+        }
 
         document.getElementById('btn-test-mode').addEventListener('click', () => {
             if (!testModeActive && !adminMode) return;
             checkForChanges();
             testModeActive = !testModeActive;
+            if (testModeActive) setRealOfficeAside();
 
-            if (testModeActive) {
-                testModeSavedRoles = JSON.stringify(roles);
+            if (testModeActive && testOfficeKind === 'medium') {
+                loadMediumOffice();
+            } else if (testModeActive) {
                 // The standard assignments, one without a station, and two secondary ones: one picked by rotation, one
                 // carried by everyone selected for it
                 roles = JSON.parse(JSON.stringify(SAMPLE_ROLES)).filter(r => r.id !== 'testing').concat([
@@ -14793,13 +14911,6 @@
                     });
                 }
 
-                // Hours, transaction times and the appointment groups, put back when Test Mode is switched off
-                testModeSavedTimes = JSON.stringify({
-                    roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours,
-                    transactionTimes: transactionTimes, appointmentGroups: appointmentGroups, shiftHours: shiftHours,
-                    appointmentTaper: appointmentTaper, appointmentSplit: appointmentSplit, appointmentPresets: appointmentPresets,
-                    lunchSwapRules: lunchSwapRules, rotationGroups: rotationGroups, scheduleGroups: scheduleGroups
-                });
                 // Swaps: Group A's information desk trades with Class C/M at 1:30 PM, with partners from Group A or B, and
                 // Group C's trades with typing at 2:30 PM inside the group
                 lunchSwapRules = [
@@ -14836,12 +14947,6 @@
                 appointmentGroups = defaultAppointmentGroups();
 
                 // Calendar entries inside the four weeks: blocked hours, a half day (afternoon blocked) and a closed day
-                testModeSavedInactive = inactiveEmployees;
-                inactiveEmployees = [];
-                testModeSavedCalendar = calendarEvents;
-                testModeSavedLog = dutyLog;
-                dutyLog = {};
-                calendarEvents = {};
                 const addEvent = (offset, entry) => {
                     const date = addDaysISO(currentWeekStart, offset);
                     calendarEvents[date] = (calendarEvents[date] || []).concat({ id: `test_cal_${offset}_${(calendarEvents[date] || []).length}`, ...entry });
@@ -14973,7 +15078,7 @@
                 ensureShiftSeats();
                 renderRoleConfig();
 
-                alert("Sample office loaded:\n- 64 employees in three Schedule Groups: 2 supervisors, 4 leads and 58 LPS\n- Shift Groups A, B and C rotate, each with its own assignments, priority order and hours. Group B has two Rotation Groups.\n- Supervisors and Leads have static Shift Groups of their own\n- 6 information desks, 50 typing stations and 9 assignment desks\n- Secondary assignments, swaps, notes and hours overrides\n- Time off, call outs, repeating entries and office calendar entries over the coming weeks");
+                alert("Mega Office loaded:\n- 64 employees in three Schedule Groups: 2 supervisors, 4 leads and 58 LPS\n- Shift Groups A, B and C rotate, each with its own assignments, priority order and hours. Group B has two Rotation Groups.\n- Supervisors and Leads have static Shift Groups of their own\n- 6 information desks, 50 typing stations and 9 assignment desks\n- Secondary assignments, swaps, notes and hours overrides\n- Time off, call outs, repeating entries and office calendar entries over the coming weeks");
             } else {
                 employees = [];
                 counterStations = [];
@@ -14991,6 +15096,7 @@
                     if (saved.appointmentSplit) appointmentSplit = saved.appointmentSplit;
                     if (saved.appointmentPresets) appointmentPresets = saved.appointmentPresets;
                     if (saved.lunchSwapRules) lunchSwapRules = saved.lunchSwapRules;
+                    if (saved.maxAuxPerWeek !== undefined) document.getElementById('cfg-max-aux-week').value = saved.maxAuxPerWeek;
                     testModeSavedTimes = null;
                 }
                 if (testModeSavedInactive) {
@@ -15010,8 +15116,9 @@
                     testModeSavedRoles = null;
                     renderRoleConfig();
                 }
+                selectOffice(testModeSavedOffice);
                 resetChangeBaseline();
-                alert("Test Mode Deactivated.");
+                if (!switchingTestOffice) alert("Test Mode Deactivated.");
             }
 
             sortAndRenderEmployees();
@@ -15065,7 +15172,7 @@
             const groups = saved ? saved.scheduleGroups : scheduleGroups;
             const days = testModeActive ? (testModeSavedLog || {}) : dutyLog;
             const open = assignments.length + people.length + groups.length + Object.keys(days).length + (testModeActive ? 0 : counterStations.length) > 0;
-            return open && office !== document.getElementById('office-select').value;
+            return open && office !== realOfficeName();
         }
 
         function setupStartingGroups(sections) {
@@ -15120,7 +15227,7 @@
             const sections = another ? [{ id: setupNewGroupId(), name: '', short: '' }] : setupStartingSections();
             // hasInfo, infoNumbered and infoFirst start unanswered (null)
             return {
-                office: document.getElementById('office-select').value, count: 10, people: [], roles: JSON.parse(JSON.stringify(current)),
+                office: realOfficeName(), count: 10, people: [], roles: JSON.parse(JSON.stringify(current)),
                 hasInfo: null, infoCount: 2, infoNumbered: null, infoFirst: null, infoStart: 1,
                 counterCount: 10, counterStart: 1, counterStartSet: false, counters: [],
                 // Office hours start as the office's appointment hours, or 8:00 AM to 5:00 PM for a new office.
@@ -15332,7 +15439,7 @@
                         <span>Nine quick steps to configure your office, hours, Shift Groups, assignments, team, and counters.</span>
                     </button>
                 </div>
-                ${adminMode ? '<p class="setup-lead" style="margin: 18px 0 0; font-size: 0.85rem;">Just looking around? <button class="setup-link" onclick="setupTry()">Explore with a sample office</button></p>' : ''}`;
+                ${adminMode ? '<p class="setup-lead" style="margin: 18px 0 0; font-size: 0.85rem;">Just looking around? Open a test office: <button class="setup-link" onclick="setupTry(\'medium\')">Medium Office</button> or <button class="setup-link" onclick="setupTry(\'mega\')">Mega Office</button></p>' : ''}`;
         }
 
         function setupOfficeHTML() {
@@ -16208,11 +16315,10 @@
             }
         }
 
-        function setupTry() {
+        function setupTry(kind = 'mega') {
             if (!adminMode) return;
             showSetupOverlay(false);
-            if (!testModeActive) document.getElementById('btn-test-mode').click();
-            openHome();
+            openTestOffice(kind);
         }
 
         // Builds the office from the steps and opens the supervisor view
