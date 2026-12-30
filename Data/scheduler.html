@@ -3004,10 +3004,55 @@
             color: var(--text-muted);
         }
 
+        /* On paper but not on screen: supervisory people on the schedules, and people in groups folded away */
+        @media screen { .print-only { display: none !important; } }
+
+        /* Office Schedule on paper: every row, not just the part that fits the window */
+        @media print {
+            body.print-office { height: auto !important; overflow: visible !important; padding: 0 !important; background: none; }
+            body.print-office > *:not(#win-schedule),
+            body.print-office #win-schedule .window-header,
+            body.print-office #win-schedule .schedule-controls,
+            body.print-office #win-schedule .shift-summary-bar,
+            body.print-office #win-schedule button:not(.sort-btn),
+            body.print-office #win-schedule .sort-arrow { display: none !important; }
+            body.print-office[data-page] #win-schedule.window { page: ev-list; position: static !important; display: block !important; width: auto !important; max-width: none !important; height: auto !important; max-height: none !important; overflow: visible !important; border: none; box-shadow: none; background: none; }
+            body.print-office #win-schedule .window-body { height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; }
+            body.print-office #win-schedule .print-title { font-size: 12pt; font-weight: 700; margin-bottom: 2px; }
+            body.print-office #win-schedule table { display: table !important; width: 100%; overflow: visible !important; font-size: 8pt; }
+            body.print-office #win-schedule thead { display: table-header-group; }
+            body.print-office #win-schedule th { position: static; padding: 3px 4px; font-size: 7.5pt; }
+            /* The button's own box is dropped: browsers leave buttons out of a heading repeated on later pages */
+            body.print-office #win-schedule th .sort-btn { display: contents; }
+            body.print-office #win-schedule td { padding: 2px 4px; font-size: 7.5pt !important; white-space: normal !important; }
+            body.print-office #win-schedule .window-body > table td:is(:nth-child(2), :nth-child(6), :nth-child(10)):not([colspan]) { white-space: nowrap !important; }
+            body.print-office #win-schedule td .badge { font-size: 7.5pt; padding: 1px 5px; }
+            body.print-office #win-schedule tr { break-inside: avoid; page-break-inside: avoid; }
+            /* Private Notes, the last column, stays off the paper */
+            body.print-office #win-schedule :is(th, td):last-child:not([colspan]) { display: none !important; }
+        }
+
+        /* Four-Week Schedule on paper: landscape, all four weeks across, and rows never split between pages */
+        @media print {
+            body.full-view-open:has(:is(#fourweek-view, #employee-view):not([hidden])) { height: auto !important; overflow: visible !important; padding: 0 !important; background: none; }
+            body.full-view-open #fourweek-view { page: ev-list; height: auto !important; overflow: visible !important; background: none; font-size: 7pt; }
+            #fourweek-view .ev-title { font-size: 12pt; }
+            #fourweek-view .fw-legend { gap: 4px; margin-bottom: 4px; font-size: 7pt; }
+            #fourweek-view .fw-chip { padding: 1px 6px; }
+            #fourweek-view * { max-height: none; }
+            #fourweek-view .ev-header { margin-bottom: 4px; }
+            #fourweek-view div:has(> table) { overflow: visible !important; }
+            .full-view#fourweek-view table.fw-table { display: table !important; width: 100%; overflow: visible !important; font-size: 7pt; }
+            #fourweek-view .fw-table thead { display: table-header-group; }
+            #fourweek-view .fw-table th, #fourweek-view .fw-table td { position: static; padding: 2px 3px; font-size: 7pt; white-space: normal; }
+            #fourweek-view .fw-table tr { break-inside: avoid; page-break-inside: avoid; }
+            #fourweek-view .fw-rotation { display: none; }
+        }
+
         /* Employee View on paper: landscape and small type, so each person stays on a line. Each week starts a page. */
         @page ev-list { size: letter landscape; margin: 0.35in; }
         @media print {
-            #employee-view { page: ev-list; font-size: 8pt; }
+            #employee-view { page: ev-list; font-size: 8pt; background: none; }
             #employee-view .ev-header { margin-bottom: 4px; }
             #employee-view .ev-title { font-size: 12pt; }
             #employee-view .ev-subtitle { font-size: 8pt; }
@@ -3915,6 +3960,7 @@
                 </div>
             </div>
 
+            <div class="print-title print-only" id="schedule-print-title"></div>
             <div id="schedule-date-view"></div>
             <div id="day-notices"></div>
             <div id="diagnostic-panel"></div>
@@ -4803,6 +4849,20 @@
             if (!employees.some(e => titleOf(e))) return '';
             if (previousEmp && titleOf(previousEmp) === titleOf(emp)) return '';
             return `<tr class="title-group-row"><td colspan="${columns}"><span class="title-group-label">${escapeHTML(scheduleGroupHeading(titleOf(emp)))}</span></td></tr>`;
+        }
+
+        // The same heading for the schedules that list supervisory people only on paper: it stays off the
+        // screen when nobody else in the group is listed
+        function printedHeadingRow(emp, previousEmp, columns, listed) {
+            const heading = titleHeadingRow(emp, previousEmp, columns);
+            const onScreen = listed.some(e => titleOf(e) === titleOf(emp) && !isSupervisory(e));
+            return onScreen ? heading : heading.replace('class="title-group-row"', 'class="title-group-row print-only"');
+        }
+
+        // "No one matches" for the screen, left off the paper when supervisory people are still printed
+        function showListEmpty(box, listed) {
+            box.hidden = listed.some(e => !isSupervisory(e));
+            box.classList.toggle('ev-no-print', listed.length > 0);
         }
 
         function updateEmployeeTitle(id, value) {
@@ -10036,6 +10096,23 @@
         // The tabs follow whatever is on screen, however it was opened
         new MutationObserver(renderTabStrip).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-page'] });
 
+        // The Office Schedule has a print layout of its own, used however printing was started. Paper is white, so
+        // the dark theme is set aside while printing.
+        let printedFromTheme = null;
+        window.addEventListener('beforeprint', () => {
+            if (printedFromTheme === null) printedFromTheme = document.documentElement.getAttribute('data-theme') || '';
+            document.documentElement.removeAttribute('data-theme');
+            const box = document.getElementById('win-schedule');
+            const showing = !document.body.classList.contains('full-view-open') && getComputedStyle(box).display !== 'none';
+            document.body.classList.toggle('print-office', showing);
+            document.getElementById('schedule-print-title').textContent = `${document.getElementById('office-select').value}: Office Schedule`;
+        });
+        window.addEventListener('afterprint', () => {
+            document.body.classList.remove('print-office');
+            if (printedFromTheme) document.documentElement.setAttribute('data-theme', printedFromTheme);
+            printedFromTheme = null;
+        });
+
         // The menu acts on the page on screen: its own print layout, CSV export and counter reset, where it has them
         const PAGE_ACTIONS = {
             'employee-view': { print: 'ev-print' },
@@ -12776,7 +12853,8 @@
             document.getElementById('ev-calendar-notes').innerHTML = calendarNotesHTML(from, Math.round((parseISODate(to) - parseISODate(from)) / 864e5) + 1);
 
             const query = document.getElementById('ev-search').value.trim().toLowerCase();
-            const shown = scheduledStaff().filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
+            // Supervisory people are listed too, but only on paper
+            const shown = employees.filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
 
             const weeks = [];
             for (let weekStart = weekStartOf(parseISODate(from)); weekStart <= to; weekStart = addDaysISO(weekStart, 7)) {
@@ -12799,14 +12877,16 @@
                 const swaps = dates.map((iso, i) => grid[i] ? computeLunchSwaps(grid[i], weekNum, iso) : {});
                 const rows = shown.map((emp, idx) => {
                     const week = summarizeWeekForStaff(emp, grid, weekStart, swaps, days.map(day => day.secondary), included);
+                    // Days on record from before someone was supervisory, or without them, name no assignment
+                    if (isSupervisory(emp) && !week.main) Object.assign(week, { main: SUPERVISORY_POSITION, isOut: false });
                     const on = personShiftOf(emp, weekNum);
                     const notes = (week.isOut || oneDay ? [] : changedTimesNotes(emp, weekNum, weekStart, grid)).concat(week.notes, emp.publicNotes ? [emp.publicNotes] : []);
                     // One day shows that day's own times
                     const times = week.isOut ? ['–', '–', '–', '–', '–'] : shiftTimeCells(on.group.id, oneDay ? shiftTimesOn(on.shift, oneDay) : on.shift);
-                    return titleHeadingRow(emp, shown[idx - 1], 9) + `
-                        <tr class="${week.isOut ? 'ev-away' : ''}">
+                    return printedHeadingRow(emp, shown[idx - 1], 9, shown) + `
+                        <tr class="${week.isOut ? 'ev-away' : ''}${isSupervisory(emp) ? ' print-only' : ''}">
                             <td class="ev-name">${escapeHTML(formatDisplayName(emp.name))}</td>
-                            <td class="ev-main${week.isDuty ? ' ev-duty' : ''}">${escapeHTML(week.main)}</td>
+                            <td class="ev-main${week.isDuty && !isSupervisory(emp) ? ' ev-duty' : ''}">${escapeHTML(week.main)}</td>
                             <td class="ev-group">${week.isOut ? '–' : escapeHTML(personGroupName(emp, weekNum))}</td>
                             ${times.map(t => `<td class="ev-time">${escapeHTML(t)}</td>`).join('')}
                             <td class="ev-notes">${notes.map(escapeHTML).join('<span class="ev-dot"> • </span>')}</td>
@@ -12822,8 +12902,8 @@
                     </div>`;
             }).join('');
             const empty = document.getElementById('ev-empty');
-            empty.hidden = shown.length > 0 && weeks.length > 0;
-            empty.textContent = shown.length === 0 ? 'No one matches that name.' : 'There are no work days in these dates.';
+            showListEmpty(empty, weeks.length > 0 ? shown : []);
+            empty.textContent = weeks.length > 0 ? 'No one matches that name.' : 'There are no work days in these dates.';
         }
 
         // ---- The date range selector: one calendar, click the first day and then the last ----
@@ -13096,7 +13176,7 @@
                 if (!pos) return { text: '', cls: '' };
                 if (pos.startsWith('Out')) return { text: 'Out', cls: 'fw-out' };
                 if (pos.startsWith('Unassigned')) return { text: 'Unassigned', cls: 'fw-un' };
-                if (pos === SUPERVISORY_POSITION) return { text: 'Supervisory', cls: 'fw-un' };
+                if (pos === SUPERVISORY_POSITION) return { text: 'Supervisory', cls: '' };
                 const roleName = getPositionRole(pos);
                 const station = (pos.match(/Counter\s+(\d+)/i) || [])[1];
                 const desk = station ? unnumberedStation(parseInt(station)) : null;
@@ -13132,7 +13212,7 @@
             // A day the office is closed shows as Closed for everyone
             const cellAt = (emp, w, i) => {
                 if (isOfficeClosed(addDaysISO(viewWeekStart(), 7 * w + i))) return { text: 'Closed', cls: 'fw-closed' };
-                const cell = cellFor(grid[w][i] ? grid[w][i][emp.id] : '');
+                const cell = cellFor(grid[w][i] ? grid[w][i][emp.id] || (isSupervisory(emp) ? SUPERVISORY_POSITION : '') : '');
                 // A whole-day alt task shows its task in place of "Out"
                 const dayISO = addDaysISO(viewWeekStart(), 7 * w + i);
                 if (cell.text === 'Out' && absenceSpec(allDayAbsence(emp, dayISO)).type === 'callout') return { text: 'Called out', cls: 'fw-out' };
@@ -13149,12 +13229,13 @@
             };
 
             const query = document.getElementById('fw-search').value.trim().toLowerCase();
-            const shown = scheduledStaff().filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
+            // Supervisory people are listed too, but only on paper
+            const shown = employees.filter(emp => !query || formatDisplayName(emp.name).toLowerCase().includes(query));
 
             const tbody = document.getElementById('fw-tbody');
             tbody.innerHTML = '';
             shown.forEach((emp, idx) => {
-                const heading = titleHeadingRow(emp, shown[idx - 1], 1 + FOUR_WEEK_LABELS.length * DAYS_MAP.length);
+                const heading = printedHeadingRow(emp, shown[idx - 1], 1 + FOUR_WEEK_LABELS.length * DAYS_MAP.length, shown);
                 if (heading) tbody.insertAdjacentHTML('beforeend', heading);
                 let rowHTML = `<td class="fw-name"><strong>${escapeHTML(formatDisplayName(emp.name))}</strong></td>`;
                 FOUR_WEEK_LABELS.forEach((label, w) => {
@@ -13171,10 +13252,11 @@
                 });
                 const tr = document.createElement('tr');
                 tr.innerHTML = rowHTML;
+                if (isSupervisory(emp)) tr.className = 'print-only';
                 tbody.appendChild(tr);
             });
 
-            document.getElementById('fw-empty').hidden = shown.length > 0;
+            showListEmpty(document.getElementById('fw-empty'), shown);
         }
 
         function openFourWeekView() {
@@ -13297,8 +13379,8 @@
                     const count = empRows.filter(r => titleOf(employees.find(e => e.id === r.id)) === groupTitle).length;
                     tbody.insertAdjacentHTML('beforeend', `<tr class="title-group-row sched-group-toggle${groupCollapsed ? ' collapsed' : ''}" tabindex="0" role="button" aria-expanded="${!groupCollapsed}" title="${groupCollapsed ? 'Show' : 'Hide'} this group" onclick="toggleScheduleGroup(${escapeHTML(JSON.stringify(groupTitle))})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleScheduleGroup(${escapeHTML(JSON.stringify(groupTitle))}); }"><td colspan="12"><span class="sched-group-caret">${groupCollapsed ? '▸' : '▾'}</span><span class="title-group-label">${escapeHTML(scheduleGroupHeading(groupTitle))}</span> <span class="sched-group-count">${count}</span></td></tr>`);
                 }
-                if (groupCollapsed) return;
                 const tr = document.createElement('tr');
+                if (groupCollapsed) tr.className = 'print-only';
                 tr.innerHTML = `
                     <td><strong>${row.name}</strong>${row.nextUp ? ` <span class="next-up-icon" title="${row.nextTitle}">🔜</span>` : ''}</td>
                     <td style="white-space: nowrap; font-size: 0.85rem;">${stationText ? escapeHTML(stationText) : '<span style="color: var(--border);">-</span>'}</td>
