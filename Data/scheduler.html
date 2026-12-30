@@ -904,6 +904,9 @@
         .admin-context button:hover {
             background-color: var(--summary-hover);
         }
+        .menu-panel button#btn-clear-data { color: #dc2626 !important; }
+        .admin-login button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .clear-list { margin: 0; padding-left: 20px; font-size: 0.9rem; line-height: 1.5; }
         /* Over the welcome screen too */
         .modal-backdrop.admin-backdrop { z-index: 5000; }
         .admin-login input { width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 1rem; background: var(--input-bg, var(--bg)); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
@@ -3207,6 +3210,8 @@
                     <button id="btn-run-setup" title="Go through the setup steps again">🧙 Run Setup Wizard</button>
                     <button id="btn-theme-toggle" title="Switch between the light and dark themes">🌙 Dark Theme</button>
                     <button id="btn-test-mode" title="Load or remove the sample office" hidden>🧪 Test Mode</button>
+                    <div class="menu-divider admin-only"></div>
+                    <button id="btn-clear-data" class="admin-only" title="Erase the schedule and every record from this computer's copy of SWIFT Sync">🗑️ Clear All Data</button>
                 </div>
             </div>
         </div>
@@ -3239,7 +3244,7 @@
             <p style="font-size: 0.9rem; color: var(--text-muted);">Enter your ACID. It is recorded with each change you make to the schedule.</p>
             <form id="acid-form" autocomplete="off">
                 <label for="acid-input" style="display: block; font-weight: 600; margin-bottom: 4px;">ACID</label>
-                <input type="text" id="acid-input" maxlength="7" placeholder="JD01234" spellcheck="false" style="text-transform: uppercase; font-size: 1.1rem; letter-spacing: 0.08em;">
+                <input type="text" autocomplete="off" id="acid-input" maxlength="7" placeholder="JD01234" spellcheck="false" style="text-transform: uppercase; font-size: 1.1rem; letter-spacing: 0.08em;">
                 <div id="acid-error" class="acid-error" role="alert"></div>
                 <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px;">
                     <button type="button" id="acid-cancel" class="setup-secondary" hidden>Cancel</button>
@@ -3287,7 +3292,6 @@
         <div class="ev-header">
             <div>
                 <div class="ev-title">Work History</div>
-                <div class="ev-subtitle">Where a person worked on each day, and their time off, for any dates. Days are recorded as the schedule is advanced; time off booked ahead is shown too.</div>
             </div>
             <div class="ev-controls ev-no-print">
                 <button id="wh-print" hidden>Print</button>
@@ -3296,8 +3300,8 @@
         </div>
         <div class="wh-controls ev-no-print">
             <label>Employee <select id="wh-emp"></select></label>
-            <label>From <input type="date" id="wh-from"></label>
-            <label>To <input type="date" id="wh-to"></label>
+            <label>From <input type="date" autocomplete="off" id="wh-from"></label>
+            <label>To <input type="date" autocomplete="off" id="wh-to"></label>
             <span class="wh-quick">
                 <button type="button" class="setup-secondary" onclick="setWorkHistoryRange(7)">Last 7 days</button>
                 <button type="button" class="setup-secondary" onclick="setWorkHistoryRange(30)">Last 30 days</button>
@@ -3321,7 +3325,7 @@
                 <div id="ev-subtitle" class="ev-subtitle"></div>
             </div>
             <div class="ev-controls ev-no-print">
-                <input type="text" id="ev-search" placeholder="Search...">
+                <input type="text" autocomplete="off" id="ev-search" placeholder="Search...">
                 <span id="ev-range-wrap" class="range-wrap">
                     <button type="button" id="ev-range" class="range-button" title="Choose the dates to show" aria-haspopup="dialog" aria-expanded="false"></button>
                     <div id="ev-range-box" class="range-box" role="dialog" aria-label="Choose the dates to show" hidden></div>
@@ -3365,7 +3369,7 @@
 
             <div class="help-card settings-wide" data-scope="office" data-gtab="group">
                 <h2><span class="gt-name"></span>: assignments and quotas</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Add or remove this group's assignments and drag them into priority order: when staff are short, the ones at the top are filled first. Max Rotation and Break Rotation are in days; -1 means no limit. An assignment's name and options are shared by every group that has it.</small>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Add or remove this group's assignments and drag them into priority order: when staff are short, the ones at the top are filled first.<br>Max Rotation and Break Rotation are in days; -1 means no limit.</small>
                 <div id="settings-group-quotas"></div>
                 <div id="settings-secondary"></div>
             </div>
@@ -3399,7 +3403,7 @@
                         <strong>Fairness Assignment Limiter</strong> (days per 2 weeks, office default)
                         <small style="display: block; color: var(--text-muted); font-size: 0.8rem; font-weight: normal;">Most days one person can work any special assignment (everything except Typing) in 10 work days. 5 = no assignment two weeks in a row. -1 = no limit.</small>
                     </label>
-                    <input type="number" id="cfg-max-aux-week" value="5" min="-1" style="width: 80px;">
+                    <input type="number" autocomplete="off" id="cfg-max-aux-week" value="5" min="-1" style="width: 80px;">
                 </div>
             </div>
 
@@ -3416,7 +3420,7 @@
 
             <div class="help-card" data-scope="office">
                 <h2>Class C/M road test hours</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">When road tests take place on each day at this office. Appointments are only booked inside the time ranges you add. To leave a gap in the day, add two time ranges: for example 9:00 AM–3:00 PM and 5:00 PM–9:40 PM means no road tests from 3:00 to 5:00 PM. Leave a day blank if none are given.</small>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Use Add Time Range to add additional time slots to add breaks in your road test hours.</small>
                 <table class="settings-table">
                     <thead><tr><th>Day</th><th>Time range to schedule employees and estimate appointments</th></tr></thead>
                     <tbody id="settings-roadtest"></tbody>
@@ -3426,7 +3430,7 @@
 
             <div class="help-card" data-scope="office">
                 <h2>CDL road test hours</h2>
-                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">When CDL road tests take place on each day, if that differs from the other road tests. As with road test hours, nothing is booked between two time ranges. An appointment group uses these when its hours are set to CDL road test hours.</small>
+                <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Use Add Time Range to add additional time slots to add breaks in your road test hours.</small>
                 <table class="settings-table">
                     <thead><tr><th>Day</th><th>Time range to schedule employees and estimate appointments</th></tr></thead>
                     <tbody id="settings-cdltest"></tbody>
@@ -3461,9 +3465,9 @@
                 <h2>Schedule change log</h2>
                 <small style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.8rem;">Every change made to this office's schedule: when it was made (date and time), the ACID of who made it, whether admin mode was on, the day it is for, and what changed. It also lists everyone moved or swapped because of a change. Saved with the office, and nothing is dropped. The CSV has each part in its own column. Changes in Test Mode are not logged.</small>
                 <div class="wh-controls">
-                    <label>Changed from <input type="date" id="cl-from" onchange="renderChangeLog()"></label>
-                    <label>to <input type="date" id="cl-to" onchange="renderChangeLog()"></label>
-                    <label>Search <input type="text" id="cl-search" placeholder="Name, counter, setting…" oninput="renderChangeLog()"></label>
+                    <label>Changed from <input type="date" autocomplete="off" id="cl-from" onchange="renderChangeLog()"></label>
+                    <label>to <input type="date" autocomplete="off" id="cl-to" onchange="renderChangeLog()"></label>
+                    <label>Search <input type="text" autocomplete="off" id="cl-search" placeholder="Name, counter, setting…" oninput="renderChangeLog()"></label>
                     <button type="button" class="setup-secondary" onclick="document.getElementById('cl-from').value = ''; document.getElementById('cl-to').value = ''; document.getElementById('cl-search').value = ''; renderChangeLog();">Show all</button>
                     <button type="button" onclick="exportChangeLog()">Export CSV</button>
                     <span id="cl-count" class="ag-caption"></span>
@@ -3548,11 +3552,11 @@
             <div id="arg-heading" class="oc-heading" style="font-size: 1.1rem;">Add Schedule Group</div>
             <div class="form-group">
                 <label for="arg-name">Name</label>
-                <input type="text" id="arg-name" maxlength="30" placeholder="e.g. Group D">
+                <input type="text" autocomplete="off" id="arg-name" maxlength="30" placeholder="e.g. Group D">
             </div>
             <div class="form-group">
                 <label for="arg-short">Short name (used on the schedule)</label>
-                <input type="text" id="arg-short" maxlength="12" placeholder="e.g. D">
+                <input type="text" autocomplete="off" id="arg-short" maxlength="12" placeholder="e.g. D">
             </div>
             <small id="arg-note" class="ag-caption" style="display: block; margin-bottom: 8px;"></small>
             <div id="arg-error" class="swap-no-time" style="margin-bottom: 8px;"></div>
@@ -3571,7 +3575,7 @@
                 <div class="ev-title">Assignment Count</div>
             </div>
             <div class="ev-controls ev-no-print">
-                <input type="text" id="dc-search" placeholder="Find a name...">
+                <input type="text" autocomplete="off" id="dc-search" placeholder="Find a name...">
                 <button id="dc-export" style="background-color: #059669;">Export CSV</button>
                 <button id="dc-print" style="background-color: #059669;">Print</button>
                 <button id="dc-reset" class="btn-danger" style="padding: 8px 12px; font-size: 0.85rem;">Reset Counters</button>
@@ -3588,13 +3592,13 @@
             </select>
             <span id="dc-last-box" hidden>
                 <label for="dc-last">X =</label>
-                <input type="number" id="dc-last" value="10" min="1">
+                <input type="number" autocomplete="off" id="dc-last" value="10" min="1">
             </span>
             <span id="dc-range-box" hidden>
                 <label for="dc-from">From</label>
-                <input type="date" id="dc-from">
+                <input type="date" autocomplete="off" id="dc-from">
                 <label for="dc-to">to</label>
-                <input type="date" id="dc-to">
+                <input type="date" autocomplete="off" id="dc-to">
             </span>
         </div>
         <div id="dc-range-text" class="dc-range-text"></div>
@@ -3673,10 +3677,10 @@
                 <div id="fw-title" class="ev-title"></div>
             </div>
             <div class="ev-controls ev-no-print">
-                <input type="text" id="fw-search" placeholder="Find a name...">
+                <input type="text" autocomplete="off" id="fw-search" placeholder="Find a name...">
                 <span class="view-date-nav" title="The first week shown">
                     <button type="button" class="vw-prev" style="background-color: #64748b;" title="One week earlier">◀</button>
-                    <input type="date" class="vw-date" title="Show the weeks starting with the week of this date">
+                    <input type="date" autocomplete="off" class="vw-date" title="Show the weeks starting with the week of this date">
                     <button type="button" class="vw-next" style="background-color: #64748b;" title="One week later">▶</button>
                     <button type="button" class="vw-today" hidden title="Back to this week">This week</button>
                 </span>
@@ -3710,7 +3714,7 @@
             <div class="ev-controls ev-no-print">
                 <select id="hp-week" style="width: auto;" title="Select week view"></select>
                 <select id="hp-filter" style="width: auto;" title="Sort by assignment"></select>
-                <input type="text" id="hp-search" placeholder="Search...">
+                <input type="text" autocomplete="off" id="hp-search" placeholder="Search...">
                 <button id="hp-export" style="background-color: #059669;">Export CSV</button>
                 <button id="hp-print" style="background-color: #059669;">Print</button>
                 <button id="hp-close" style="background-color: #475569;">Office Schedule</button>
@@ -3807,7 +3811,7 @@
                 <div class="collapsible-content">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label for="import-names">Names List (one person per line: Last, First or Last, First, Role)</label>
-                        <textarea id="import-names" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie"></textarea>
+                        <textarea autocomplete="off" id="import-names" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie"></textarea>
                         <button id="btn-import-emp" style="margin-top: 6px; width: 100%;">Add to Roster</button>
                     </div>
                 </div>
@@ -3845,7 +3849,7 @@
                 <div class="collapsible-content">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label for="new-counter-num">Counter Numbers (one per line)</label>
-                        <textarea id="new-counter-num" placeholder="1&#10;2&#10;3"></textarea>
+                        <textarea autocomplete="off" id="new-counter-num" placeholder="1&#10;2&#10;3"></textarea>
                         <button id="btn-add-counter" style="margin-top: 6px; width: 100%;">Add Counters</button>
                         <button onclick="addUnnumberedInfoDesk()" style="margin-top: 6px; width: 100%; background-color: #64748b;" title="An information desk with no counter number, shown as Info Desk 1, 2 and so on">Add an Unnumbered Info Desk</button>
                     </div>
@@ -3855,7 +3859,6 @@
             <details open>
                 <summary id="summary-assignment-notes">Assignment Notes</summary>
                 <div class="collapsible-content">
-                    <div class="counter-seats-note" style="margin-bottom: 8px;">One card for each assignment other than Typing and Info Desk. Its notes go with whoever works that assignment: public notes are published on the schedules and exports, private notes show only on the Office Schedule.</div>
                     <div id="assignment-note-list"></div>
                 </div>
             </details>
@@ -3881,7 +3884,7 @@
                     <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">View date</span>
                     <span class="view-date-nav">
                         <button type="button" id="schedule-view-prev" style="background-color: #64748b;" title="The work day before">◀</button>
-                        <input type="date" id="schedule-view-date" title="Look at the schedule for any date: past days come from the record, later days are a forecast">
+                        <input type="date" autocomplete="off" id="schedule-view-date" title="Look at the schedule for any date: past days come from the record, later days are a forecast">
                         <button type="button" id="schedule-view-next" style="background-color: #64748b;" title="The next work day">▶</button>
                         <button type="button" id="schedule-view-today" hidden title="Back to the schedule you are working on">Back to the current schedule</button>
                     </span>
@@ -3894,7 +3897,7 @@
                         <option value="thu">Thursday</option>
                         <option value="fri">Friday</option>
                     </select>
-                    <input type="text" id="week-rotation-counter" value="Week Rotation Counter: 1" readonly style="flex: 1; padding: 8px 10px; font-size: 0.9rem; font-weight: 600; text-align: center; background: var(--input-bg); color: var(--text); border: 1px solid var(--border);">
+                    <input type="text" autocomplete="off" id="week-rotation-counter" value="Week Rotation Counter: 1" readonly style="flex: 1; padding: 8px 10px; font-size: 0.9rem; font-weight: 600; text-align: center; background: var(--input-bg); color: var(--text); border: 1px solid var(--border);">
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
                     <div style="display: flex; gap: 6px; align-items: center;">
@@ -4721,9 +4724,13 @@
             return a.localeCompare(b, undefined, { sensitivity: 'base' });
         }
 
+        // On while the Setup Wizard is making an office other than the one that is open, whose names are then not offered
+        let settingUpAnother = false;
+
         // Every title the office has: the standard ones and any on people or Shift Groups, in order
         function officeTitles(extra = []) {
             const titles = new Set(EMPLOYEE_TITLES);
+            if (settingUpAnother) return [...new Set([...titles].concat(extra.filter(Boolean)))].sort(compareTitles);
             employees.concat(inactiveEmployees).forEach(e => { if (titleOf(e)) titles.add(titleOf(e)); });
             rotationGroups.forEach(g => { if (g.title) titles.add(g.title); });
             scheduleGroups.forEach(s => titles.add(s.name));
@@ -5146,8 +5153,8 @@
                         <div class="toggle-group-row">
                             <span class="toggle-group-label">Name:</span>
                             <div class="toggle-group-items emp-name-edit">
-                                <input type="text" maxlength="40" placeholder="Last name" title="Last name" value="${escapeHTML(parseNameParts(emp.name).last)}" onchange="renameEmployee('${emp.id}', 'last', this.value)">
-                                <input type="text" maxlength="40" placeholder="First name" title="First name" value="${escapeHTML(parseNameParts(emp.name).first)}" onchange="renameEmployee('${emp.id}', 'first', this.value)">
+                                <input type="text" autocomplete="off" maxlength="40" placeholder="Last name" title="Last name" value="${escapeHTML(parseNameParts(emp.name).last)}" onchange="renameEmployee('${emp.id}', 'last', this.value)">
+                                <input type="text" autocomplete="off" maxlength="40" placeholder="First name" title="First name" value="${escapeHTML(parseNameParts(emp.name).first)}" onchange="renameEmployee('${emp.id}', 'first', this.value)">
                             </div>
                         </div>
 
@@ -5209,17 +5216,17 @@
                         <div class="form-group" style="display: flex; gap: 8px; align-items: center; justify-content: space-between;">
                             <div style="display: flex; gap: 8px; align-items: center; flex: 1;">
                                 <label style="margin-bottom: 0; white-space: nowrap; font-size: 0.8rem;">Fixed Station #:</label>
-                                <input type="number" placeholder="Optional" value="${emp.fixedCounter || ''}" min="1" onchange="updateFixedCounter('${emp.id}', this.value)" style="padding: 4px 8px;">
+                                <input type="number" autocomplete="off" placeholder="Optional" value="${emp.fixedCounter || ''}" min="1" onchange="updateFixedCounter('${emp.id}', this.value)" style="padding: 4px 8px;">
                             </div>
                         </div>
 
                         <div class="form-group" style="margin-bottom: 6px;">
                             <label style="font-size: 0.75rem; color: #0284c7;">Public Notes (Exported):</label>
-                            <input type="text" placeholder="Public schedule note..." value="${emp.publicNotes || ''}" onchange="updatePublicNotes('${emp.id}', this.value)">
+                            <input type="text" autocomplete="off" placeholder="Public schedule note..." value="${emp.publicNotes || ''}" onchange="updatePublicNotes('${emp.id}', this.value)">
                         </div>
                         <div class="form-group" style="margin-bottom: 0;">
                             <label style="font-size: 0.75rem; color: #b45309;">Private Notes (Internal only):</label>
-                            <input type="text" placeholder="Private internal note..." value="${emp.privateNotes || ''}" onchange="updatePrivateNotes('${emp.id}', this.value)">
+                            <input type="text" autocomplete="off" placeholder="Private internal note..." value="${emp.privateNotes || ''}" onchange="updatePrivateNotes('${emp.id}', this.value)">
                         </div>
 
                         ${(trackerHTML || (emp.secondaryRoles || []).length > 0) ? `<div class="rotation-tracker">${secondaryLabelsFor(emp.secondaryRoles).map(label => `<span class="stat-tag active-role" title="Secondary role this week">+ ${escapeHTML(label)} this week</span>`).join('')}${trackerHTML}</div>` : ''}
@@ -5555,11 +5562,11 @@
                     <div class="card-body">
                         <div class="form-group" style="margin-bottom: 6px;">
                             <label style="font-size: 0.75rem; color: #0284c7;">Public Notes (published with whoever works ${escapeHTML(role.label)}):</label>
-                            <input type="text" placeholder="Public assignment note..." value="${escapeHTML(role.publicNotes || '')}" onchange="updateAssignmentNote('${role.id}', 'publicNotes', this.value)">
+                            <input type="text" autocomplete="off" placeholder="Public assignment note..." value="${escapeHTML(role.publicNotes || '')}" onchange="updateAssignmentNote('${role.id}', 'publicNotes', this.value)">
                         </div>
                         <div class="form-group" style="margin-bottom: 4px;">
                             <label style="font-size: 0.75rem; color: #b45309;">Private Notes (Office Schedule only, never published):</label>
-                            <input type="text" placeholder="Private assignment note..." value="${escapeHTML(role.privateNotes || '')}" onchange="updateAssignmentNote('${role.id}', 'privateNotes', this.value)">
+                            <input type="text" autocomplete="off" placeholder="Private assignment note..." value="${escapeHTML(role.privateNotes || '')}" onchange="updateAssignmentNote('${role.id}', 'privateNotes', this.value)">
                         </div>
                     </div>
                 </details>`;
@@ -5699,15 +5706,15 @@
                     <div class="card-body">
                         <div class="counter-seats-group counter-name-edit">
                             <div class="counter-seats-title">Name:</div>
-                            <input type="text" maxlength="40" placeholder="${escapeHTML(cntr.label || `Counter ${cntr.number}`)}" title="The name shown on every schedule. Leave blank for the standard name." value="${escapeHTML(cntr.name || '')}" onchange="updateCounterName('${cntr.id}', this.value)">
+                            <input type="text" autocomplete="off" maxlength="40" placeholder="${escapeHTML(cntr.label || `Counter ${cntr.number}`)}" title="The name shown on every schedule. Leave blank for the standard name." value="${escapeHTML(cntr.name || '')}" onchange="updateCounterName('${cntr.id}', this.value)">
                         </div>
                         <div class="form-group" style="margin-bottom: 6px;">
                             <label style="font-size: 0.75rem; color: #0284c7;">Public Notes (published with whoever is at this counter):</label>
-                            <input type="text" placeholder="Public counter note..." value="${escapeHTML(cntr.publicNotes || '')}" onchange="updateCounterNote('${cntr.id}', 'publicNotes', this.value)">
+                            <input type="text" autocomplete="off" placeholder="Public counter note..." value="${escapeHTML(cntr.publicNotes || '')}" onchange="updateCounterNote('${cntr.id}', 'publicNotes', this.value)">
                         </div>
                         <div class="form-group" style="margin-bottom: 8px;">
                             <label style="font-size: 0.75rem; color: #b45309;">Private Notes (Office Schedule only, never published):</label>
-                            <input type="text" placeholder="Private counter note..." value="${escapeHTML(cntr.privateNotes || '')}" onchange="updateCounterNote('${cntr.id}', 'privateNotes', this.value)">
+                            <input type="text" autocomplete="off" placeholder="Private counter note..." value="${escapeHTML(cntr.privateNotes || '')}" onchange="updateCounterNote('${cntr.id}', 'privateNotes', this.value)">
                         </div>
                         <div class="counter-seats-group">
                             <label class="counter-priority-toggle"><input type="checkbox" ${cntr.priorityStaff ? 'checked' : ''} onchange="setCounterPriority('${cntr.id}', this.checked)"> <strong>Prioritize staffing</strong></label>
@@ -6437,7 +6444,8 @@
             logPeople = data.logPeople && typeof data.logPeople === 'object' ? data.logPeople : {};
             resetChangeBaseline();
 
-            const hasRoleList = Array.isArray(data.roles) && data.roles.length > 0;
+            // An empty list is an office with no assignments; only files from before the list have none at all
+            const hasRoleList = Array.isArray(data.roles);
 
             if (hasRoleList) {
                 roles = data.roles
@@ -8527,7 +8535,7 @@
                 <h1 id="cw-title">${cw.type === 'callout' ? 'Who called out?' : 'Who is this for?'}</h1>
                 <p class="setup-lead">Pick one person or several. <strong id="cw-selected-count">${cw.empIds.length}</strong> selected.</p>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                    <input type="text" id="cw-search" placeholder="Find a name…" value="${escapeHTML(cw.search)}" oninput="cw.search = this.value; cwRefreshWho()" style="flex: 1; min-width: 200px;">
+                    <input type="text" autocomplete="off" id="cw-search" placeholder="Find a name…" value="${escapeHTML(cw.search)}" oninput="cw.search = this.value; cwRefreshWho()" style="flex: 1; min-width: 200px;">
                     <button type="button" class="setup-secondary" onclick="cwSelectShown(true)">Select all shown</button>
                     <button type="button" class="setup-secondary" onclick="cwSelectShown(false)">Clear</button>
                 </div>
@@ -8547,7 +8555,7 @@
                 ${cw.type === 'alt' ? `
                     <div class="setup-field" style="margin-top: 18px;">
                         <label for="cw-task">What is the secondary assignment?</label>
-                        <input type="text" id="cw-task" maxlength="60" placeholder="e.g. Homebound, Hearing Officer, Meetings, etc." value="${escapeHTML(cw.task)}" oninput="cw.task = this.value">
+                        <input type="text" autocomplete="off" id="cw-task" maxlength="60" placeholder="e.g. Homebound, Hearing Officer, Meetings, etc." value="${escapeHTML(cw.task)}" oninput="cw.task = this.value">
                     </div>` : ''}`;
         }
 
@@ -8573,7 +8581,7 @@
                 ${cw.where === '__other' ? `
                     <div class="setup-field">
                         <label for="cw-where-other">Where?</label>
-                        <input type="text" id="cw-where-other" maxlength="60" placeholder="e.g. Conference room, Region office" value="${escapeHTML(cw.whereOther)}" oninput="cw.whereOther = this.value">
+                        <input type="text" autocomplete="off" id="cw-where-other" maxlength="60" placeholder="e.g. Conference room, Region office" value="${escapeHTML(cw.whereOther)}" oninput="cw.whereOther = this.value">
                     </div>` : ''}`;
         }
 
@@ -8627,10 +8635,10 @@
                         <button type="button" class="${cw.dateMode === 'repeat' ? 'chosen' : ''}" onclick="cwPick('dateMode', 'repeat')">Repeating</button>
                     </div>
                     <div class="cw-dates">
-                        <label>${cw.dateMode === 'one' ? 'Date' : (cw.dateMode === 'range' ? 'From' : 'Starting')} <input type="date" id="cw-from" value="${cw.from}" onchange="cwSetDate('from', this.value)"></label>
-                        ${cw.dateMode === 'range' ? `<label>To <input type="date" id="cw-to" value="${cw.to}" onchange="cwSetDate('to', this.value)"></label>` : ''}
+                        <label>${cw.dateMode === 'one' ? 'Date' : (cw.dateMode === 'range' ? 'From' : 'Starting')} <input type="date" autocomplete="off" id="cw-from" value="${cw.from}" onchange="cwSetDate('from', this.value)"></label>
+                        ${cw.dateMode === 'range' ? `<label>To <input type="date" autocomplete="off" id="cw-to" value="${cw.to}" onchange="cwSetDate('to', this.value)"></label>` : ''}
                         ${cw.dateMode === 'repeat' ? `<label>Repeats <select onchange="cw.repeat = this.value">${repeatOptions}</select></label>
-                            <label>Until <input type="date" value="${cw.until}" onchange="cw.until = this.value"> <span class="ag-caption">(blank: no end)</span></label>` : ''}
+                            <label>Until <input type="date" autocomplete="off" value="${cw.until}" onchange="cw.until = this.value"> <span class="ag-caption">(blank: no end)</span></label>` : ''}
                     </div>
                     ${cw.dateMode !== 'one' ? '<div class="ag-caption" style="margin-top: 6px;">Weekends are skipped.</div>' : ''}
                 </div>
@@ -8660,7 +8668,7 @@
                 <h1 id="cw-title">Why? Any notes?</h1>
                 <p class="setup-lead">${cw.mode === 'office' ? 'The reason shows on the schedules, for example Thanksgiving or Staff meeting.' : 'Optional. Notes show on the calendar, the schedule and the person\'s work history.'}</p>
                 <div class="setup-field" style="max-width: none;">
-                    <textarea id="cw-note" rows="4" maxlength="200" placeholder="${cw.mode === 'office' ? 'e.g. Thanksgiving' : 'e.g. Doctor appointment, Annual CDL refresher'}" oninput="cw.note = this.value" style="width: 100%;">${escapeHTML(cw.note)}</textarea>
+                    <textarea autocomplete="off" id="cw-note" rows="4" maxlength="200" placeholder="${cw.mode === 'office' ? 'e.g. Thanksgiving' : 'e.g. Doctor appointment, Annual CDL refresher'}" oninput="cw.note = this.value" style="width: 100%;">${escapeHTML(cw.note)}</textarea>
                 </div>`;
         }
 
@@ -9157,13 +9165,13 @@
             document.getElementById('settings-transactions').innerHTML = TRANSACTION_TYPES.map(type => `
                 <tr>
                     <td><strong>${type.label}</strong></td>
-                    <td><input type="number" min="0" placeholder="minutes" value="${transactionTimes[type.key]}" oninput="updateTransactionTime('${type.key}', this.value)" onchange="renderAppointmentGroups()"></td>
+                    <td><input type="number" autocomplete="off" min="0" placeholder="minutes" value="${transactionTimes[type.key]}" oninput="updateTransactionTime('${type.key}', this.value)" onchange="renderAppointmentGroups()"></td>
                 </tr>`).join('');
 
             document.getElementById('settings-appt-hours').innerHTML = hourBlockRows('office');
 
             document.getElementById('settings-break-minutes').innerHTML = `<tr>${['am', 'lunch', 'pm'].map(slot =>
-                `<td><input type="number" min="0" value="${breakMinutes[slot]}" onchange="updateBreakMinutes('${slot}', this.value)"></td>`).join('')}</tr>`;
+                `<td><input type="number" autocomplete="off" min="0" value="${breakMinutes[slot]}" onchange="updateBreakMinutes('${slot}', this.value)"></td>`).join('')}</tr>`;
 
             document.getElementById('cfg-appt-split').value = appointmentSplit;
             renderAppointmentGroups();
@@ -9188,8 +9196,8 @@
                     const now = employees.filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id).length;
                     return `
                     <tr>
-                        <td><input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Group name" onchange="updateRotationGroup('${g.id}', 'name', this.value)"></td>
-                        <td><input type="text" class="rg-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(g.short || '')}" placeholder="${escapeHTML(g.name)}" title="The name used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(g.name)}" onchange="updateRotationGroup('${g.id}', 'short', this.value)"></td>
+                        <td><input type="text" autocomplete="off" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Group name" onchange="updateRotationGroup('${g.id}', 'name', this.value)"></td>
+                        <td><input type="text" autocomplete="off" class="rg-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(g.short || '')}" placeholder="${escapeHTML(g.name)}" title="The name used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(g.name)}" onchange="updateRotationGroup('${g.id}', 'short', this.value)"></td>
                         <td>
                             <select aria-label="Rotating or static" onchange="updateRotationGroup('${g.id}', 'rotating', this.value === 'yes')">
                                 <option value="yes" ${g.rotating ? 'selected' : ''}>Rotating</option>
@@ -9211,8 +9219,8 @@
                         <div class="rg-label">Schedule Group</div>
                         <div class="rg-head">
                             ${section.title === '' ? '<strong>Everyone</strong>' : `
-                            <input type="text" maxlength="${TITLE_MAX}" value="${escapeHTML(section.title)}" aria-label="Schedule Group name" onchange="renameScheduleGroup(${arg}, this.value)">
-                            <input type="text" class="rg-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML((scheduleGroups.find(s => s.name === section.title) || {}).short || '')}" placeholder="Short name" title="The heading used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(section.title)}" onchange="setScheduleGroupShort(${arg}, this.value)">`}
+                            <input type="text" autocomplete="off" maxlength="${TITLE_MAX}" value="${escapeHTML(section.title)}" aria-label="Schedule Group name" onchange="renameScheduleGroup(${arg}, this.value)">
+                            <input type="text" autocomplete="off" class="rg-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML((scheduleGroups.find(s => s.name === section.title) || {}).short || '')}" placeholder="Short name" title="The heading used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(section.title)}" onchange="setScheduleGroupShort(${arg}, this.value)">`}
                             <span class="ag-caption">${people} ${people === 1 ? 'person' : 'people'}${section.title !== '' && groups.length === 0 ? ` · shares the Shift Groups for ${escapeHTML(titleGroupName(main))}` : ''}${sharing.length > 0 ? ` · Shift Groups shared with ${escapeHTML(sharing.map(titleGroupName).join(', '))}` : ''}</span>
                             ${groups.length > 1 ? `<button class="ag-link" title="Share the people who use these Shift Groups out evenly over them" onclick="spreadRotationGroup(${arg})">Spread people evenly</button>` : ''}
                             <button class="ag-link" onclick="openAddGroup('shift', ${arg})">+ Add Shift Group</button>
@@ -9372,7 +9380,7 @@
                         Days per 2 weeks for ${escapeHTML(g.name)}
                         <small style="display: block; color: var(--text-muted); font-size: 0.8rem;">Leave blank to use the office default (${office === -1 ? 'no limit' : office}). -1 means no limit.</small>
                     </label>
-                    <input type="number" id="gl-${g.id}" min="-1" style="width: 80px;" placeholder="${office}" value="${own ? g.maxAuxPerWeek : ''}" onchange="updateGroupLimiter('${g.id}', this.value)">
+                    <input type="number" autocomplete="off" id="gl-${g.id}" min="-1" style="width: 80px;" placeholder="${office}" value="${own ? g.maxAuxPerWeek : ''}" onchange="updateGroupLimiter('${g.id}', this.value)">
                 </div>
                 <p style="margin: 8px 0 0; font-size: 0.85rem;">${own ? `Using its own limit: <strong>${g.maxAuxPerWeek === -1 ? 'no limit' : g.maxAuxPerWeek}</strong>.` : 'Using the office default.'}</p>`;
         }
@@ -9405,7 +9413,7 @@
                 return `
                 <div class="${several ? 'rg-shift' : ''}">
                 ${several ? `<div class="rg-shift-head">
-                    <input type="text" maxlength="30" value="${escapeHTML((s === g ? g.shiftName : s.name) || '')}" placeholder="${escapeHTML(`Rotation ${shifts.indexOf(s) + 1}`)}" aria-label="Rotation Group name" onchange="updateGroupShift(${at}, 'name', this.value)">
+                    <input type="text" autocomplete="off" maxlength="30" value="${escapeHTML((s === g ? g.shiftName : s.name) || '')}" placeholder="${escapeHTML(`Rotation ${shifts.indexOf(s) + 1}`)}" aria-label="Rotation Group name" onchange="updateGroupShift(${at}, 'name', this.value)">
                     <span class="ag-caption" title="${escapeHTML(names.join('\n'))}">${names.length} ${names.length === 1 ? 'person' : 'people'} this week</span>
                     <button class="ag-link rg-remove" title="Remove this Rotation Group" aria-label="Remove ${escapeHTML(shiftLabel(g, s))}" onclick="removeGroupShift(${at})">Remove Rotation Group</button>
                 </div>` : ''}
@@ -9430,7 +9438,7 @@
                                         ? `<select aria-label="Day of the week" onchange="updateShiftOverride(${at}, '${o.id}', 'day', this.value)">
                                             ${DAYS_MAP.map(d => `<option value="${d.key}" ${o.day === d.key ? 'selected' : ''}>${d.full}</option>`).join('')}
                                         </select>`
-                                        : `<input type="date" value="${o.date}" aria-label="Date" onchange="updateShiftOverride(${at}, '${o.id}', 'date', this.value)">${o.date < scheduleDateOf(document.getElementById('schedule-day').value) ? '<span class="ag-caption">(past)</span>' : ''}`}
+                                        : `<input type="date" autocomplete="off" value="${o.date}" aria-label="Date" onchange="updateShiftOverride(${at}, '${o.id}', 'date', this.value)">${o.date < scheduleDateOf(document.getElementById('schedule-day').value) ? '<span class="ag-caption">(past)</span>' : ''}`}
                                     <label>Start <input type="time" value="${o.start}" onchange="updateShiftOverride(${at}, '${o.id}', 'start', this.value)"></label>
                                     ${['am', 'lunch', 'pm'].map(slot => `<label>${slotWords[slot]} <input type="time" value="${clockTo24(o[slot]) || ''}" onchange="updateShiftOverride(${at}, '${o.id}', '${slot}', this.value)"></label>`).join('')}
                                     <label>End <input type="time" value="${o.end}" onchange="updateShiftOverride(${at}, '${o.id}', 'end', this.value)"></label>
@@ -9460,7 +9468,7 @@
         function groupQuotasHTML(g) {
             const inGroup = scheduledStaff().filter(e => getEmployeeActiveGroup(e, currentWeekNum) === g.id);
             const primaries = groupPrimaries(g), secondaries = groupSecondaries(g);
-            const box = (ownerId, owner, field, min, label) => `<input type="number" min="${min}" value="${groupRuleOf(owner, g.id)[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${ownerId}', '${g.id}', '${field}', this.value)">`;
+            const box = (ownerId, owner, field, min, label) => `<input type="number" autocomplete="off" min="${min}" value="${groupRuleOf(owner, g.id)[field]}" aria-label="${escapeHTML(label)}" onchange="setGroupQuota('${ownerId}', '${g.id}', '${field}', this.value)">`;
             const boxes = role => `
                     <td>${box(role.id, role, 'req', 0, `${role.label} from ${g.name} per day`)}</td>
                     <td>${box(role.id, role, 'rot', -1, `${role.label} Max Rotation`)}</td>
@@ -9477,7 +9485,7 @@
             // A new one, or one another group already has
             const adder = (kind, list) => `
                 <div class="gq-add">
-                    <input type="text" id="gq-new-${kind}" maxlength="40" placeholder="New ${kind} assignment" aria-label="Name of a new ${kind} assignment for ${escapeHTML(g.name)}" onkeydown="if (event.key === 'Enter') createGroupAssignment('${g.id}', ${kind === 'secondary'})">
+                    <input type="text" autocomplete="off" id="gq-new-${kind}" maxlength="40" placeholder="New ${kind} assignment" aria-label="Name of a new ${kind} assignment for ${escapeHTML(g.name)}" onkeydown="if (event.key === 'Enter') createGroupAssignment('${g.id}', ${kind === 'secondary'})">
                     <button onclick="createGroupAssignment('${g.id}', ${kind === 'secondary'})">Add Assignment</button>
                 </div>
                 ${list.length === 0 ? '' : `
@@ -10334,6 +10342,79 @@
             };
         }
 
+        // ---- Clear All Data (admin only) ----
+        // Erases the office from this browser: the kept copy is deleted and the page starts again empty. Schedule files
+        // already saved, the storage folder choice, the theme and the admin password are left alone.
+        const OFFICE_STORAGE_KEYS = ['modular_scheduler_app_state', 'swift_saved_at', 'swift_saved_summary', 'swift_appointment_presets'];
+        const CLEARED_NOTE_KEY = 'swift_cleared';
+
+        function askClearAllData() {
+            if (!adminMode) return;
+            // The sample office has no copy of its own, so what is erased is the office kept in this browser
+            const open = !testModeActive && employees.length + inactiveEmployees.length > 0;
+            const kept = browserCopySummary();
+            const office = open ? { office: document.getElementById('office-select').value, count: employees.length + inactiveEmployees.length } : kept;
+            const what = office ? `${office.office}, ${office.count} employee${office.count === 1 ? '' : 's'}` : '';
+            const box = document.createElement('div');
+            box.className = 'modal-backdrop admin-backdrop';
+            box.innerHTML = `
+                <form class="modal-box admin-login" role="dialog" aria-modal="true" aria-labelledby="clear-title" autocomplete="off">
+                    <h3 id="clear-title" style="margin-top: 0;">Clear all data?</h3>
+                    <div>${what ? `This erases <strong>${escapeHTML(what)}</strong> from SWIFT Sync on this computer:` : 'This erases everything kept by SWIFT Sync on this computer:'}</div>
+                    <ul class="clear-list">
+                        <li>Employees, counters and assignments</li>
+                        <li>Schedules, time off and the office calendar</li>
+                        <li>Office, appointment and group settings</li>
+                        <li>Work history, assignment counts and the change log</li>
+                    </ul>
+                    <div>Schedule files you have already saved are not deleted. <strong>This cannot be undone.</strong></div>
+                    ${testModeActive ? '<div>The sample office will close too.</div>' : ''}
+                    ${open ? '<button type="button" class="setup-secondary" data-save>💾 Save a copy first</button>' : ''}
+                    <label for="clear-word">Type CLEAR to confirm</label>
+                    <input type="text" id="clear-word" spellcheck="false" autocomplete="off">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px;">
+                        <button type="button" class="setup-secondary" data-cancel>Cancel</button>
+                        <button type="submit" class="btn-danger" disabled>Clear All Data</button>
+                    </div>
+                </form>`;
+            document.body.appendChild(box);
+            const word = box.querySelector('#clear-word');
+            const confirmed = () => word.value.trim().toUpperCase() === 'CLEAR';
+            word.focus();
+            word.addEventListener('input', () => { box.querySelector('[type=submit]').disabled = !confirmed(); });
+            box.addEventListener('keydown', e => { if (e.key === 'Escape') box.remove(); });
+            box.querySelector('[data-cancel]').onclick = () => box.remove();
+            const save = box.querySelector('[data-save]');
+            if (save) save.onclick = async () => {
+                save.disabled = true;
+                try { await saveAppState(); } finally { save.disabled = false; }
+            };
+            box.querySelector('form').onsubmit = e => {
+                e.preventDefault();
+                if (!confirmed() || (save && save.disabled)) return;
+                clearAllData(what);
+            };
+        }
+
+        // what: the office erased, for the new log's first entry
+        function clearAllData(what) {
+            if (!adminMode) return;
+            OFFICE_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+            sessionStorage.setItem(CLEARED_NOTE_KEY, what || 'nothing was set up');
+            location.reload();
+        }
+
+        // After the page has started again: the new log opens with who cleared the old one
+        function noteDataCleared() {
+            const what = sessionStorage.getItem(CLEARED_NOTE_KEY);
+            if (what === null) return;
+            sessionStorage.removeItem(CLEARED_NOTE_KEY);
+            logChange(`Cleared all data (${what})`, undefined, { type: 'session', action: 'removed', detail: { cleared: what } });
+            showToast('All data cleared');
+        }
+
+        document.getElementById('btn-clear-data').addEventListener('click', askClearAllData);
+
         // Alt + right-click on Settings: enter or leave admin mode. Alt + Ctrl + right-click: reset the admin password.
         const adminMenu = document.getElementById('admin-context');
         let adminMenuAction = 'admin';
@@ -10916,7 +10997,7 @@
 
             const weightCell = (node, show) => !show ? '<span></span>' : `
                 <span class="ag-weight">
-                    <input type="number" min="0" max="100" value="${node.weight}" title="Weight within its group" onchange="updateAppointmentNode('${node.id}', 'weight', this.value)">
+                    <input type="number" autocomplete="off" min="0" max="100" value="${node.weight}" title="Weight within its group" onchange="updateAppointmentNode('${node.id}', 'weight', this.value)">
                     <span class="ag-caption">%</span>
                     <span class="ag-bar"><i id="ag-bar-${node.id}" style="width: ${node.weight}%;"></i></span>
                 </span>`;
@@ -10936,7 +11017,7 @@
                             <span class="ag-type-name">${escapeHTML(appointmentNodeLabel(node))}</span>
                             <span class="ag-type-meta">
                                 <span class="ag-caption">${each > 0 ? `${each} min each` : 'no time set'}</span>
-                                <label class="ag-noshow" title="Share of these appointments expected not to come. Extra are published to make up for them.">No-show <input type="number" min="0" max="${MAX_NO_SHOW}" value="${clampNoShow(node.noShow)}" onchange="updateAppointmentNode('${node.id}', 'noShow', this.value)"> %</label>
+                                <label class="ag-noshow" title="Share of these appointments expected not to come. Extra are published to make up for them.">No-show <input type="number" autocomplete="off" min="0" max="${MAX_NO_SHOW}" value="${clampNoShow(node.noShow)}" onchange="updateAppointmentNode('${node.id}', 'noShow', this.value)"> %</label>
                             </span>
                             ${weightCell(node, true)}
                             ${actions(node, index, count)}
@@ -10955,7 +11036,7 @@
                     <div class="ag-node ag-level-${depth}">
                         <div class="ag-line ag-group-line">
                             <button class="ag-icon" title="${folded ? 'Unfold' : 'Fold'} this group" onclick="toggleAppointmentFold('${node.id}')">${folded ? '▸' : '▾'}</button>
-                            <input type="text" class="ag-name" maxlength="40" value="${escapeHTML(node.name)}" title="Group name (click to rename)" onchange="updateAppointmentNode('${node.id}', 'name', this.value)">
+                            <input type="text" autocomplete="off" class="ag-name" maxlength="40" value="${escapeHTML(node.name)}" title="Group name (click to rename)" onchange="updateAppointmentNode('${node.id}', 'name', this.value)">
                             <button class="ag-staff-btn${staffOpen ? ' open' : ''}" title="Choose the assignments that staff this group" onclick="toggleAppointmentStaff('${node.id}')"><span class="ag-caption">Staffed by</span> ${escapeHTML(staffText)}</button>
                             ${weightCell(node, depth > 1)}
                             ${actions(node, index, count)}
@@ -11086,8 +11167,7 @@
         // ---- Presets: named copies of the groups, weights, no-show rates, the split and the groups' own curves ----
         // They belong to the office: saved and exported with it, so whoever opens its file has them too, and replaced
         // when another office is opened. The curve for everything is left out: it is not part of a set of groups.
-        // Older versions kept presets in the browser under PRESETS_STORAGE_KEY; they are moved into the office once.
-        const PRESETS_STORAGE_KEY = 'swift_appointment_presets';
+        // Older versions kept presets in the browser for every office to share. Those are not used: nothing says whose they are.
 
         function cleanAppointmentPresets(list) {
             return (Array.isArray(list) ? list : []).filter(p => p && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.groups)).map(p => ({
@@ -11100,18 +11180,6 @@
         }
 
         let appointmentPresets = [];
-
-        // Presets kept in the browser by an older version join the office that is open when the app starts, then the
-        // browser's copy is removed, so they are not carried into other offices
-        function adoptBrowserPresets() {
-            let kept = [];
-            try { kept = cleanAppointmentPresets(JSON.parse(localStorage.getItem(PRESETS_STORAGE_KEY) || '[]')); } catch (e) { kept = []; }
-            kept.forEach(preset => {
-                if (!appointmentPresets.some(p => p.name.toLowerCase() === preset.name.toLowerCase())) appointmentPresets.push(preset);
-            });
-            try { localStorage.removeItem(PRESETS_STORAGE_KEY); } catch (e) { /* storage blocked */ }
-            if (kept.length > 0) saveToBrowser();
-        }
 
         function renderAppointmentPresets() {
             const select = document.getElementById('appt-preset-select');
@@ -14386,7 +14454,7 @@
         // PARSE & APPLY JSON STATE HELPER
         // Puts every office setting back to how a new office starts, so a file that is opened never inherits anything
         // from the office that was open before (or from what the browser kept): whatever the file does not hold
-        // starts blank instead. Appointment presets are a shared library and are not touched.
+        // starts blank instead.
         function resetOfficeState() {
             if (testModeActive) document.getElementById('btn-test-mode').click();
             employees = [];
@@ -14415,7 +14483,31 @@
             changeLog = [];
             dutyArchive = {};
             logPeople = {};
+            currentWeekNum = 1;
+            currentWeekStart = weekStartOf(new Date());
+            planWeekStart = currentWeekStart;
+            updateWeekCounterDisplay();
+            selectOffice(DEFAULT_OFFICE.office);
+            resetPageChoices();
             resetChangeBaseline();
+        }
+
+        // What was typed, picked or folded on the pages belongs to the office that was open
+        function resetPageChoices() {
+            ['ev-search', 'cl-search', 'cl-from', 'cl-to', 'dc-search', 'dc-from', 'dc-to', 'fw-search', 'hp-search', 'import-names', 'new-counter-num',
+                'arg-name', 'arg-short', 'wh-from', 'wh-to'].forEach(id => document.getElementById(id).value = '');
+            ['wh-emp', 'hp-filter', 'hp-week', 'ap-week', 'ap-taper-target', 'appt-preset-select'].forEach(id => document.getElementById(id).innerHTML = '');
+            [coverageHidden, appointmentFolded, appointmentStaffOpen].forEach(set => set.clear());
+            settingsGroupTab = 'office';
+            officeCalendar = { month: null, selected: null };
+            calendarMonth = null;
+            appointmentDayChoice = '';
+            taperScope = 'all';
+            hourlyDay = null;
+            evRange = { from: '', to: '', week: '' };
+            viewWeekOffset = 0;
+            scheduleViewDate = '';
+            longForecast = null;
         }
 
         function parseAndApplyJSONState(jsonText) {
@@ -14495,6 +14587,8 @@
                 resetChangeBaseline();
                 // The browser copy is replaced by the file, so nothing from an earlier office is mixed in later
                 saveToBrowser();
+                // Home, so no page is left showing the office that was open before
+                openHome();
                 alert('Schedule state successfully loaded!');
                 return true;
             } catch (err) {
@@ -14959,6 +15053,21 @@
         // The Shift Groups the wizard starts with. A new office gets one, All LPS, as a starting point to change later;
         // an office that already set up its own keeps them. officeHours: its start and end follow the Hours step until
         // someone changes them.
+        function setupFirstGroup(section) {
+            return { ...defaultRotationGroups()[0], section: section, name: 'All LPS', short: 'Employees', officeHours: true };
+        }
+
+        // Is an office open (or behind the sample one), and is the wizard making a different one?
+        function setupIsAnotherOffice(office) {
+            const saved = testModeActive && testModeSavedTimes ? JSON.parse(testModeSavedTimes) : null;
+            const assignments = testModeActive && testModeSavedRoles ? JSON.parse(testModeSavedRoles) : roles;
+            const people = testModeActive ? (testModeSavedInactive || []) : employees.concat(inactiveEmployees);
+            const groups = saved ? saved.scheduleGroups : scheduleGroups;
+            const days = testModeActive ? (testModeSavedLog || {}) : dutyLog;
+            const open = assignments.length + people.length + groups.length + Object.keys(days).length + (testModeActive ? 0 : counterStations.length) > 0;
+            return open && office !== document.getElementById('office-select').value;
+        }
+
         function setupStartingGroups(sections) {
             const own = rotationGroups.filter(g => g.title === '');
             const unnamed = (sections.find(s => !s.name) || {}).id;
@@ -14966,7 +15075,7 @@
             if (!unnamed) return JSON.parse(JSON.stringify(others));
             const plain = list => JSON.stringify(list.map(g => [g.name, g.short || '', g.rotating, g.start || '', g.am, g.lunch, g.pm, g.end || '', (g.moreShifts || []).length, (g.overrides || []).length]));
             const first = !testModeActive && plain(own) !== plain(defaultRotationGroups()) ? own.map(g => ({ ...g, section: unnamed }))
-                : [{ ...defaultRotationGroups()[0], section: unnamed, name: 'All LPS', short: 'Employees', officeHours: true }];
+                : [setupFirstGroup(unnamed)];
             return JSON.parse(JSON.stringify(first.concat(others)));
         }
 
@@ -15001,9 +15110,14 @@
         }
 
         // Secondary roles are left out: a new office has none until it makes one in Settings
-        function newSetupDraft() {
-            const current = (testModeActive && testModeSavedRoles ? JSON.parse(testModeSavedRoles) : roles).filter(r => !r.secondary);
-            const sections = setupStartingSections();
+        // another: the office being set up is not the one that is open, so nothing of the open one is used
+        function newSetupDraft(another = false) {
+            settingUpAnother = another || testModeActive;
+            const saved = testModeActive && testModeSavedTimes ? JSON.parse(testModeSavedTimes) : null;
+            const blank = { roadTestHours: {}, cdlTestHours: {}, appointmentHours: {} };
+            const hours = another ? blank : (saved || { roadTestHours: roadTestHours, cdlTestHours: cdlTestHours, appointmentHours: appointmentHours });
+            const current = (another ? [] : (testModeActive && testModeSavedRoles ? JSON.parse(testModeSavedRoles) : roles)).filter(r => !r.secondary);
+            const sections = another ? [{ id: setupNewGroupId(), name: '', short: '' }] : setupStartingSections();
             // hasInfo, infoNumbered and infoFirst start unanswered (null)
             return {
                 office: document.getElementById('office-select').value, count: 10, people: [], roles: JSON.parse(JSON.stringify(current)),
@@ -15011,11 +15125,12 @@
                 counterCount: 10, counterStart: 1, counterStartSet: false, counters: [],
                 // Office hours start as the office's appointment hours, or 8:00 AM to 5:00 PM for a new office.
                 // Road tests start answered "Yes" if the office already has road test hours, else unanswered.
-                hours: setupHoursFrom(appointmentHours, true),
-                roadC: setupHasHours(roadTestHours) ? true : null, roadCHours: setupBlocksFrom(roadTestHours),
-                cdl: setupHasHours(cdlTestHours) ? true : null, cdlHours: setupBlocksFrom(cdlTestHours),
+                hours: setupHoursFrom(hours.appointmentHours, true),
+                roadC: setupHasHours(hours.roadTestHours) ? true : null, roadCHours: setupBlocksFrom(hours.roadTestHours),
+                cdl: setupHasHours(hours.cdlTestHours) ? true : null, cdlHours: setupBlocksFrom(hours.cdlTestHours),
                 // fromSample: started from the sample office, so the real office's own Schedule Groups are not shown
-                sections: sections, groups: setupStartingGroups(sections), fromSample: testModeActive,
+                sections: sections, groups: another ? [setupFirstGroup(sections[0].id)] : setupStartingGroups(sections), fromSample: testModeActive && !another,
+                another: another,
                 roleOrder: current.map(r => r.id)
             };
         }
@@ -15084,6 +15199,7 @@
 
         function showSetupOverlay(show) {
             document.getElementById('setup-overlay').hidden = !show;
+            if (!show) settingUpAnother = false;
         }
 
         // Makes what is on screen match the new HTML by changing only the parts that differ. The boxes and buttons stay
@@ -15514,8 +15630,8 @@
             const time = (i, g, field) => `<td><input type="time" value="${['am', 'lunch', 'pm'].includes(field) ? clockTo24(g[field]) : (g[field] || '')}" aria-label="${escapeHTML(g.name)} ${field}" onchange="setupShiftField(${i}, '${field}', this.value)"></td>`;
             const row = (g, i) => `
                 <tr>
-                    <td><input type="text" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Shift Group name" onchange="setupShiftField(${i}, 'name', this.value)"></td>
-                    <td><input type="text" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(g.short || '')}" placeholder="${escapeHTML(g.name)}" title="The name used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(g.name)}" onchange="setupShiftField(${i}, 'short', this.value)"></td>
+                    <td><input type="text" autocomplete="off" maxlength="30" value="${escapeHTML(g.name)}" aria-label="Shift Group name" onchange="setupShiftField(${i}, 'name', this.value)"></td>
+                    <td><input type="text" autocomplete="off" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(g.short || '')}" placeholder="${escapeHTML(g.name)}" title="The name used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(g.name)}" onchange="setupShiftField(${i}, 'short', this.value)"></td>
                     <td>
                         <select aria-label="${escapeHTML(g.name)} type" onchange="setupShiftField(${i}, 'rotating', this.value)">
                             <option value="yes" ${g.rotating ? 'selected' : ''}>Rotating</option>
@@ -15541,8 +15657,8 @@
                 </div>`;
             };
             const sections = setupDraft.sections.map(s => sectionHTML(s, `
-                    <input type="text" id="setup-section-name-${s.id}" maxlength="${TITLE_MAX}" value="${escapeHTML(s.name)}" placeholder="Schedule Group name, e.g. LPS" aria-label="Schedule Group name" onchange="setupSectionField('${s.id}', 'name', this.value)">
-                    <input type="text" class="setup-section-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(s.short)}" placeholder="Short name" title="The heading used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(s.name || 'this Schedule Group')}" onchange="setupSectionField('${s.id}', 'short', this.value)">
+                    <input type="text" autocomplete="off" id="setup-section-name-${s.id}" maxlength="${TITLE_MAX}" value="${escapeHTML(s.name)}" placeholder="Schedule Group name, e.g. LPS" aria-label="Schedule Group name" onchange="setupSectionField('${s.id}', 'name', this.value)">
+                    <input type="text" autocomplete="off" class="setup-section-short" maxlength="${GROUP_SHORT_MAX}" value="${escapeHTML(s.short)}" placeholder="Short name" title="The heading used on the schedule. Blank uses the full name." aria-label="Short name for ${escapeHTML(s.name || 'this Schedule Group')}" onchange="setupSectionField('${s.id}', 'short', this.value)">
                     <span class="ag-caption">Schedule Group</span>
                     <button type="button" class="ag-link rg-remove" aria-label="Remove ${escapeHTML(s.name || 'this Schedule Group')}" onclick="setupRemoveSection('${s.id}')">Remove</button>`)).join('');
             return `
@@ -15565,7 +15681,7 @@
             return `
                 <div class="setup-stepper">
                     <button type="button" class="setup-secondary" title="Decrease" onclick="setupBump('${field}', -1, ${min}, ${max})">−</button>
-                    <input type="number" id="${id}" min="${min}" max="${max}" value="${value}" onchange="setupSetNumber('${field}', this.value, ${min}, ${max})">
+                    <input type="number" autocomplete="off" id="${id}" min="${min}" max="${max}" value="${value}" onchange="setupSetNumber('${field}', this.value, ${min}, ${max})">
                     <button type="button" class="setup-secondary" title="Increase" onclick="setupBump('${field}', 1, ${min}, ${max})">+</button>
                 </div>`;
         }
@@ -15623,7 +15739,7 @@
                 <details style="margin-bottom: 12px;">
                     <summary style="cursor: pointer; font-weight: 600;">📋 Have a list already? Paste it here</summary>
                     <div style="margin-top: 8px;">
-                        <textarea id="setup-paste" rows="5" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie, LPS I" style="width: 100%;"></textarea>
+                        <textarea autocomplete="off" id="setup-paste" rows="5" placeholder="Smith, Alice, LPS II&#10;Jones, Bob, Supervisor, Supervisory&#10;Brown, Charlie, LPS I" style="width: 100%;"></textarea>
                         <button type="button" style="margin-top: 6px;" onclick="setupPasteNames()">Submit</button>
                         <span class="ag-caption">One person per line, written Last, First, Role. The role is their Schedule Group and can be anything, such as LPS II or Supervisor; leave it off to use ${escapeHTML(setupDefaultTitle())}. Add <strong>, Supervisory</strong> at the end to switch on Supervisory, for example <em>Jones, Bob, Supervisor, Supervisory</em>. The number of people is updated to match.</span>
                     </div>
@@ -15635,9 +15751,9 @@
                             ${setupDraft.people.map((p, i) => `
                                 <tr>
                                     <td>${i + 1}</td>
-                                    <td><input type="text" value="${escapeHTML(p.last)}" placeholder="Last name" onchange="setupDraft.people[${i}].last = this.value.trim()"></td>
-                                    <td><input type="text" value="${escapeHTML(p.first)}" placeholder="First name" onchange="setupDraft.people[${i}].first = this.value.trim()"></td>
-                                    <td><input type="text" maxlength="30" list="title-suggestions" value="${escapeHTML(p.title || '')}" placeholder="Schedule Group" aria-label="Schedule Group" onfocus="setupTitleFocus(this)" onblur="setupTitleBlur(this, ${i})" onchange="setupSetTitle(this, ${i})"></td>
+                                    <td><input type="text" autocomplete="off" value="${escapeHTML(p.last)}" placeholder="Last name" onchange="setupDraft.people[${i}].last = this.value.trim()"></td>
+                                    <td><input type="text" autocomplete="off" value="${escapeHTML(p.first)}" placeholder="First name" onchange="setupDraft.people[${i}].first = this.value.trim()"></td>
+                                    <td><input type="text" autocomplete="off" maxlength="30" list="title-suggestions" value="${escapeHTML(p.title || '')}" placeholder="Schedule Group" aria-label="Schedule Group" onfocus="setupTitleFocus(this)" onblur="setupTitleBlur(this, ${i})" onchange="setupSetTitle(this, ${i})"></td>
                                     <td>
                                         <label class="switch" title="Supervisory: on the schedule only for breaks and lunch, given no assignment">
                                             <input type="checkbox" ${p.supervisory ? 'checked' : ''} aria-label="${escapeHTML(p.first || p.last || 'Person ' + (i + 1))} is supervisory" onchange="setupDraft.people[${i}].supervisory = this.checked; this.closest('label').querySelector('.switch-text').textContent = this.checked ? 'Yes' : 'No'">
@@ -15689,7 +15805,7 @@
                             ${list.map(r => `
                                 <tr data-drag-id="${r.id}">
                                     <td>${dragHandleHTML(r.label)}</td>
-                                    <td><input type="text" value="${escapeHTML(r.name)}" maxlength="40" aria-label="Assignment name" onchange="setupRenameRole('${r.id}', this.value)"></td>
+                                    <td><input type="text" autocomplete="off" value="${escapeHTML(r.name)}" maxlength="40" aria-label="Assignment name" onchange="setupRenameRole('${r.id}', this.value)"></td>
                                     <td>${stationTypeSelectHTML(r, `setupSetStationType('${r.id}', this.value)`)}</td>
                                     <td><button type="button" class="role-btn btn-danger" title="Remove ${escapeHTML(r.label)}" onclick="setupRemoveRole('${r.id}')">✕</button></td>
                                 </tr>`).join('')}
@@ -15702,7 +15818,7 @@
                     </table>
                 </div>
                 <div class="setup-add-role">
-                    <input type="text" id="setup-new-role" placeholder="New assignment, for example Info Desk or Class C/M" maxlength="40" onkeydown="if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); setupAddRole(); }">
+                    <input type="text" autocomplete="off" id="setup-new-role" placeholder="New assignment, for example Info Desk or Class C/M" maxlength="40" onkeydown="if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); setupAddRole(); }">
                     <button type="button" onclick="setupAddRole()">＋ Add assignment</button>
                 </div>
                 ${list.length === 0 ? '<div class="setup-hint" style="margin-top: 12px;">No assignments yet. You can carry on with Typing only and add assignments later in Settings.</div>' : ''}`;
@@ -15822,7 +15938,7 @@
                     ${d.infoFirst === false ? `
                         <div class="setup-field" style="margin-top: 10px;">
                             <label for="setup-info-start">The info desk${d.infoCount > 1 ? 's start' : ' is'} at #</label>
-                            <input type="number" id="setup-info-start" min="1" value="${d.infoStart}" onchange="setupSetNumber('infoStart', this.value, 1, 9999)" style="max-width: 140px;">
+                            <input type="number" autocomplete="off" id="setup-info-start" min="1" value="${d.infoStart}" onchange="setupSetNumber('infoStart', this.value, 1, 9999)" style="max-width: 140px;">
                         </div>` : ''}
                 </div>`);
 
@@ -15834,7 +15950,7 @@
                     ${stepperHTML('setup-counter-count', d.counterCount, 'counterCount', 1, 500)}
                     <div class="setup-field" style="margin-top: 10px;">
                         <label for="setup-counter-start">Not including information, what is your first numbered counter on the floor?</label>
-                        <input type="number" id="setup-counter-start" min="1" value="${d.counterStart}" onchange="setupDraft.counterStartSet = true; setupSetNumber('counterStart', this.value, 1, 9999)" style="max-width: 140px;">
+                        <input type="number" autocomplete="off" id="setup-counter-start" min="1" value="${d.counterStart}" onchange="setupDraft.counterStartSet = true; setupSetNumber('counterStart', this.value, 1, 9999)" style="max-width: 140px;">
                     </div>
                 </div>
                 <div class="setup-hint">
@@ -15868,9 +15984,9 @@
                     ⚡ Quick fill:
                     <select id="setup-fill-prop" data-keep style="width: auto;">${options}</select>
                     for counters
-                    <input type="number" id="setup-fill-from" data-keep value="${first}" min="${first}" max="${last}" style="width: 80px;">
+                    <input type="number" autocomplete="off" id="setup-fill-from" data-keep value="${first}" min="${first}" max="${last}" style="width: 80px;">
                     to
-                    <input type="number" id="setup-fill-to" data-keep value="${last}" min="${first}" max="${last}" style="width: 80px;">
+                    <input type="number" autocomplete="off" id="setup-fill-to" data-keep value="${last}" min="${first}" max="${last}" style="width: 80px;">
                     <button type="button" onclick="setupQuickFill(true)">Select</button>
                     <button type="button" class="setup-secondary" style="padding: 6px 12px;" onclick="setupQuickFill(false)">Deselect</button>
                 </div>
@@ -15903,7 +16019,10 @@
                     <div><strong>${setupPrimaryRoles().length}</strong>${setupPrimaryRoles().length === 1 ? 'assignment' : 'assignments'} besides Typing</div>
                     <div><strong>${d.counters.length}</strong>counters</div>
                 </div>
-                ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">This replaces the roster, counters, office hours, road test hours, Schedule Groups and Shift Groups you have now. Your appointment settings stay as they are.</div>` : ''}`;
+                ${replacing ? `<div class="setup-hint" style="border-left-color: #d97706;">${d.another
+                    ? `This closes <strong>${escapeHTML(document.getElementById('office-select').value)}</strong> and starts <strong>${escapeHTML(d.office)}</strong> as a new office. Nothing is carried over.`
+                    : 'This replaces the roster, counters, office hours, road test hours, Schedule Groups and Shift Groups you have now. Your appointment settings stay as they are.'}
+                    <div style="margin-top: 8px;"><button type="button" class="setup-secondary" onclick="saveAppState()">💾 Save a copy of ${escapeHTML(document.getElementById('office-select').value)} first</button></div></div>` : ''}`;
         }
 
         // ---- Changes made on the steps ----
@@ -16028,6 +16147,12 @@
             setupError = setupValidate();
             if (setupError) { renderSetup(); return; }
             if (setupStep === SETUP_STEPS.length) { finishSetup(); return; }
+            // Picking another office than the one that is open starts the steps again with nothing filled in
+            if (SETUP_STEPS[setupStep].key === 'office') {
+                const office = setupDraft.office;
+                const another = setupIsAnotherOffice(office);
+                if (another !== setupDraft.another) setupDraft = { ...newSetupDraft(another), office: office };
+            }
             setupStep++;
             renderSetup();
         });
@@ -16070,7 +16195,6 @@
                 renderSetup();
                 return;
             }
-            adoptBrowserPresets();
             logChange('Opened the copy kept in this browser', undefined, { type: 'session' });
             resetChangeBaseline();
             showSetupOverlay(false);
@@ -16097,6 +16221,8 @@
             if (testModeActive) document.getElementById('btn-test-mode').click();
             checkForChanges();
             setTimeout(() => { logChange('Setup Wizard finished', undefined, { type: 'settings' }); resetChangeBaseline(); }, 0);
+            // Another office starts from nothing: no settings, records or log of the one that was open
+            if (d.another) resetOfficeState(); else resetPageChoices();
 
             selectOffice(d.office);
 
@@ -16277,6 +16403,7 @@
         // The app opens on Home, behind the welcome screen
         openHome();
         showWelcome();
+        noteDataCleared();
     </script>
 </body>
 </html>

@@ -56,7 +56,7 @@ Dates are `YYYY-MM-DD`. Times are 24-hour `HH:MM`, except break and lunch times 
 | `counter`, `group-setup` | Counters; Schedule Groups, Shift Groups, Rotation Groups and priority order | In `what` only |
 | `calendar` | Office closed, half days, blocked hours | `entries` |
 | `schedule` | Day advanced or gone back, records reset | |
-| `session` | File opened, user changed, admin sign-in and exit | |
+| `session` | File opened, user changed, admin sign-in and exit, all data cleared | `cleared` (the office and number of employees erased), only when all data was cleared. It is the first entry of the new log; the old log is erased. |
 
 Repeating bookings have one entry for each day, plus one with `first`, `repeat` and `until`.
 
