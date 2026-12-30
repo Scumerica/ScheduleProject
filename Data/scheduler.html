@@ -15469,14 +15469,15 @@
             // Info desks that come first at #1 push the other counters along, unless a start was typed in
             if (!d.counterStartSet) d.counterStart = (d.hasInfo && d.infoNumbered && d.infoFirst) ? d.infoCount + 1 : 1;
 
-            // Each counter is matched to its earlier selections by a key: its number, or "info-N" for an unnumbered desk
-            const existing = key => d.counters.find(c => c.key === key);
+            // Each counter is matched to its earlier selections by a key: its number, or "info-N" for an unnumbered desk.
+            // One that has turned from a typing counter into an info desk, or back, starts again as what it is now.
+            const existing = (key, desk) => d.counters.find(c => c.key === key && c.desk === desk);
             const counters = [];
             const infoProp = setupInfoProp();
-            setupInfoDesks().forEach(desk => counters.push(existing(desk.key) || { ...desk, allowed: infoProp ? { [infoProp]: true } : {} }));
+            setupInfoDesks().forEach(desk => counters.push(existing(desk.key, infoProp) || { ...desk, desk: infoProp, allowed: infoProp ? { [infoProp]: true } : {} }));
             for (let i = 0; i < setupOtherCounters(); i++) {
                 const number = d.counterStart + i;
-                counters.push(existing('n' + number) || { key: 'n' + number, number: number, label: '', allowed: { counter: true } });
+                counters.push(existing('n' + number, '') || { key: 'n' + number, number: number, label: '', desk: '', allowed: { counter: true } });
             }
             d.counters = counters;
         }
