@@ -4,7 +4,7 @@ A single-page scheduler that assigns office staff to positions, stations and bre
 
 ## Running it
 
-Double-click `Launch_Scheduler.bat`. It opens `Data/scheduler.html` in Microsoft Edge as an app window. No install or internet connection is needed.
+Open `Data/scheduler.html` in Microsoft Edge, or double-click `Launch_Scheduler.bat` to open it in Edge as an app window. No install or internet connection is needed. Use the same browser each time, as unsaved work is kept in it.
 
 ## Layout
 
@@ -12,6 +12,7 @@ Double-click `Launch_Scheduler.bat`. It opens `Data/scheduler.html` in Microsoft
 | --- | --- |
 | `Launch_Scheduler.bat` | Launcher |
 | `Data/scheduler.html` | The whole application (HTML, CSS and JavaScript in one file) |
+| `Data/swift-banner.jpg` | The banner picture, kept beside `scheduler.html` |
 | `Storage/` | Where the Save button writes dated schedule files. These are not tracked in git because they contain staff names and private notes |
 
 ## How it schedules, in short
